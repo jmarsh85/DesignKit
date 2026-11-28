@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#14161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>DesignKit</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#14161b; --panel:#1c1f26; --panel2:#242832; --line:#2f3440;
+  --text:#e7e9ee; --muted:#8b92a3; --accent:#c58bff; --danger:#ff6b6b; --ok:#4fd18b;
+  --radius:12px; --tap:44px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 var(--font);height:100%;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+input,textarea,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.icon-btn{min-width:var(--tap);height:var(--tap);border-radius:10px;display:grid;place-items:center;font-size:20px;padding:0 8px}
+.icon-btn:active{background:var(--panel2)}
+.btn{background:var(--accent);color:#120b18;font-weight:600;border-radius:10px;padding:10px 16px}
+.btn.ghost{background:var(--panel2);color:var(--text)}
+.btn.danger{background:var(--danger);color:#1a0b0b}
+.btn.sm{padding:6px 12px;font-size:14px}
+
+/* home */
+#home{max-width:860px;margin:0 auto;padding-bottom:40px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.title{font-size:20px;font-weight:700}
+.hero{margin:12px;display:grid;grid-template-columns:1fr;gap:8px}
+.hero .btn{padding:16px;font-size:17px;border-radius:14px}
+.banner{margin:12px;padding:12px;border-radius:10px;background:#ffb35b1f;border:1px solid #ffb35b55;font-size:14px}
+.list{padding:0 12px;display:grid;gap:10px}
+.section-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 14px 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;display:flex;gap:12px;cursor:pointer;align-items:center}
+.card:active{background:var(--panel2)}
+.card img{width:64px;height:84px;object-fit:cover;object-position:top;border-radius:8px;background:var(--panel2);flex:none}
+.card h3{margin:0 0 2px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;margin-top:4px}
+.b-ok{background:#4fd18b26;color:#7ee0a8}.b-warn{background:#ffb35b26;color:#ffc27a}.b-none{background:var(--panel2);color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+
+/* editor */
+#editor{position:fixed;inset:0;display:flex;flex-direction:column;background:#0d0f13}
+.etop{display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top) + 4px) 6px 4px;background:var(--panel);border-bottom:1px solid var(--line)}
+.etitle{flex:1;min-width:0;text-align:left;padding:4px 6px;border-radius:8px}
+.etitle b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etitle span{font-size:12px;color:var(--muted)}
+#wrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.tools{background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+.trow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.trow::-webkit-scrollbar{display:none}
+.tool{flex:none;min-width:48px;height:48px;border-radius:10px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--muted);padding:0 6px}
+.tool .g{font-size:20px;color:var(--text)}
+.tool.on{background:var(--accent);color:#120b18}.tool.on .g{color:#120b18}
+.sw{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid transparent;margin:6px 3px}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg) inset}
+.sep{flex:none;width:1px;height:28px;background:var(--line);margin:0 4px}
+.hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000a;color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+
+/* sheets */
+.sheet-bg{position:fixed;inset:0;background:#0009;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:88vh;overflow:auto}
+.sheet h4{margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.sheet .opt{display:block;width:100%;text-align:left;padding:12px;border-radius:10px;font-size:16px}
+.sheet .opt:active{background:var(--panel2)}
+.sheet .opt.danger{color:var(--danger)}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.pinno{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;flex:none}
+.pinrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--panel2);margin-bottom:8px;cursor:pointer}
+.pinrow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="home"></div>
+<div id="editor" class="hidden">
+  <div class="etop">
+    <button class="icon-btn" id="eBack" aria-label="Back">←</button>
+    <button class="etitle" id="eTitle"><b id="eScreen">Screen</b><span id="eProject">Project</span></button>
+    <button class="icon-btn" id="eList" aria-label="Changes">📝 <span id="eCount" style="font-size:14px;margin-left:2px">0</span></button>
+    <button class="btn sm" id="eSave">Save</button>
+  </div>
+  <div id="wrap"><canvas id="cv"></canvas><div class="hint" id="hint"></div></div>
+  <div class="tools">
+    <div class="trow" id="toolRow"></div>
+    <div class="trow" id="colorRow" style="margin-top:4px"></div>
+  </div>
+</div>
+<input type="file" id="filePick" accept="image/*" class="hidden">
+
+<script>
+'use strict';
+/* =========================================================
+   DesignKit v0.1 — capture → markup → change requests → Notebook
+   Own DB: designkit-db (sessions). Writes to notebook-db per SCHEMA.md.
+   ========================================================= */
+const APP_VERSION = '0.1.0';
+const $ = (s, r = document) => r.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = t => new Date(t).toLocaleDateString([], {month: 'short', day: 'numeric'}) + ' ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const NOTEBOOK_URL = () => localStorage.getItem('dk-notebook-url') || '../notebook/';
+
+/* ---------- Own database ---------- */
+let ddb;
+function openDK() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('designkit-db', 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('sessions')) r.result.createObjectStore('sessions', {keyPath: 'id'}); };
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); location.reload(); }; res(r.result); };
+    r.onerror = () => rej(r.error);
+  });
+}
+const dstore = (mode = 'readonly') => ddb.transaction('sessions', mode).objectStore('sessions');
+const dAll = () => req(dstore().getAll());
+const dPut = v => req(dstore('readwrite').put(v));
+const dDel = k => req(dstore('readwrite').delete(k));
+
+/* ---------- Notebook database (shared, never upgraded from here) ---------- */
+const NB_STORES = ['spaces', 'folders', 'notes', 'attachments'];
+async function nbOpen() {
+  try { if (indexedDB.databases) { const l = await indexedDB.databases(); if (!l.some(d => d.name === 'notebook-db')) return null; } } catch {}
+  return new Promise(res => {
+    const r = indexedDB.open('notebook-db');
+    r.onupgradeneeded = () => r.transaction.abort(); // DB didn't exist — don't create an empty one
+    r.onsuccess = () => {
+      const d = r.result; d.onversionchange = () => d.close();
+      if (!NB_STORES.every(s => d.objectStoreNames.contains(s))) { d.close(); return res(null); }
+      res(d);
+    };
+    r.onerror = e => { e.preventDefault?.(); res(null); };
+    r.onblocked = () => res(null);
+  });
+}
+const nb = (d, s, mode = 'readonly') => d.transaction(s, mode).objectStore(s);
+const projectsSpace = spaces => spaces.find(s => s.id === 'projects') || spaces.find(s => /project/i.test(s.name)) || spaces[0];
+async function nbProjects() {
+  const d = await nbOpen(); if (!d) return null;
+  try {
+    const sp = projectsSpace(await req(nb(d, 'spaces').getAll())); if (!sp) return [];
+    return (await req(nb(d, 'folders').getAll())).filter(f => f.spaceId === sp.id && !f.parentId).map(f => f.name);
+  } finally { d.close(); }
+}
+async function saveToNotebook(s, img) {
+  const d = await nbOpen();
+  if (!d) throw new Error('Notebook not found on this device. Open Notebook once (same site), then try again.');
+  try {
+    const now = Date.now();
+    const sp = projectsSpace(await req(nb(d, 'spaces').getAll()));
+    if (!sp) throw new Error('Notebook has no spaces yet — open it once first.');
+    const folders = await req(nb(d, 'folders').getAll());
+    const ensure = async (name, parentId) => {
+      let f = folders.find(x => x.spaceId === sp.id && (x.parentId || null) === parentId && x.name.toLowerCase() === name.toLowerCase());
+      if (!f) { f = {id: uid(), spaceId: sp.id, parentId, name, created: now, updated: now}; await req(nb(d, 'folders', 'readwrite').put(f)); folders.push(f); }
+      return f;
+    };
+    const pf = await ensure(s.project || 'Unsorted', null);
+    const dc = await ensure('Design changes', pf.id);
+    let note = s.noteId ? await req(nb(d, 'notes').get(s.noteId)) : null;
+    const old = new Map((note?.blocks || []).filter(b => b.type === 'changespec' && b.pinId).map(b => [b.pinId, b]));
+    if (note) { for (const b of note.blocks.filter(b => b.dk && b.attId)) await req(nb(d, 'attachments', 'readwrite').delete(b.attId)); }
+    else note = {id: uid(), spaceId: sp.id, folderId: dc.id, title: '', tags: [], pinned: false, priority: 0, due: null, done: false, created: now, blocks: []};
+    const att = {id: uid(), noteId: note.id, blob: img, mime: img.type, name: fileBase(s) + (img.type === 'image/png' ? '.png' : '.jpg'), size: img.size, created: now};
+    await req(nb(d, 'attachments', 'readwrite').put(att));
+    const pins = pinsOf(s);
+    const userBlocks = (note.blocks || []).filter(b => !b.dk); // anything added by hand in Notebook stays
+    note.title = `${s.screen || 'Screen'} — design review`;
+    if (!note.tags.includes('design')) note.tags.push('design');
+    note.blocks = [
+      {id: uid(), type: 'text', dk: true, content: `Captured in DesignKit · ${fmtDate(s.created)} · ${pins.length} change${pins.length === 1 ? '' : 's'}`},
+      {id: uid(), type: 'image', dk: true, attId: att.id, caption: `${s.project} › ${s.screen}`},
+      ...pins.map(p => {
+        const o = old.get(p.id);
+        return {id: o?.id || uid(), type: 'changespec', dk: true, source: 'designkit', pinId: p.id, pin: p.n, project: s.project, target: s.screen,
+          element: p.cs.element || '', before: p.cs.before || '', after: p.cs.after || '', why: p.cs.why || '',
+          status: o?.status || 'proposed'}; // status is managed in Notebook once saved
+      }),
+      ...userBlocks,
+    ];
+    note.updated = now;
+    await req(nb(d, 'notes', 'readwrite').put(note));
+    return note.id;
+  } finally { d.close(); }
+}
+
+/* ---------- UI helpers ---------- */
+function toast(msg, ms = 2200) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
+function sheet(html, onMount) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet">${html}</div>`;
+  let closed = false; const close = () => { if (!closed) { closed = true; bg.remove(); bg.dispatchEvent(new Event('closed')); } };
+  bg.addEventListener('click', e => { if (e.target === bg) close(); });
+  document.body.append(bg); onMount && onMount(bg.firstChild, close, bg);
+  return close;
+}
+function menu(title, opts) {
+  return new Promise(res => {
+    sheet(`<h4>${esc(title)}</h4>` + opts.map((o, i) => `<button class="opt ${o.danger ? 'danger' : ''}" data-i="${i}">${o.label}</button>`).join(''),
+      (el, close, bg) => { bg.addEventListener('closed', () => res(null)); el.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { res(opts[+b.dataset.i].value); close(); } }); });
+  });
+}
+function promptBox(title, value = '', placeholder = '') {
+  return new Promise(res => {
+    sheet(`<h4>${esc(title)}</h4><div class="field"><input id="pIn" value="${esc(value)}" placeholder="${esc(placeholder)}" enterkeyhint="done"></div><button class="btn" id="pOk" style="width:100%">OK</button>`, (el, close, bg) => {
+      let done = false; bg.addEventListener('closed', () => { if (!done) res(null); });
+      const inp = $('#pIn', el); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+      const ok = () => { done = true; res(inp.value.trim() || null); close(); };
+      $('#pOk', el).onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    });
+  });
+}
+function pickImage() {
+  return new Promise(res => { const i = $('#filePick'); i.value = ''; i.onchange = () => res(i.files[0] || null); i.click(); });
+}
+const urlCache = new WeakMap();
+const blobURL = b => { if (!urlCache.has(b)) urlCache.set(b, URL.createObjectURL(b)); return urlCache.get(b); };
+
+/* ---------- Session helpers ---------- */
+const pinsOf = s => s.shapes.filter(x => x.type === 'pin').sort((a, b) => a.n - b.n);
+const fileBase = s => `${s.project || 'project'}-${s.screen || 'screen'}`.replace(/[^\w-]+/g, '_').slice(0, 60);
+async function normalizeImage(file) {
+  // Keep screenshots crisp; only shrink very large photos.
+  const bmp = await createImageBitmap(file);
+  const max = 3000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  if (sc === 1 && /png|jpeg|webp/.test(file.type)) return {blob: file, w: bmp.width, h: bmp.height};
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return {blob, w: c.width, h: c.height};
+}
+
+/* ---------- Home ---------- */
+let SESSIONS = [];
+async function renderHome() {
+  $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
+  SESSIONS = (await dAll()).sort((a, b) => b.updated - a.updated);
+  const projects = await nbProjects();
+  const card = s => {
+    const n = pinsOf(s).length;
+    const st = !s.savedAt ? '<span class="badge b-none">Not in Notebook</span>' : s.savedAt >= s.updated ? '<span class="badge b-ok">✓ Saved to Notebook</span>' : '<span class="badge b-warn">Changed since save</span>';
+    return `<div class="card" data-id="${s.id}"><img src="${blobURL(s.img)}" alt=""><div class="grow"><h3>${esc(s.screen || 'Untitled screen')}</h3>
+      <div class="muted">${esc(s.project || '—')} · ${n} change${n === 1 ? '' : 's'} · ${fmtDate(s.updated)}</div>${st}</div>
+      <button class="icon-btn" data-menu="${s.id}">⋮</button></div>`;
+  };
+  $('#home').innerHTML = `
+  <div class="top"><div class="row"><div class="title grow">🎨 DesignKit</div>
+    <a class="icon-btn" href="${esc(NOTEBOOK_URL())}" title="Open Notebook" style="text-decoration:none">📓</a>
+    <button class="icon-btn" id="hSettings">⚙️</button></div></div>
+  ${projects === null ? `<div class="banner">Notebook wasn't found on this device. Open <a href="${esc(NOTEBOOK_URL())}" style="color:var(--accent)">Notebook</a> once from the same site so DesignKit can save into it. You can still capture, mark up and share.</div>` : ''}
+  <div class="hero">
+    <button class="btn" id="hNew">📷 New capture</button>
+    <div class="muted" style="text-align:center">Pick a screenshot · paste one (Ctrl+V) · or share it to DesignKit from your gallery</div>
+  </div>
+  ${SESSIONS.length ? `<div class="section-h">Recent captures</div><div class="list" id="hList">${SESSIONS.map(card).join('')}</div>` : `<div class="empty">No captures yet.</div>`}
+  <div class="muted" style="text-align:center;margin-top:24px">DesignKit v${APP_VERSION}</div>`;
+  $('#hNew').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
+  $('#hSettings').onclick = settings;
+  $('#hList') && ($('#hList').onclick = async e => {
+    const m = e.target.closest('[data-menu]');
+    if (m) { e.stopPropagation(); return sessionMenu(m.dataset.menu); }
+    const c = e.target.closest('.card'); if (c) openEditor(SESSIONS.find(s => s.id === c.dataset.id));
+  });
+}
+async function sessionMenu(id) {
+  const s = SESSIONS.find(x => x.id === id);
+  const v = await menu(s.screen || 'Capture', [
+    {label: '✎ Rename / change project', value: 'meta'}, {label: '⧉ Duplicate', value: 'dup'},
+    ...(s.noteId ? [{label: '📓 Open in Notebook', value: 'nb'}] : []),
+    {label: '🗑 Delete capture', value: 'del', danger: true}]);
+  if (v === 'meta') { await metaSheet(s); await dPut(s); renderHome(); }
+  if (v === 'dup') { const c = {...s, id: uid(), screen: s.screen + ' (copy)', shapes: JSON.parse(JSON.stringify(s.shapes)), noteId: null, savedAt: null, created: Date.now(), updated: Date.now()}; await dPut(c); renderHome(); }
+  if (v === 'nb') location.href = NOTEBOOK_URL() + '#/note/' + s.noteId;
+  if (v === 'del' && await menu('Delete this capture? (Anything already saved to Notebook stays there.)', [{label: 'Delete', value: true, danger: true}, {label: 'Cancel', value: false}])) { await dDel(id); renderHome(); }
+}
+function settings() {
+  sheet(`<h4>Settings</h4>
+    <div class="field"><label>Notebook address (relative or full URL)</label><input id="nbUrl" value="${esc(NOTEBOOK_URL())}" autocapitalize="off"></div>
+    <div class="muted" style="margin-bottom:12px">DesignKit and Notebook must be on the same site (e.g. both under jmarsh85.github.io) to share data.</div>
+    <button class="btn" id="sOk" style="width:100%">Save</button>`, (el, close) => {
+    $('#sOk', el).onclick = () => { localStorage.setItem('dk-notebook-url', $('#nbUrl', el).value.trim() || '../notebook/'); close(); renderHome(); };
+  });
+}
+/* project + screen picker; resolves after user confirms */
+async function metaSheet(s, isNew = false) {
+  const nbp = (await nbProjects()) || [];
+  const known = [...new Set([...nbp, ...SESSIONS.map(x => x.project).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+  const last = localStorage.getItem('dk-last-project') || '';
+  const cur = s.project || last;
+  return new Promise(res => {
+    sheet(`<h4>${isNew ? 'New capture' : 'Capture details'}</h4>
+      <div class="field"><label>Project</label><select id="mP">${known.map(p => `<option ${p === cur ? 'selected' : ''}>${esc(p)}</option>`).join('')}<option value="__new" ${known.length ? '' : 'selected'}>＋ New project…</option></select></div>
+      <div class="field ${known.length ? 'hidden' : ''}" id="mNewWrap"><label>New project name</label><input id="mNew" placeholder="e.g. BowlingDB"></div>
+      <div class="field"><label>Screen / form</label><input id="mS" value="${esc(s.screen || '')}" placeholder="e.g. Score entry form" enterkeyhint="done"></div>
+      <button class="btn" id="mOk" style="width:100%">${isNew ? 'Start marking up' : 'Save'}</button>`, (el, close, bg) => {
+      let ok = false; bg.addEventListener('closed', () => res(ok));
+      $('#mP', el).onchange = e => $('#mNewWrap', el).classList.toggle('hidden', e.target.value !== '__new');
+      const done = () => {
+        const p = $('#mP', el).value === '__new' ? $('#mNew', el).value.trim() : $('#mP', el).value;
+        if (!p) return toast('Pick or name a project');
+        s.project = p; s.screen = $('#mS', el).value.trim() || 'Untitled screen'; s.updated = Date.now();
+        localStorage.setItem('dk-last-project', p); ok = true; close();
+      };
+      $('#mOk', el).onclick = done; $('#mS', el).onkeydown = e => { if (e.key === 'Enter') done(); };
+      if (!isNew) return; setTimeout(() => (known.length ? $('#mS', el) : $('#mNew', el)).focus(), 60);
+    });
+  });
+}
+async function newCapture(file) {
+  let img;
+  try { img = await normalizeImage(file); } catch { return toast('Could not read that image'); }
+  const s = {id: uid(), project: '', screen: '', created: Date.now(), updated: Date.now(), img: img.blob, w: img.w, h: img.h, shapes: [], noteId: null, savedAt: null};
+  if (!await metaSheet(s, true)) return;
+  await dPut(s);
+  openEditor(s);
+}
+
+/* ---------- Editor ---------- */
+const TOOLS = [
+  {id: 'select', g: '✋', l: 'Move', key: 'v', hint: 'Drag to pan · tap a mark to edit · two fingers to zoom'},
+  {id: 'pin', g: '①', l: 'Pin', key: 'p', hint: 'Tap where a change is needed'},
+  {id: 'rect', g: '▭', l: 'Box', key: 'b', hint: 'Drag to draw a box'},
+  {id: 'arrow', g: '➚', l: 'Arrow', key: 'a', hint: 'Drag from tail to tip'},
+  {id: 'pen', g: '✎', l: 'Pen', key: 'd', hint: 'Draw freehand'},
+  {id: 'text', g: 'T', l: 'Text', key: 't', hint: 'Tap to place a label'},
+  {id: 'hl', g: '▮', l: 'Highlight', key: 'h', hint: 'Drag to highlight an area'},
+];
+const COLORS = ['#ff4d4d', '#ffb020', '#3ddc84', '#4da3ff', '#c58bff', '#ffffff'];
+const E = {s: null, img: null, tool: 'pin', color: COLORS[0], v: {z: 1, tx: 0, ty: 0}, sel: null, undo: [], redo: [], act: null, ptrs: new Map(), pinch: null, saveT: null};
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+const U = () => Math.max(2, E.s.w / 250); // base unit in image pixels
+
+async function openEditor(s) {
+  E.s = s; E.sel = null; E.undo = []; E.redo = []; E.act = null;
+  E.img = new Image(); E.img.src = blobURL(s.img); await E.img.decode().catch(() => {});
+  $('#home').classList.add('hidden'); $('#editor').classList.remove('hidden');
+  history.pushState({editor: s.id}, '');
+  buildToolbar(); updateTop(); resize(); fit(); setTool(E.tool);
+}
+function closeEditor() { saveSession(true); $('#editor').classList.add('hidden'); renderHome(); }
+window.addEventListener('popstate', () => { if (!$('#editor').classList.contains('hidden')) closeEditor(); });
+$('#eBack').onclick = () => history.back();
+
+function updateTop() {
+  $('#eScreen').textContent = E.s.screen || 'Untitled screen';
+  $('#eProject').textContent = (E.s.project || '—') + (E.s.savedAt && E.s.savedAt >= E.s.updated ? ' · ✓ saved' : '');
+  $('#eCount').textContent = pinsOf(E.s).length;
+}
+function buildToolbar() {
+  $('#toolRow').innerHTML = TOOLS.map(t => `<button class="tool" data-tool="${t.id}"><span class="g">${t.g}</span>${t.l}</button>`).join('') +
+    `<span class="sep"></span><button class="tool" id="tUndo"><span class="g">↶</span>Undo</button><button class="tool" id="tRedo"><span class="g">↷</span>Redo</button>`;
+  $('#colorRow').innerHTML = COLORS.map(c => `<button class="sw" data-color="${c}" style="background:${c}"></button>`).join('') +
+    `<span class="sep"></span><button class="tool" id="tFit" style="height:40px"><span class="g" style="font-size:16px">⤢</span>Fit</button><button class="tool hidden" id="tDel" style="height:40px;color:var(--danger)"><span class="g" style="font-size:16px">🗑</span>Delete</button>`;
+  paintColors();
+}
+$('#toolRow').onclick = e => { const t = e.target.closest('[data-tool]'); if (t) setTool(t.dataset.tool); if (e.target.closest('#tUndo')) undo(); if (e.target.closest('#tRedo')) redo(); };
+$('#colorRow').onclick = e => {
+  const c = e.target.closest('[data-color]');
+  if (c) { E.color = c.dataset.color; paintColors(); if (E.sel) { snap(); E.sel.color = E.color; changed(); } }
+  if (e.target.closest('#tFit')) { fit(); render(); }
+  if (e.target.closest('#tDel')) deleteSel();
+};
+function paintColors() { document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === E.color)); }
+let hintT;
+function setTool(id) {
+  E.tool = id; E.sel = null; selUI();
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === id));
+  const h = $('#hint'); h.textContent = TOOLS.find(t => t.id === id).hint; h.style.opacity = 1;
+  clearTimeout(hintT); hintT = setTimeout(() => h.style.opacity = 0, 2200);
+  render();
+}
+function selUI() { $('#tDel')?.classList.toggle('hidden', !E.sel); }
+
+/* view */
+function resize() {
+  const r = $('#wrap').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  E.cw = r.width; E.ch = r.height; E.dpr = dpr; render();
+}
+function fit() {
+  // Phone: fill the width and scroll. Wide screens: cap height at ~1.6 screens so tall screenshots stay readable.
+  const zW = E.cw / E.s.w, zFit = Math.min(zW, E.ch / E.s.h);
+  const z = Math.max(zFit, Math.min(zW, E.ch * 1.6 / E.s.h));
+  E.v.z = z; E.v.tx = (E.cw - E.s.w * z) / 2; E.v.ty = Math.max(0, (E.ch - E.s.h * z) / 2);
+}
+window.addEventListener('resize', () => { if (E.s && !$('#editor').classList.contains('hidden')) { resize(); } });
+const toImg = (x, y) => [(x - E.v.tx) / E.v.z, (y - E.v.ty) / E.v.z];
+function clampView() {
+  const {z} = E.v, w = E.s.w * z, h = E.s.h * z, m = 60;
+  E.v.tx = w < E.cw ? (E.cw - w) / 2 : Math.min(m, Math.max(E.cw - w - m, E.v.tx));
+  E.v.ty = h < E.ch ? Math.max(0, Math.min(E.v.ty, E.ch - h)) : Math.min(m, Math.max(E.ch - h - m, E.v.ty));
+}
+function zoomAt(px, py, nz) {
+  const minZ = Math.min(E.cw / E.s.w, E.ch / E.s.h) * 0.8, maxZ = 6;
+  nz = Math.max(minZ, Math.min(maxZ, nz));
+  const [ix, iy] = toImg(px, py);
+  E.v.z = nz; E.v.tx = px - ix * nz; E.v.ty = py - iy * nz; clampView(); render();
+}
+
+/* drawing */
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+function draw() {
+  if (!E.s) return;
+  ctx.setTransform(E.dpr, 0, 0, E.dpr, 0, 0);
+  ctx.fillStyle = '#0d0f13'; ctx.fillRect(0, 0, E.cw, E.ch);
+  ctx.save(); ctx.translate(E.v.tx, E.v.ty); ctx.scale(E.v.z, E.v.z);
+  ctx.shadowColor = '#000a'; ctx.shadowBlur = 20 / E.v.z;
+  ctx.drawImage(E.img, 0, 0, E.s.w, E.s.h);
+  ctx.shadowBlur = 0;
+  drawShapes(ctx, E.s.shapes, U());
+  if (E.act?.preview) drawShapes(ctx, [E.act.preview], U());
+  if (E.sel) { const b = bbox(E.sel, ctx), p = U() * 3; ctx.setLineDash([U() * 3, U() * 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = U() * 0.7; ctx.strokeRect(b.x - p, b.y - p, b.w + p * 2, b.h + p * 2); ctx.setLineDash([]); }
+  ctx.restore();
+}
+function arrowHead(c, x1, y1, x2, y2, size) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  c.beginPath(); c.moveTo(x2, y2);
+  c.lineTo(x2 - size * Math.cos(a - 0.45), y2 - size * Math.sin(a - 0.45));
+  c.lineTo(x2 - size * Math.cos(a + 0.45), y2 - size * Math.sin(a + 0.45));
+  c.closePath(); c.fill();
+}
+function drawShapes(c, shapes, u) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const s of shapes) {
+    c.strokeStyle = c.fillStyle = s.color;
+    if (s.type === 'rect') { c.lineWidth = u * 1.4; c.strokeRect(s.x, s.y, s.w, s.h); }
+    else if (s.type === 'hl') { c.globalAlpha = 0.3; c.fillRect(s.x, s.y, s.w, s.h); c.globalAlpha = 1; }
+    else if (s.type === 'arrow') {
+      const hs = u * 7, a = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+      c.lineWidth = u * 1.4; c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2 - Math.cos(a) * hs * 0.6, s.y2 - Math.sin(a) * hs * 0.6); c.stroke();
+      arrowHead(c, s.x1, s.y1, s.x2, s.y2, hs);
+    }
+    else if (s.type === 'pen') {
+      c.lineWidth = u * 1.2; c.beginPath();
+      s.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+      if (s.pts.length === 1) c.lineTo(s.pts[0][0] + 0.1, s.pts[0][1]);
+      c.stroke();
+    }
+    else if (s.type === 'text') {
+      const fs = u * 8; c.font = `600 ${fs}px ${FONT}`;
+      const w = c.measureText(s.text).width, pad = u * 2.5;
+      s._w = w + pad * 2; s._h = fs + pad * 2;
+      c.fillStyle = '#000000b8'; roundRect(c, s.x, s.y, s._w, s._h, u * 2); c.fill();
+      c.fillStyle = s.color; c.textBaseline = 'middle'; c.fillText(s.text, s.x + pad, s.y + s._h / 2);
+    }
+    else if (s.type === 'pin') {
+      const r = u * 7.5;
+      c.beginPath(); c.arc(s.x, s.y, r, 0, Math.PI * 2); c.fill();
+      c.lineWidth = u * 1.1; c.strokeStyle = '#fff'; c.stroke();
+      c.fillStyle = s.color === '#ffffff' ? '#111' : '#fff'; c.font = `700 ${r * 1.1}px ${FONT}`;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s.n), s.x, s.y + r * 0.05); c.textAlign = 'start';
+    }
+  }
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function bbox(s) {
+  const u = U();
+  if (s.type === 'rect' || s.type === 'hl') return {x: Math.min(s.x, s.x + s.w), y: Math.min(s.y, s.y + s.h), w: Math.abs(s.w), h: Math.abs(s.h)};
+  if (s.type === 'arrow') return {x: Math.min(s.x1, s.x2), y: Math.min(s.y1, s.y2), w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1)};
+  if (s.type === 'pen') { const xs = s.pts.map(p => p[0]), ys = s.pts.map(p => p[1]); return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)}; }
+  if (s.type === 'text') return {x: s.x, y: s.y, w: s._w || s.text.length * u * 5, h: s._h || u * 13};
+  if (s.type === 'pin') { const r = u * 7.5; return {x: s.x - r, y: s.y - r, w: r * 2, h: r * 2}; }
+}
+function segDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy;
+  const t = l ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l)) : 0;
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+function hit(x, y) {
+  const tol = U() * 5 / Math.min(1, E.v.z * 2);
+  for (let i = E.s.shapes.length - 1; i >= 0; i--) {
+    const s = E.s.shapes[i];
+    if (s.type === 'pin' && Math.hypot(x - s.x, y - s.y) < U() * 7.5 + tol) return s;
+    if (s.type === 'arrow' && segDist(x, y, s.x1, s.y1, s.x2, s.y2) < tol) return s;
+    if (s.type === 'pen' && s.pts.some((p, j) => j && segDist(x, y, s.pts[j - 1][0], s.pts[j - 1][1], p[0], p[1]) < tol)) return s;
+    if (s.type === 'rect') { const b = bbox(s); const inX = x > b.x - tol && x < b.x + b.w + tol, inY = y > b.y - tol && y < b.y + b.h + tol;
+      if (inX && inY && (Math.abs(x - b.x) < tol || Math.abs(x - b.x - b.w) < tol || Math.abs(y - b.y) < tol || Math.abs(y - b.y - b.h) < tol)) return s; }
+    if (s.type === 'hl' || s.type === 'text') { const b = bbox(s); if (x > b.x - tol && x < b.x + b.w + tol && y > b.y - tol && y < b.y + b.h + tol) return s; }
+  }
+  return null;
+}
+function moveShape(s, dx, dy) {
+  if ('x' in s) { s.x += dx; s.y += dy; }
+  if (s.type === 'arrow') { s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy; }
+  if (s.type === 'pen') s.pts.forEach(p => { p[0] += dx; p[1] += dy; });
+}
+
+/* undo */
+function snap() { E.undo.push(JSON.stringify(E.s.shapes)); if (E.undo.length > 100) E.undo.shift(); E.redo = []; }
+function undo() { if (!E.undo.length) return; E.redo.push(JSON.stringify(E.s.shapes)); E.s.shapes = JSON.parse(E.undo.pop()); E.sel = null; selUI(); changed(); }
+function redo() { if (!E.redo.length) return; E.undo.push(JSON.stringify(E.s.shapes)); E.s.shapes = JSON.parse(E.redo.pop()); E.sel = null; selUI(); changed(); }
+function changed() { E.s.updated = Date.now(); updateTop(); render(); clearTimeout(E.saveT); E.saveT = setTimeout(saveSession, 800); }
+async function saveSession(now) { clearTimeout(E.saveT); if (E.s) await dPut(E.s); }
+function renumber() { pinsOf(E.s).forEach((p, i) => p.n = i + 1); }
+function deleteSel() { if (!E.sel) return; snap(); E.s.shapes = E.s.shapes.filter(s => s !== E.sel); if (E.sel.type === 'pin') renumber(); E.sel = null; selUI(); changed(); }
+
+/* pointer input: one pointer = tool, two = pinch/pan, wheel = zoom */
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  E.ptrs.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
+  if (E.ptrs.size === 2) {
+    if (E.act?.snapped) { E.undo.pop(); } // abandon a half-made mark
+    if (E.act?.moved && E.act.orig) E.s.shapes = JSON.parse(E.act.orig);
+    E.act = null;
+    const [a, b] = [...E.ptrs.values()];
+    E.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, z: E.v.z, tx: E.v.tx, ty: E.v.ty};
+    render(); return;
+  }
+  if (E.ptrs.size > 2 || E.pinch) return;
+  startAction(e.offsetX, e.offsetY);
+});
+cv.addEventListener('pointermove', e => {
+  if (!E.ptrs.has(e.pointerId)) return;
+  E.ptrs.set(e.pointerId, {x: e.offsetX, y: e.offsetY});
+  if (E.pinch && E.ptrs.size >= 2) {
+    const [a, b] = [...E.ptrs.values()], P = E.pinch;
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const minZ = Math.min(E.cw / E.s.w, E.ch / E.s.h) * 0.8;
+    const nz = Math.max(minZ, Math.min(6, P.z * d / P.d));
+    const ix = (P.mx - P.tx) / P.z, iy = (P.my - P.ty) / P.z;
+    E.v.z = nz; E.v.tx = mx - ix * nz; E.v.ty = my - iy * nz; clampView(); render(); return;
+  }
+  if (E.act) moveAction(e.offsetX, e.offsetY);
+});
+const endPtr = e => {
+  if (!E.ptrs.has(e.pointerId)) return;
+  E.ptrs.delete(e.pointerId);
+  if (E.pinch) { if (!E.ptrs.size) E.pinch = null; return; }
+  if (E.act) endAction(e.offsetX, e.offsetY);
+};
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', e => { E.ptrs.delete(e.pointerId); if (!E.ptrs.size) E.pinch = null; if (E.act?.snapped) { E.undo.pop(); } E.act = null; render(); });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) zoomAt(e.offsetX, e.offsetY, E.v.z * Math.exp(-e.deltaY / 300)); else { E.v.tx -= e.deltaX; E.v.ty -= e.deltaY; clampView(); render(); } }, {passive: false});
+
+function startAction(px, py) {
+  const [x, y] = toImg(px, py), t = E.tool, c = E.color;
+  E.act = {t, x0: x, y0: y, px0: px, py0: py, moved: false};
+  if (t === 'select') {
+    const h = hit(x, y);
+    E.sel = h; selUI();
+    if (h) { E.act.orig = JSON.stringify(E.s.shapes); E.act.shape = h; E.act.lx = x; E.act.ly = y; }
+    else E.act.pan = {tx: E.v.tx, ty: E.v.ty};
+    render(); return;
+  }
+  if (t === 'rect' || t === 'hl') E.act.preview = {type: t, x, y, w: 0, h: 0, color: t === 'hl' ? (c === '#ffffff' ? '#ffe14d' : c) : c};
+  if (t === 'arrow') E.act.preview = {type: 'arrow', x1: x, y1: y, x2: x, y2: y, color: c};
+  if (t === 'pen') E.act.preview = {type: 'pen', pts: [[x, y]], color: c};
+}
+function moveAction(px, py) {
+  const A = E.act, [x, y] = toImg(px, py);
+  if (Math.hypot(px - A.px0, py - A.py0) > 6) A.moved = true;
+  if (A.t === 'select') {
+    if (A.pan) { E.v.tx = A.pan.tx + px - A.px0; E.v.ty = A.pan.ty + py - A.py0; clampView(); }
+    else if (A.shape && A.moved) { moveShape(A.shape, x - A.lx, y - A.ly); A.lx = x; A.ly = y; }
+    render(); return;
+  }
+  const p = A.preview; if (!p) return;
+  if (p.type === 'rect' || p.type === 'hl') { p.w = x - A.x0; p.h = y - A.y0; }
+  if (p.type === 'arrow') { p.x2 = x; p.y2 = y; }
+  if (p.type === 'pen') { const l = p.pts[p.pts.length - 1]; if (Math.hypot(x - l[0], y - l[1]) > U() * 0.6) p.pts.push([x, y]); }
+  render();
+}
+async function endAction(px, py) {
+  const A = E.act; E.act = null;
+  const [x, y] = toImg(px, py);
+  if (A.t === 'select') {
+    if (A.shape && A.moved) { E.undo.push(A.orig); E.redo = []; changed(); }
+    else if (A.shape && !A.moved) {
+      if (A.shape.type === 'pin') pinForm(A.shape);
+      if (A.shape.type === 'text') { const v = await promptBox('Edit label', A.shape.text); if (v) { snap(); A.shape.text = v; changed(); } }
+    }
+    render(); return;
+  }
+  if (A.t === 'pin') {
+    if (A.moved) return render();
+    const ex = hit(x, y);
+    if (ex?.type === 'pin') return pinForm(ex);
+    snap();
+    const p = {id: uid(), type: 'pin', x, y, n: pinsOf(E.s).length + 1, color: E.color, cs: {element: '', before: '', after: '', why: ''}};
+    E.s.shapes.push(p); changed();
+    return pinForm(p, true);
+  }
+  if (A.t === 'text') {
+    const v = await promptBox('Label', '', 'e.g. too cramped');
+    if (v) { snap(); E.s.shapes.push({id: uid(), type: 'text', x, y, text: v, color: E.color}); changed(); }
+    return;
+  }
+  const p = A.preview; if (!p) return;
+  const b = bbox(p), small = U() * 3;
+  if ((p.type === 'pen' && p.pts.length < 2) || (p.type !== 'pen' && Math.max(b.w, b.h) < small)) return render();
+  if (p.type === 'rect' || p.type === 'hl') { p.x = b.x; p.y = b.y; p.w = b.w; p.h = b.h; }
+  p.id = uid(); snap(); E.s.shapes.push(p); changed();
+}
+
+/* keyboard (Surface) */
+document.addEventListener('keydown', e => {
+  if ($('#editor').classList.contains('hidden') || e.target.matches('input,textarea,select') || document.querySelector('.sheet-bg')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && E.sel) { e.preventDefault(); deleteSel(); return; }
+  if (e.key === '0') { fit(); render(); return; }
+  const t = TOOLS.find(t => t.key === e.key.toLowerCase()); if (t && !e.ctrlKey && !e.metaKey) setTool(t.id);
+});
+
+/* pin = change request */
+function pinForm(p, isNew = false) {
+  const cs = p.cs;
+  sheet(`<h4><span class="pinno" style="background:${p.color};${p.color === '#ffffff' ? 'color:#111' : ''}">${p.n}</span> Change request</h4>
+    <div class="field"><label>Element</label><input id="fE" value="${esc(cs.element)}" placeholder="e.g. Save button / #saveBtn / Vendor dropdown"></div>
+    <div class="field"><label>Current (what's wrong)</label><textarea id="fB" rows="2" placeholder="e.g. Button is tiny and blends in">${esc(cs.before)}</textarea></div>
+    <div class="field"><label>Proposed</label><textarea id="fA" rows="2" placeholder="e.g. Full-width, 48px tall, accent color">${esc(cs.after)}</textarea></div>
+    <div class="field"><label>Why (optional)</label><input id="fW" value="${esc(cs.why)}" placeholder="e.g. Hard to hit with a thumb"></div>
+    <div class="row"><button class="btn grow" id="fOk">Done</button><button class="btn ghost" id="fDel" style="color:var(--danger)">Delete pin</button></div>`,
+  (el, close, bg) => {
+    const before = JSON.stringify(cs);
+    const read = () => ({element: $('#fE', el).value.trim(), before: $('#fB', el).value.trim(), after: $('#fA', el).value.trim(), why: $('#fW', el).value.trim()});
+    let deleted = false;
+    bg.addEventListener('closed', () => {
+      if (deleted) return;
+      const v = read();
+      if (JSON.stringify(v) !== before) { if (!isNew) snap(); p.cs = v; changed(); }
+    });
+    $('#fOk', el).onclick = close;
+    $('#fDel', el).onclick = () => { deleted = true; if (!isNew) snap(); E.s.shapes = E.s.shapes.filter(s => s !== p); renumber(); E.sel = null; selUI(); changed(); close(); };
+    setTimeout(() => (isNew ? $('#fE', el) : null)?.focus(), 80);
+  });
+}
+$('#eList').onclick = () => {
+  const pins = pinsOf(E.s);
+  sheet(`<h4>Changes · ${esc(E.s.screen)}</h4>
+    ${pins.length ? pins.map(p => `<div class="pinrow" data-pin="${p.id}"><span class="pinno" style="background:${p.color};${p.color === '#ffffff' ? 'color:#111' : ''}">${p.n}</span><div class="grow"><b>${esc(p.cs.element || 'No element yet')}</b>
+      <p>${esc(p.cs.after ? '→ ' + p.cs.after : p.cs.before || 'Tap to describe the change')}</p></div></div>`).join('')
+      : '<div class="muted" style="margin-bottom:12px">No pins yet. Choose ① Pin and tap the screenshot where something should change.</div>'}
+    <button class="btn ghost" id="lMeta" style="width:100%;margin-top:6px">✎ Project / screen name</button>`,
+  (el, close) => {
+    el.onclick = async e => {
+      const r = e.target.closest('[data-pin]');
+      if (r) { close(); const p = E.s.shapes.find(s => s.id === r.dataset.pin); zoomToPin(p); pinForm(p); }
+      if (e.target.closest('#lMeta')) { close(); if (await metaSheet(E.s)) changed(); }
+    };
+  });
+};
+$('#eTitle').onclick = async () => { if (await metaSheet(E.s)) changed(); };
+function zoomToPin(p) { const z = Math.max(E.v.z, Math.min(E.cw / E.s.w * 2, 3)); E.v.z = z; E.v.tx = E.cw / 2 - p.x * z; E.v.ty = E.ch / 3 - p.y * z; clampView(); E.sel = p; selUI(); render(); }
+
+/* ---------- Output ---------- */
+async function flatten() {
+  const c = document.createElement('canvas'); c.width = E.s.w; c.height = E.s.h;
+  const x = c.getContext('2d'); x.drawImage(E.img, 0, 0, E.s.w, E.s.h); drawShapes(x, E.s.shapes, U());
+  let b = await new Promise(r => c.toBlob(r, 'image/png'));
+  if (b.size > 3e6) b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+  return b;
+}
+function handoffText() {
+  const s = E.s, pins = pinsOf(s);
+  const lines = [`# Design review: ${s.project} — ${s.screen}`, `${fmtDate(s.updated)} · ${pins.length} change${pins.length === 1 ? '' : 's'} · numbered pins match the attached screenshot`, ''];
+  for (const p of pins) {
+    lines.push(`## ${p.n}. ${p.cs.element || '(element not named)'}  _(pin at ${Math.round(p.x / s.w * 100)}% across, ${Math.round(p.y / s.h * 100)}% down)_`);
+    if (p.cs.before) lines.push(`- **Current:** ${p.cs.before}`);
+    if (p.cs.after) lines.push(`- **Proposed:** ${p.cs.after}`);
+    if (p.cs.why) lines.push(`- **Why:** ${p.cs.why}`);
+    lines.push('');
+  }
+  const labels = s.shapes.filter(x => x.type === 'text');
+  if (labels.length) lines.push('Other labels on the screenshot: ' + labels.map(l => `“${l.text}”`).join(', '));
+  return lines.join('\n').trim();
+}
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('#eSave').onclick = async () => {
+  await saveSession();
+  const v = await menu('Save & share', [
+    {label: '📓 Save to Notebook' + (E.s.noteId ? ' (update)' : ''), value: 'nb'},
+    {label: '⇪ Share image + change list…', value: 'share'},
+    {label: '⧉ Copy change list as text', value: 'copy'},
+    {label: '⬇ Download marked-up image', value: 'dl'},
+  ]);
+  if (!v) return;
+  if (!pinsOf(E.s).length && (v === 'nb' || v === 'copy')) toast('Tip: add ① pins to turn marks into change requests');
+  try {
+    if (v === 'nb') {
+      E.s.noteId = await saveToNotebook(E.s, await flatten());
+      E.s.savedAt = Date.now(); E.s.updated = Math.min(E.s.updated, E.s.savedAt); await dPut(E.s); updateTop();
+      const go = await menu('Saved to Notebook ✓', [{label: '📓 Open it in Notebook', value: true}, {label: 'Keep editing', value: false}]);
+      if (go) { location.href = NOTEBOOK_URL() + '#/note/' + E.s.noteId; }
+    }
+    if (v === 'share') {
+      const img = await flatten(), text = handoffText();
+      const file = new File([img], fileBase(E.s) + (img.type === 'image/png' ? '.png' : '.jpg'), {type: img.type});
+      if (navigator.canShare?.({files: [file], text})) { try { await navigator.share({files: [file], text, title: `${E.s.project} — ${E.s.screen}`}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      await navigator.clipboard?.writeText(text).catch(() => {}); download(img, file.name); toast('Change list copied · image downloaded');
+    }
+    if (v === 'copy') { await navigator.clipboard.writeText(handoffText()); toast('Copied — paste it into Claude or a GitHub issue'); }
+    if (v === 'dl') { const img = await flatten(); download(img, fileBase(E.s) + (img.type === 'image/png' ? '.png' : '.jpg')); }
+  } catch (err) { toast(err.message || String(err), 4000); }
+};
+
+/* paste a screenshot anywhere on the home screen */
+document.addEventListener('paste', e => {
+  if (!$('#editor').classList.contains('hidden') || document.querySelector('.sheet-bg')) return;
+  const f = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/'))?.getAsFile();
+  if (f) { e.preventDefault(); newCapture(f); }
+});
+
+/* ---------- Boot ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  ddb = await openDK();
+  await renderHome();
+  // Image shared into DesignKit from the phone's share sheet (Android)
+  if (new URLSearchParams(location.search).has('shared')) {
+    history.replaceState(null, '', location.pathname);
+    try { const c = await caches.open('dk-share'); const r = await c.match('shared-image'); if (r) { const b = await r.blob(); await c.delete('shared-image'); newCapture(new File([b], 'shared', {type: b.type || 'image/png'})); } } catch {}
+  }
+})();
+</script>
+</body>
+</html>
