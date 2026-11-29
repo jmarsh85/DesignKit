@@ -1,5 +1,5 @@
 // DesignKit service worker — offline shell + receive screenshots from the share sheet.
-const CACHE = 'designkit-v0.3.0';
+const CACHE = 'designkit-v0.5.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const SCOPE = () => new URL('./', self.location).pathname;
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
