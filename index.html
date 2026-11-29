@@ -84,6 +84,21 @@ textarea{resize:vertical;min-height:60px}
 .pinrow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
 
+/* v0.4 design system */
+.fd{padding:0 12px;display:grid;gap:14px;max-width:1100px}
+.fd section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fd h3{margin:0 0 2px;font-size:16px}
+.fd section > p.muted{margin:0 0 8px}
+.tk label small{display:block;font-size:11px;color:var(--muted)}
+.cs-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:6px}
+.cs-opt{cursor:pointer;display:grid;gap:6px;padding:6px;border-radius:12px;border:2px solid var(--line);background:var(--bg);text-align:left;align-content:start}
+.cs-opt > .pv{pointer-events:none;overflow:hidden;font-size:13px}
+.cs-opt span{font-size:13px;color:var(--muted);padding:0 4px 2px}
+.cs-opt.on{border-color:var(--accent)}.cs-opt.on span{color:var(--text);font-weight:600}
+.gal-g .tip{display:block;text-transform:none;letter-spacing:0;font-size:12px;margin-top:2px;opacity:.85}
+.top .sw5{margin-top:8px}
+#scName{min-width:0}#scName .title,#scName .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scStyle{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 /* v0.3 studio */
 #home.wide{max-width:none}
 .qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
@@ -165,7 +180,7 @@ textarea{resize:vertical;min-height:60px}
    DesignKit v0.1 — capture → markup → change requests → Notebook
    Own DB: designkit-db (sessions). Writes to notebook-db per SCHEMA.md.
    ========================================================= */
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.5.0';
 const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -356,37 +371,93 @@ const gPut = (s, v) => req(ddb.transaction(s, 'readwrite').objectStore(s).put(v)
 const gDel = (s, k) => req(ddb.transaction(s, 'readwrite').objectStore(s).delete(k));
 const go = h => { if (location.hash !== h) location.hash = h; else route(); };
 
-/* ---------- Styles (design tokens) ---------- */
+/* ---------- Design system: foundations ---------- */
 const FONTS = {
   system: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
   rounded: 'ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif',
   serif: '"Iowan Old Style",Georgia,"Times New Roman",serif',
   condensed: '"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif',
   mono: 'ui-monospace,Menlo,Consolas,monospace',
+  dmsans: '"DM Sans",system-ui,sans-serif', dmserif: '"DM Serif Display",Georgia,serif', jetbrains: '"JetBrains Mono",ui-monospace,monospace',
+  playfair: '"Playfair Display",Georgia,serif', crimson: '"Crimson Pro",Georgia,serif', dmmono: '"DM Mono",ui-monospace,monospace', syne: '"Syne",system-ui,sans-serif',
 };
-const SHADOWS = ['none', '0 1px 3px rgba(0,0,0,.18)', '0 4px 14px rgba(0,0,0,.25)', '0 10px 30px rgba(0,0,0,.35)'];
-const COLOR_KEYS = [['bg', 'Background'], ['surface', 'Surface'], ['surface2', 'Surface alt'], ['border', 'Border'], ['text', 'Text'], ['muted', 'Muted text'],
-  ['primary', 'Primary'], ['onPrimary', 'Text on primary'], ['secondary', 'Secondary'], ['success', 'Success'], ['warning', 'Warning'], ['danger', 'Danger']];
-const SHAPE_KEYS = [['radius', 'Corner radius', 0, 28, 1, 'px'], ['borderW', 'Border width', 0, 3, 1, 'px'], ['space', 'Spacing unit', 4, 12, 1, 'px'],
-  ['size', 'Base font size', 13, 19, 1, 'px'], ['scale', 'Heading scale', 1.1, 1.5, 0.05, '×'], ['shadow', 'Elevation', 0, 3, 1, '']];
-const mkStyle = (id, name, desc, t) => ({id, name, desc, builtin: true, tokens: {font: 'system', hfont: 'system', size: 16, scale: 1.25, weight: 700, radius: 12, borderW: 1, space: 8, shadow: 1, ...t}});
+const FONT_GF = {dmsans: 'DM+Sans:wght@400;500;600;700', dmserif: 'DM+Serif+Display', jetbrains: 'JetBrains+Mono:wght@400;500;700', playfair: 'Playfair+Display:wght@400;600;700;900',
+  crimson: 'Crimson+Pro:wght@300;400;600', dmmono: 'DM+Mono:wght@400;500', syne: 'Syne:wght@600;700;800'};
+const gfURL = keys => { const k = [...new Set(keys)].filter(x => FONT_GF[x]); return k.length ? 'https://fonts.googleapis.com/css2?family=' + k.map(x => FONT_GF[x]).join('&family=') + '&display=swap' : ''; };
+document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${gfURL(Object.keys(FONT_GF))}">`);
+const SHADOWS = ['none', '0 1px 3px rgba(0,0,0,.18)', '0 4px 14px rgba(0,0,0,.22)', '0 10px 30px rgba(0,0,0,.32)', '0 0 0 1px color-mix(in srgb,var(--primary) 28%,transparent),0 0 22px color-mix(in srgb,var(--primary) 30%,transparent)'];
+const COLOR_KEYS = [['bgColor', 'Background', 'Page backdrop'], ['surface', 'Surface', 'Cards, fields, panels'], ['surface2', 'Surface alt', 'Headers, filled fields, stripes'], ['border', 'Border', 'Outlines & dividers'],
+  ['text', 'Text', 'Primary text'], ['muted', 'Muted text', 'Labels, captions, placeholders'], ['primary', 'Primary', 'Brand & main actions'], ['onPrimary', 'On primary', 'Text on primary'],
+  ['secondary', 'Secondary', 'Accents & charts'], ['success', 'Success', 'Paid, done, valid'], ['warning', 'Warning', 'Due soon, attention'], ['danger', 'Danger', 'Errors, delete, overdue']];
+const FOUNDATION_SLIDERS = {
+  type: [['size', 'Base font size', 13, 19, 1, 'px'], ['scale', 'Heading scale', 1.1, 1.5, 0.05, '×'], ['lh', 'Line height', 1.2, 1.8, 0.05, ''], ['tracking', 'Heading letter-spacing', -3, 4, 1, '%']],
+  shape: [['radius', 'Corner radius', 0, 28, 1, 'px'], ['borderW', 'Border width', 0, 3, 1, 'px'], ['space', 'Spacing unit', 4, 12, 1, 'px'], ['density', 'Density (control height)', 0.8, 1.3, 0.05, '×']],
+  elevation: [['shadow', 'Shadow depth (4 = brand glow)', 0, 4, 1, '']],
+  icons: [['iconStroke', 'Icon stroke', 1, 2.75, 0.25, 'px']],
+};
+const DEFAULT_TOKENS = {font: 'system', hfont: 'system', size: 16, scale: 1.25, weight: 700, lh: 1.45, tracking: 0, radius: 12, borderW: 1, space: 8, density: 1, shadow: 1,
+  iconStroke: 2, iconCap: 'round', bg: 'solid',
+  field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'solid', check: 'rounded', toggle: 'pill', card: 'outlined', panel: 'card', divider: 'solid',
+  list: 'inset', table: 'lined', tabs: 'icons', seg: 'segmented', chip: 'filled', appbar: 'solid', alert: 'soft'};
+const CS_KEYS = ['bg', 'field', 'label', 'btn', 'btnfill', 'check', 'toggle', 'card', 'panel', 'divider', 'list', 'table', 'tabs', 'seg', 'chip', 'appbar', 'alert'];
+const mkStyle = (id, name, desc, t) => ({id, name, desc, builtin: true, tokens: {...DEFAULT_TOKENS, ...t}});
 const BUILTIN_STYLES = [
-  mkStyle('midnight', 'Midnight', 'Dark, calm, blue accent — matches NotesDB', {bg: '#14161b', surface: '#1c1f26', surface2: '#242832', border: '#2f3440', text: '#e7e9ee', muted: '#8b92a3', primary: '#5b9dff', onPrimary: '#0b0d12', secondary: '#c58bff', success: '#4fd18b', warning: '#ffb35b', danger: '#ff6b6b'}),
-  mkStyle('daylight', 'Daylight', 'Clean light UI, neutral greys', {bg: '#f6f7f9', surface: '#ffffff', surface2: '#eef0f4', border: '#dde1e8', text: '#1b1f27', muted: '#6b7280', primary: '#2f6fed', onPrimary: '#ffffff', secondary: '#7c4dff', success: '#16a34a', warning: '#d97706', danger: '#dc2626', radius: 10}),
-  mkStyle('ledger', 'Ledger', 'Professional, paper tones, square corners — forms & reports', {bg: '#f3f1ec', surface: '#fffdf8', surface2: '#ebe7de', border: '#d6cfc2', text: '#23201b', muted: '#6f685c', primary: '#1f4e79', onPrimary: '#ffffff', secondary: '#8a6d3b', success: '#2e7d4f', warning: '#b7791f', danger: '#b03a2e', hfont: 'serif', size: 15, scale: 1.2, radius: 4, shadow: 0, weight: 600}),
-  mkStyle('lane', 'Lane', 'Bold, high-energy, rounded — sporty apps', {bg: '#0b1020', surface: '#131a33', surface2: '#1b2445', border: '#2a3560', text: '#f2f4ff', muted: '#9aa3c7', primary: '#ff5a36', onPrimary: '#ffffff', secondary: '#19c3ff', success: '#3ddc84', warning: '#ffc233', danger: '#ff3b6b', font: 'rounded', hfont: 'rounded', radius: 18, scale: 1.3, shadow: 2, weight: 800}),
+  mkStyle('midnight', 'Midnight', 'Dark, calm, blue accent — matches NotesDB', {bgColor: '#14161b', surface: '#1c1f26', surface2: '#242832', border: '#2f3440', text: '#e7e9ee', muted: '#8b92a3', primary: '#5b9dff', onPrimary: '#0b0d12', secondary: '#c58bff', success: '#4fd18b', warning: '#ffb35b', danger: '#ff6b6b'}),
+  mkStyle('daylight', 'Daylight', 'Clean light UI, soft shadows, filled fields', {bgColor: '#f6f7f9', surface: '#ffffff', surface2: '#eef0f4', border: '#dde1e8', text: '#1b1f27', muted: '#6b7280', primary: '#2f6fed', onPrimary: '#ffffff', secondary: '#7c4dff', success: '#16a34a', warning: '#d97706', danger: '#dc2626',
+    radius: 10, shadow: 2, field: 'filled', card: 'elevated', chip: 'soft', table: 'striped', alert: 'bordered'}),
+  mkStyle('ledger', 'Ledger', 'Professional forms: labels beside fields, square corners, header bands', {bgColor: '#f3f1ec', surface: '#fffdf8', surface2: '#ebe7de', border: '#cfc7b8', text: '#23201b', muted: '#6f685c', primary: '#1f4e79', onPrimary: '#ffffff', secondary: '#8a6d3b', success: '#2e7d4f', warning: '#b7791f', danger: '#b03a2e',
+    hfont: 'serif', size: 15, scale: 1.2, radius: 3, shadow: 0, weight: 600, density: 0.9, iconStroke: 1.5, iconCap: 'square',
+    label: 'left', btn: 'square', check: 'square', toggle: 'square', panel: 'banded', table: 'boxed', tabs: 'labels', seg: 'underline', chip: 'outlined', appbar: 'accent', alert: 'bordered'}),
+  mkStyle('lane', 'Lane', 'Bold & sporty: gradients, pills, floating labels', {bgColor: '#0b1020', surface: '#131a33', surface2: '#1b2445', border: '#2a3560', text: '#f2f4ff', muted: '#9aa3c7', primary: '#ff5a36', onPrimary: '#ffffff', secondary: '#19c3ff', success: '#3ddc84', warning: '#ffc233', danger: '#ff3b6b',
+    font: 'rounded', hfont: 'rounded', radius: 18, scale: 1.3, shadow: 2, weight: 800, density: 1.1, iconStroke: 2.5, bg: 'gradient',
+    field: 'filled', label: 'inside', btn: 'pill', btnfill: 'gradient', check: 'circle', card: 'elevated', panel: 'inset', list: 'separated', table: 'minimal', tabs: 'pill', seg: 'pills', appbar: 'clear', alert: 'solid'}),
 ];
 const styleById = id => ST.styles.find(s => s.id === id) || ST.styles.find(s => s.id === 'midnight') || BUILTIN_STYLES[0];
+function normTokens(t) { // upgrade older styles to the full token set
+  const o = {...DEFAULT_TOKENS, ...t};
+  if (/^#/.test(o.bg)) { o.bgColor = o.bg; o.bg = 'solid'; }
+  o.bgColor ||= '#14161b';
+  if (o.toggle === 'ios') o.toggle = 'pill';
+  return o;
+}
 function styleVars(t) {
   const fs = +t.size, sc = +t.scale;
-  return `--bg:${t.bg};--surface:${t.surface};--surface2:${t.surface2};--border:${t.border};--text:${t.text};--muted:${t.muted};--primary:${t.primary};--onPrimary:${t.onPrimary};--secondary:${t.secondary};--success:${t.success};--warning:${t.warning};--danger:${t.danger};--font:${FONTS[t.font] || FONTS.system};--hfont:${FONTS[t.hfont] || FONTS[t.font] || FONTS.system};--fs:${fs}px;--h1:${Math.round(fs * sc ** 3)}px;--h2:${Math.round(fs * sc ** 2)}px;--h3:${Math.round(fs * sc)}px;--hw:${t.weight};--r:${t.radius}px;--bw:${t.borderW}px;--sp:${t.space}px;--shadow:${SHADOWS[t.shadow] || 'none'}`;
+  return `--bg:${t.bgColor};--surface:${t.surface};--surface2:${t.surface2};--border:${t.border};--text:${t.text};--muted:${t.muted};--primary:${t.primary};--onPrimary:${t.onPrimary};--secondary:${t.secondary};--success:${t.success};--warning:${t.warning};--danger:${t.danger};--font:${FONTS[t.font] || FONTS.system};--hfont:${FONTS[t.hfont] || FONTS[t.font] || FONTS.system};--fs:${fs}px;--h1:${Math.round(fs * sc ** 3)}px;--h2:${Math.round(fs * sc ** 2)}px;--h3:${Math.round(fs * sc)}px;--hw:${t.weight};--lh:${t.lh};--trk:${(t.tracking || 0) / 100}em;--r:${t.radius}px;--bw:${t.borderW}px;--sp:${t.space}px;--dn:${t.density};--shadow:${SHADOWS[t.shadow] || 'none'};--shadowE:${SHADOWS[t.shadow >= 4 ? 4 : Math.max(2, t.shadow)]};--icw:${t.iconStroke};--iccap:${t.iconCap};--icjoin:${t.iconCap === 'square' ? 'miter' : 'round'}`;
 }
+const pvData = t => CS_KEYS.map(k => `data-${k}="${esc(t[k])}"`).join(' ') + (+t.shadow >= 4 ? ' data-shadowglow="1"' : '');
+const pvOpen = (t, cls = '', extra = '', id = '') => `<div ${id ? `id="${id}"` : ''} class="pv ${cls}" ${pvData(t)} style="${esc(styleVars(t) + (extra ? ';' + extra : ''))}">`;
 const cssVarsBlock = t => ':root{\n  ' + styleVars(t).split(';').join(';\n  ') + ';\n}';
-const swatches = t => `<div class="sw5">${['bg', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => `<i style="background:${t[k]}"></i>`).join('')}</div>`;
+const choicesBlock = t => '/* Component styles: ' + CS_KEYS.map(k => `${k}=${t[k]}`).join(', ') + ' */';
+const swatches = t => `<div class="sw5">${['bgColor', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => `<i style="background:${t[k]}"></i>`).join('')}</div>`;
 
-/* Component CSS — one source for the app's previews and for exported HTML */
+/* ---------- Iconography ---------- */
+const ICONS = {
+  home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4', plus: 'M12 5v14M5 12h14', menu: 'M4 6h16M4 12h16M4 18h16',
+  back: 'M15 5l-7 7 7 7', chevron: 'M9 5l7 7-7 7', down: 'M6 9l6 6 6-6', close: 'M6 6l12 12M18 6 6 18', check: 'M5 12.5l4.5 4.5L19 7',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0', calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7v5l3 3',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', filter: 'M4 5h16l-6 8v6l-4 2v-8z',
+  star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z', heart: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  chart: 'M3 20h18M6 20v-7M11 20V5M16 20v-10', list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6', file: 'M6 3h8l4 4v14H6zM14 3v4h4', folder: 'M3 6h6l2 2h10v11H3z', camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', download: 'M12 4v12M7 11l5 5 5-5M4 20h16', lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.01', alert: 'M12 4 2.5 20h19zM12 10v4M12 17v.01', success: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 12.5l2.5 2.5L16 9.5',
+  dollar: 'M12 3v18M16 7.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3.2 4 1.4 4 3.3-1.8 3.3-4 3.3-4-1.2-4-3', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 21h8M10 17h4v4h-4z', gift: 'M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7c-1-3-5-4-5-1.5S10 7 12 7zM12 7c1-3 5-4 5-1.5S14 7 12 7z',
+  refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', dumbbell: 'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12', tool: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+  cart: 'M3 4h2l2.4 11h11L21 7H6.2M9 20h.01M17 20h.01', tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5h.01', receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  ball: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM10 8.5v.01M14 8.5v.01M12 11.5v.01', target: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM12 11v2',
+};
+const ICON_NAMES = Object.keys(ICONS);
+const ic = (n, cls = '') => ICONS[n] ? `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>` : (n && n !== 'none' ? `<span class="ict">${esc(n)}</span>` : '');
+
+/* ---------- Component CSS (one source for previews and exported HTML) ---------- */
 const PV_CSS = `
-.pv{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.45;-webkit-font-smoothing:antialiased}
+.pv{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:var(--lh);-webkit-font-smoothing:antialiased}
+.pv[data-bg=gradient]{background:linear-gradient(165deg,color-mix(in srgb,var(--primary) 16%,var(--bg)) 0%,var(--bg) 45%,color-mix(in srgb,var(--secondary) 12%,var(--bg)) 100%)}
+.pv[data-bg=dots]{background:radial-gradient(color-mix(in srgb,var(--text) 14%,transparent) 1px,transparent 1.6px) 0 0/16px 16px,var(--bg)}
+.pv[data-bg=grid]{background:linear-gradient(color-mix(in srgb,var(--text) 7%,transparent) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,color-mix(in srgb,var(--text) 7%,transparent) 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
+.pv[data-bg=tint]{background:color-mix(in srgb,var(--primary) 6%,var(--bg))}
 .pv *{box-sizing:border-box}
 .pv-screen{display:flex;flex-direction:column;gap:calc(var(--sp)*1.5);padding-bottom:calc(var(--sp)*2)}
 .pv-screen:has(> .it.bottom:last-child){padding-bottom:0}
@@ -394,63 +465,239 @@ const PV_CSS = `
 .pv-screen > .it.bottom{margin-top:auto}
 .pv-screen > .it.bottom ~ .it.bottom{margin-top:0}
 .pv .pad{padding:0 calc(var(--sp)*2)}
-.pv .c-h{font-family:var(--hfont);font-weight:var(--hw);margin:0;line-height:1.2}
+.pv .ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:var(--icw);stroke-linecap:var(--iccap);stroke-linejoin:var(--icjoin);vertical-align:middle}
+.pv .ict{font-size:1.1em;line-height:1}
+/* typography */
+.pv .c-h{font-family:var(--hfont);font-weight:var(--hw);margin:0;line-height:1.2;letter-spacing:var(--trk)}
 .pv .c-h.l1{font-size:var(--h1)}.pv .c-h.l2{font-size:var(--h2)}.pv .c-h.l3{font-size:var(--h3)}
-.pv .c-p{margin:0}.pv .c-p.muted{color:var(--muted)}.pv .c-small{font-size:.8em;color:var(--muted)}
+.pv .c-p{margin:0}.pv .c-p.muted{color:var(--muted)}
+.pv .c-small{font-size:.8em;color:var(--muted)}
+.pv .c-sec{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .pv .al-center{text-align:center}.pv .al-right{text-align:right}
-.pv .c-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r);padding:calc(var(--sp)*1.25) calc(var(--sp)*2.25);font:600 1em var(--font);border:var(--bw) solid transparent;background:var(--primary);color:var(--onPrimary);box-shadow:var(--shadow)}
-.pv .c-btn.sm{padding:calc(var(--sp)*.6) calc(var(--sp)*1.4);font-size:.85em}
-.pv .c-btn.lg{padding:calc(var(--sp)*1.8) calc(var(--sp)*3);font-size:1.08em}
+/* buttons */
+.pv .c-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;border-radius:var(--r);padding:calc(var(--sp)*1.25*var(--dn)) calc(var(--sp)*2.25);font:600 1em/1.2 var(--font);border:var(--bw) solid transparent;background:var(--primary);color:var(--onPrimary);box-shadow:var(--shadow)}
+.pv[data-btn=pill] .c-btn,.pv[data-btn=pill] .c-iconbtn{border-radius:999px}
+.pv[data-btn=square] .c-btn,.pv[data-btn=square] .c-iconbtn{border-radius:calc(var(--r)*.25)}
+.pv[data-btnfill=soft] .c-btn.primary{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);box-shadow:none}
+.pv[data-btnfill=outline] .c-btn.primary{background:transparent;color:var(--primary);border:max(var(--bw),1.5px) solid var(--primary);box-shadow:none}
+.pv[data-btnfill=gradient] .c-btn.primary{background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.pv .c-btn.sm{padding:calc(var(--sp)*.6*var(--dn)) calc(var(--sp)*1.4);font-size:.85em}
+.pv .c-btn.lg{padding:calc(var(--sp)*1.8*var(--dn)) calc(var(--sp)*3);font-size:1.08em}
 .pv .c-btn.secondary{background:var(--surface2);color:var(--text);border-color:var(--border);box-shadow:none}
 .pv .c-btn.ghost{background:transparent;color:var(--primary);box-shadow:none}
 .pv .c-btn.danger{background:var(--danger);color:#fff}
 .pv .c-btn.full{display:flex;width:100%}
+.pv .c-iconbtn{width:calc(var(--fs)*2.6*var(--dn));height:calc(var(--fs)*2.6*var(--dn));display:grid;place-items:center;border-radius:var(--r);background:var(--surface);color:var(--text);border:var(--bw) solid var(--border)}
+.pv .c-iconbtn.danger{color:var(--danger)}
 .pv .c-row{display:flex;gap:var(--sp);flex-wrap:wrap;align-items:center}
 .pv .c-row.split > *{flex:1}
+.pv .c-row2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--sp)*1.5)}
+/* text fields */
+.pv .c-field{display:block}
 .pv .c-label{display:block;font-size:.8em;color:var(--muted);margin-bottom:4px;font-weight:500}
-.pv .c-input{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:calc(var(--fs)*2.8);background:var(--surface);border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.75);padding:0 calc(var(--sp)*1.4);color:var(--text)}
-.pv .c-input.ph{color:var(--muted)}
-.pv .c-input .caret{color:var(--muted);font-size:.8em}
+.pv .c-input{display:flex;align-items:center;gap:.6em;width:100%;min-height:calc(var(--fs)*2.8*var(--dn));background:var(--surface);border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.75);padding:0 calc(var(--sp)*1.4);color:var(--text)}
+.pv .c-input .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv .c-input.ph .v{color:var(--muted)}
+.pv .c-input .ic{color:var(--muted)}
+.pv .c-input.area{align-items:flex-start;min-height:calc(var(--fs)*6);padding-top:calc(var(--sp)*1.2)}
+.pv .c-input.area .v{white-space:normal}
+.pv .c-input.focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+.pv .c-input.err{border-color:var(--danger)}
+.pv .c-help{font-size:.75em;color:var(--muted);margin-top:4px}.pv .c-help.err{color:var(--danger)}
 .pv .c-search{border-radius:999px}
-.pv .c-check{display:flex;align-items:center;gap:calc(var(--sp)*1.2)}
-.pv .c-box{width:22px;height:22px;border-radius:calc(var(--r)*.35);border:2px solid var(--border);display:grid;place-items:center;font-size:14px;color:var(--onPrimary);flex:none}
+.pv[data-field=filled] .c-input{background:var(--surface2);border-color:transparent;border-bottom:2px solid var(--border);border-radius:calc(var(--r)*.75) calc(var(--r)*.75) 0 0}
+.pv[data-field=filled] .c-input.focus{border-bottom-color:var(--primary);box-shadow:none}
+.pv[data-field=filled] .c-input.err{border-bottom-color:var(--danger)}
+.pv[data-field=underline] .c-input{background:transparent;border:0;border-bottom:max(var(--bw),1px) solid var(--border);border-radius:0;padding-left:0;padding-right:0}
+.pv[data-field=underline] .c-input.focus{box-shadow:none;border-bottom:2px solid var(--primary)}
+.pv[data-field=underline] .c-input.err{border-bottom:2px solid var(--danger)}
+.pv[data-field=underline] .c-search,.pv[data-field=filled] .c-search{border-radius:calc(var(--r)*.75)}
+.pv[data-label=left] .c-field{display:grid;grid-template-columns:34% 1fr;align-items:center;column-gap:calc(var(--sp)*1.5)}
+.pv[data-label=left] .c-field .c-label{margin:0;text-align:right}
+.pv[data-label=left] .c-field .c-help{grid-column:2}
+.pv[data-label=left] .c-field:has(.area){align-items:start}
+.pv[data-label=inside] .c-field{position:relative}
+.pv[data-label=inside] .c-field .c-label{position:absolute;top:calc(var(--sp)*.55);left:calc(var(--sp)*1.4 + var(--bw));font-size:.68em;margin:0;z-index:1}
+.pv[data-label=inside][data-field=underline] .c-field .c-label{left:0}
+.pv[data-label=inside] .c-field .c-input{padding-top:calc(var(--fs)*.95);min-height:calc(var(--fs)*3.3*var(--dn))}
+.pv .c-num .pm{width:1.9em;height:1.9em;display:grid;place-items:center;border-radius:calc(var(--r)*.5);background:var(--surface2);font-weight:700;flex:none}
+.pv .c-num .v{text-align:center;font-weight:600}
+/* choice controls */
+.pv .c-check{display:flex;align-items:center;gap:calc(var(--sp)*1.2);min-height:calc(var(--fs)*2*var(--dn))}
+.pv .c-check .tx{flex:1}.pv .c-check small{display:block;color:var(--muted);font-size:.8em}
+.pv .c-box{width:1.35em;height:1.35em;border-radius:calc(var(--r)*.3);border:2px solid var(--border);display:grid;place-items:center;color:var(--onPrimary);flex:none;background:var(--surface)}
+.pv .c-box .ic{width:.9em;height:.9em;stroke-width:3}
 .pv .c-box.on{background:var(--primary);border-color:var(--primary)}
-.pv .c-toggle{margin-left:auto;width:46px;height:28px;border-radius:999px;background:var(--surface2);border:var(--bw) solid var(--border);position:relative;flex:none}
-.pv .c-toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+.pv[data-check=square] .c-box{border-radius:2px}.pv[data-check=circle] .c-box{border-radius:50%}
+.pv .c-radio{width:1.35em;height:1.35em;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;background:var(--surface)}
+.pv .c-radio.on{border-color:var(--primary)}
+.pv .c-radio.on::after{content:"";width:.62em;height:.62em;border-radius:50%;background:var(--primary)}
+.pv .c-radios{display:grid;gap:calc(var(--sp)*.25)}.pv .c-radios.inline{display:flex;flex-wrap:wrap;gap:0 calc(var(--sp)*2.5)}
+.pv .c-legend{font-size:.8em;color:var(--muted);font-weight:500;margin-bottom:2px}
+.pv .c-toggle{margin-left:auto;width:2.9em;height:1.75em;border-radius:999px;background:var(--surface2);border:var(--bw) solid var(--border);position:relative;flex:none}
+.pv .c-toggle::after{content:"";position:absolute;top:50%;left:.2em;width:1.25em;height:1.25em;margin-top:-.625em;border-radius:50%;background:var(--muted)}
 .pv .c-toggle.on{background:var(--primary);border-color:var(--primary)}
-.pv .c-toggle.on::after{left:21px;background:var(--onPrimary)}
+.pv .c-toggle.on::after{left:calc(100% - 1.45em);background:var(--onPrimary)}
+.pv[data-toggle=slim] .c-toggle{height:.85em;background:var(--border);border:0;width:2.6em}
+.pv[data-toggle=slim] .c-toggle::after{width:1.4em;height:1.4em;margin-top:-.7em;left:-.1em;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pv[data-toggle=slim] .c-toggle.on{background:color-mix(in srgb,var(--primary) 55%,transparent)}
+.pv[data-toggle=slim] .c-toggle.on::after{left:calc(100% - 1.3em);background:var(--primary)}
+.pv[data-toggle=square] .c-toggle,.pv[data-toggle=square] .c-toggle::after{border-radius:calc(var(--r)*.25)}
+.pv .c-slider{position:relative;height:1.5em}
+.pv .c-slider::before,.pv .c-slider i{content:"";position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:9px}
+.pv .c-slider::before{right:0;background:var(--surface2)}
+.pv .c-slider i{background:var(--primary)}
+.pv .c-slider b{position:absolute;top:50%;width:1.3em;height:1.3em;margin:-.65em 0 0 -.65em;border-radius:50%;background:var(--surface);border:3px solid var(--primary);box-shadow:var(--shadow)}
+/* chips & segmented */
 .pv .c-chips{display:flex;gap:calc(var(--sp)*.75);overflow:hidden}
-.pv .c-chip{flex:none;padding:calc(var(--sp)*.6) calc(var(--sp)*1.6);border-radius:999px;background:var(--surface);border:var(--bw) solid var(--border);font-size:.85em}
+.pv .c-chip{flex:none;padding:calc(var(--sp)*.6*var(--dn)) calc(var(--sp)*1.6);border-radius:999px;background:var(--surface);border:var(--bw) solid var(--border);font-size:.85em}
 .pv .c-chip.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);font-weight:600}
-.pv .c-card{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*2);box-shadow:var(--shadow)}
-.pv .c-card.accent{border-left:4px solid var(--primary)}
-.pv .c-card h4{margin:0 0 4px;font-family:var(--hfont);font-weight:var(--hw);font-size:1.05em}
-.pv .c-card p{margin:0;color:var(--muted);font-size:.92em}
-.pv .c-appbar{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.6) calc(var(--sp)*2);background:var(--surface);border-bottom:var(--bw) solid var(--border);font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em}
-.pv .c-appbar .t{flex:1}.pv .c-appbar .i{color:var(--muted);font-weight:400;font-size:1.2em;line-height:1}
-.pv .c-appbar.big{background:var(--bg);border:0;font-size:var(--h2);padding-top:calc(var(--sp)*3)}
+.pv[data-chip=outlined] .c-chip{background:transparent}
+.pv[data-chip=outlined] .c-chip.on{background:transparent;color:var(--primary);border:max(var(--bw),1.5px) solid var(--primary)}
+.pv[data-chip=soft] .c-chip{background:var(--surface2);border-color:transparent}
+.pv[data-chip=soft] .c-chip.on{background:color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary)}
+.pv .c-seg{display:flex;background:var(--surface2);border-radius:calc(var(--r)*.8);padding:3px;border:var(--bw) solid var(--border)}
+.pv .c-seg span{flex:1;text-align:center;padding:calc(var(--sp)*.8*var(--dn));border-radius:calc(var(--r)*.6);font-size:.88em;color:var(--muted)}
+.pv .c-seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.pv[data-seg=underline] .c-seg{background:none;border:0;border-bottom:max(var(--bw),1px) solid var(--border);border-radius:0;padding:0}
+.pv[data-seg=underline] .c-seg span{border-radius:0;flex:none;padding:calc(var(--sp)*1.1) calc(var(--sp)*1.6)}
+.pv[data-seg=underline] .c-seg span.on{background:none;box-shadow:inset 0 -2px 0 var(--primary);color:var(--primary)}
+.pv[data-seg=pills] .c-seg{background:none;border:0;padding:0;gap:6px}
+.pv[data-seg=pills] .c-seg span{flex:none;border:var(--bw) solid var(--border);border-radius:999px;padding:calc(var(--sp)*.6) calc(var(--sp)*1.6)}
+.pv[data-seg=pills] .c-seg span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);box-shadow:none}
+/* navigation */
+.pv .c-appbar{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.6) calc(var(--sp)*2);background:var(--surface);border-bottom:var(--bw) solid var(--border);font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em;letter-spacing:var(--trk)}
+.pv .c-appbar .t{flex:1}.pv .c-appbar .i{color:var(--muted);display:flex;gap:calc(var(--sp)*1.5)}
+.pv[data-appbar=clear] .c-appbar{background:transparent;border-color:transparent}
+.pv[data-appbar=accent] .c-appbar{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.pv[data-appbar=accent] .c-appbar .i{color:var(--onPrimary);opacity:.85}
+.pv .c-appbar.big{flex-wrap:wrap;font-size:var(--h2);padding-top:calc(var(--sp)*3)}
 .pv .c-tabs{display:flex;background:var(--surface);border-top:var(--bw) solid var(--border);padding:6px 0 12px}
 .pv .c-tabs span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68em;color:var(--muted)}
-.pv .c-tabs span::before{content:"";width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.35}
-.pv .c-tabs span.on{color:var(--primary);font-weight:600}.pv .c-tabs span.on::before{opacity:1}
-.pv .c-seg{display:flex;background:var(--surface2);border-radius:calc(var(--r)*.8);padding:3px;border:var(--bw) solid var(--border)}
-.pv .c-seg span{flex:1;text-align:center;padding:calc(var(--sp)*.8);border-radius:calc(var(--r)*.6);font-size:.88em;color:var(--muted)}
-.pv .c-seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.pv .c-tabs .ic{width:1.9em;height:1.9em}
+.pv .c-tabs span.on{color:var(--primary);font-weight:600}
+.pv[data-tabs=labels] .c-tabs .ic{display:none}
+.pv[data-tabs=labels] .c-tabs span{font-size:.82em;padding:8px 0}
+.pv[data-tabs=labels] .c-tabs span.on{box-shadow:inset 0 2px 0 var(--primary)}
+.pv[data-tabs=pill] .c-tabs .ic{padding:3px 14px;box-sizing:content-box;border-radius:999px;width:1.6em;height:1.6em}
+.pv[data-tabs=pill] .c-tabs span.on .ic{background:color-mix(in srgb,var(--primary) 20%,transparent)}
+.pv .c-drawer{display:flex;min-height:220px;border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--border)}
+.pv .c-drawer .pn{width:68%;background:var(--surface);padding:calc(var(--sp)*2);display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.pv .c-drawer .pn div{display:flex;align-items:center;gap:.7em;padding:calc(var(--sp)*1.1) calc(var(--sp)*1.2);border-radius:calc(var(--r)*.6)}
+.pv .c-drawer .pn div.on{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);font-weight:600}
+.pv .c-drawer .sc{flex:1;background:rgba(0,0,0,.35)}
+.pv .c-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;font-size:.85em;color:var(--muted)}
+.pv .c-crumbs b{color:var(--text);font-weight:600}.pv .c-crumbs .ic{width:1em;height:1em}
+.pv .c-steps{display:flex;align-items:flex-start}
+.pv .c-steps > div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font-size:.75em;color:var(--muted);text-align:center}
+.pv .c-steps > div::before{content:"";position:absolute;top:.9rem;left:-50%;right:50%;height:2px;background:var(--border)}
+.pv .c-steps > div:first-child::before{display:none}
+.pv .c-steps i{width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--surface2);border:2px solid var(--border);position:relative;z-index:1;color:var(--muted)}
+.pv .c-steps .done i,.pv .c-steps .on i{background:var(--primary);border-color:var(--primary);color:var(--onPrimary)}
+.pv .c-steps .done::before,.pv .c-steps .on::before{background:var(--primary)}
+.pv .c-steps .on{color:var(--text);font-weight:600}
+.pv .c-pages{display:flex;gap:6px;justify-content:center}
+.pv .c-pages span{min-width:2.2em;height:2.2em;display:grid;place-items:center;border-radius:calc(var(--r)*.6);border:var(--bw) solid var(--border);background:var(--surface);font-size:.85em}
+.pv .c-pages span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);font-weight:600}
+/* containers & form backgrounds */
+.pv .c-card{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*2)}
+.pv .c-card h4{margin:0 0 4px;font-family:var(--hfont);font-weight:var(--hw);font-size:1.05em;display:flex;align-items:center;gap:.5em}
+.pv .c-card p{margin:0;color:var(--muted);font-size:.92em}
+.pv .c-card.accent{border-left:4px solid var(--primary)}
+.pv[data-card=elevated] .c-card{border-color:transparent;box-shadow:var(--shadowE)}
+.pv[data-card=filled] .c-card{background:var(--surface2);border-color:transparent}
+.pv[data-card=flat] .c-card{background:transparent;border-color:transparent;padding-left:0;padding-right:0}
+.pv .c-panel{border-radius:var(--r);overflow:hidden;background:var(--surface);border:var(--bw) solid var(--border);box-shadow:var(--shadow)}
+.pv .c-panel .ph{display:flex;align-items:center;gap:.5em;padding:calc(var(--sp)*1.4) calc(var(--sp)*2);font-family:var(--hfont);font-weight:var(--hw);border-bottom:var(--bw) solid var(--border)}
+.pv .c-panel .pb{padding:calc(var(--sp)*2);display:grid;gap:calc(var(--sp)*1.5)}
+.pv[data-panel=inset] .c-panel{background:color-mix(in srgb,var(--text) 4%,var(--bg));border-color:transparent;box-shadow:none}
+.pv[data-panel=inset] .c-panel .ph{border:0;padding-bottom:0;font-size:.75em;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.pv[data-panel=banded] .c-panel .ph{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.pv[data-panel=plain] .c-panel{background:transparent;border:0;box-shadow:none;border-radius:0}
+.pv[data-panel=plain] .c-panel .ph{padding:0 0 calc(var(--sp)*.8);font-size:.75em;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.pv[data-panel=plain] .c-panel .pb{padding:calc(var(--sp)*1.5) 0 0}
+.pv .c-acc{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.pv .c-acc > div{border-top:var(--bw) solid var(--border)}.pv .c-acc > div:first-child{border-top:0}
+.pv .c-acc .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sp)*1.5*var(--dn)) calc(var(--sp)*2);font-weight:600}
+.pv .c-acc .hd .ic{color:var(--muted)}
+.pv .c-acc .bd{padding:0 calc(var(--sp)*2) calc(var(--sp)*1.6);color:var(--muted);font-size:.92em}
+.pv .c-div{border-top:max(var(--bw),1px) solid var(--border)}
+.pv .c-divl{display:flex;align-items:center;gap:.8em;color:var(--muted);font-size:.78em;text-transform:uppercase;letter-spacing:.06em}
+.pv .c-divl::before,.pv .c-divl::after{content:"";flex:1;border-top:max(var(--bw),1px) solid var(--border)}
+.pv[data-divider=dashed] .c-div,.pv[data-divider=dashed] .c-divl::before,.pv[data-divider=dashed] .c-divl::after,.pv[data-divider=dashed] .c-li{border-top-style:dashed}
+.pv[data-divider=dotted] .c-div,.pv[data-divider=dotted] .c-divl::before,.pv[data-divider=dotted] .c-divl::after,.pv[data-divider=dotted] .c-li{border-top-style:dotted;border-top-width:max(var(--bw),2px)}
+.pv[data-divider=inset] .c-div{margin:0 calc(var(--sp)*4)}
+.pv[data-divider=inset] .c-li{border-top-color:transparent;background-image:linear-gradient(var(--border),var(--border));background-size:calc(100% - 3.5em) max(var(--bw),1px);background-position:right top;background-repeat:no-repeat}
+.pv[data-divider=thick] .c-div{border-top:6px solid var(--surface2)}
+.pv[data-divider=thick] .c-divl::before,.pv[data-divider=thick] .c-divl::after{border-top-width:3px}
+.pv[data-card=topline] .c-card,.pv[data-card=topline] .c-stat,.pv[data-card=topline] .c-chart,.pv[data-card=topline] .c-tile{border-top:3px solid var(--primary);box-shadow:var(--shadow)}
+.pv[data-seg=soft] .c-seg{background:none;border:0;padding:0;gap:4px;overflow:hidden}
+.pv[data-seg=soft] .c-seg span{flex:none;padding:calc(var(--sp)*.8) calc(var(--sp)*1.3)}
+.pv[data-seg=soft] .c-seg span.on{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);box-shadow:none}
+.pv .c-tiles{display:grid;gap:var(--sp)}
+.pv .c-tile{display:flex;flex-direction:column;align-items:center;gap:calc(var(--sp)*1.1);padding:calc(var(--sp)*2) var(--sp) calc(var(--sp)*1.6);border-radius:var(--r);background:var(--surface);border:var(--bw) solid var(--border);text-align:center;min-width:0}
+.pv .c-tile .ti{width:3.1em;height:3.1em;border-radius:calc(var(--r)*.8);display:grid;place-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 24%,var(--surface2)),color-mix(in srgb,var(--secondary) 24%,var(--surface2)));color:var(--primary)}
+.pv .c-tile .ti .ic{width:1.5em;height:1.5em}
+.pv .c-tile b{font-size:.82em;font-weight:600}
+.pv .c-tile small{color:var(--muted);font-size:.75em;margin-top:-4px}
+.pv .c-tiles.s-plain .c-tile{background:none;border-color:transparent;box-shadow:none}
+.pv .c-tiles.s-plain .c-tile b{font-size:.7em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pv .c-tiles.s-card .c-tile{align-items:flex-start;text-align:left;box-shadow:var(--shadow)}
+.pv .c-tiles.s-card .c-tile b{font-size:1em}
+.pv .c-tiles.s-card .c-tile .ti{background:color-mix(in srgb,var(--primary) 10%,var(--surface));width:2.6em;height:2.6em}
+.pv[data-card=elevated] .c-tile{border-color:transparent;box-shadow:var(--shadowE)}
+.pv .c-brand .wm{font-family:var(--hfont);font-weight:900;font-size:calc(var(--h1)*1.2);line-height:1.05;letter-spacing:-.02em}
+.pv .c-brand.f-gradient .wm{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pv .c-brand .acc{color:var(--secondary)}.pv .c-brand .acc.p{color:var(--primary)}
+.pv .c-brand .sb{font-size:.7em;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.pv .c-stat{min-width:0}
+.pv .c-stats.vf .c-stat{text-align:center;padding:calc(var(--sp)*2) var(--sp) calc(var(--sp)*1.5)}
+.pv .c-stats.vf .c-stat b{display:block;color:var(--primary);font-size:calc(var(--h2)*1.1);line-height:1.1}
+.pv .c-stats.vf .c-stat small{margin-top:6px;text-transform:uppercase;letter-spacing:.1em;font-size:.62em;font-weight:700}
+.pv[data-shadowglow] .c-stat{box-shadow:var(--shadowE)}
+/* data display */
 .pv .c-list{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden}
-.pv .c-li{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.5) calc(var(--sp)*2);border-top:var(--bw) solid var(--border)}
-.pv .c-li:first-child{border-top:0}
-.pv .c-li .av{width:36px;height:36px;border-radius:calc(var(--r)*.7);background:var(--surface2);flex:none}
+.pv .c-li{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.5*var(--dn)) calc(var(--sp)*2);border-top:var(--bw) solid var(--border)}
+.pv .c-li:first-child{border-top-color:transparent;background-image:none}
+.pv .c-li .lead{width:2.3em;height:2.3em;border-radius:calc(var(--r)*.7);background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--primary);display:grid;place-items:center;flex:none;font-weight:700;font-size:.9em}
+.pv .c-li .lead.av{border-radius:50%}
 .pv .c-li .tx{flex:1;min-width:0}.pv .c-li b{display:block;font-weight:600}.pv .c-li small{color:var(--muted)}
-.pv .c-li .ch{color:var(--muted);font-size:1.3em}
+.pv .c-li .ch{color:var(--muted)}
+.pv[data-list=full] .c-list{margin:0 calc(var(--sp)*-2);border-radius:0;border-left:0;border-right:0}
+.pv[data-list=separated] .c-list{background:none;border:0;display:grid;gap:var(--sp);overflow:visible}
+.pv[data-list=separated] .c-li{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
 .pv .c-tablewrap{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden}
 .pv .c-table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.9em}
 .pv .c-table th{text-align:left;background:var(--surface2);color:var(--muted);font-weight:600;font-size:.85em}
-.pv .c-table th,.pv .c-table td{padding:calc(var(--sp)*1.1) calc(var(--sp)*1.4);border-bottom:var(--bw) solid var(--border)}
+.pv .c-table th,.pv .c-table td{padding:calc(var(--sp)*1.1*var(--dn)) calc(var(--sp)*1.4);border-bottom:var(--bw) solid var(--border)}
 .pv .c-table tr:last-child td{border-bottom:0}
+.pv[data-table=striped] .c-table td{border-bottom:0}
+.pv[data-table=striped] .c-table tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--text) 5%,var(--surface))}
+.pv[data-table=boxed] .c-table th,.pv[data-table=boxed] .c-table td{border:var(--bw) solid var(--border)}
+.pv[data-table=boxed] .c-tablewrap{border-radius:calc(var(--r)*.4)}
+.pv[data-table=minimal] .c-tablewrap{border:0;border-radius:0}
+.pv[data-table=minimal] .c-table{background:transparent}
+.pv[data-table=minimal] .c-table th{background:transparent;text-transform:uppercase;letter-spacing:.06em;font-size:.72em;border-bottom:2px solid var(--border)}
+.pv .c-kv{display:grid;grid-template-columns:auto 1fr;border:var(--bw) solid var(--border);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.pv .c-kv > *{padding:calc(var(--sp)*1.1*var(--dn)) calc(var(--sp)*1.6);border-top:var(--bw) solid var(--border);margin:0}
+.pv .c-kv > :nth-child(-n+2){border-top:0}
+.pv .c-kv dt{color:var(--muted);font-size:.9em}.pv .c-kv dd{text-align:right;font-weight:600}
 .pv .c-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:var(--sp)}
 .pv .c-stat{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*1.5);box-shadow:var(--shadow)}
+.pv[data-card=elevated] .c-stat{border-color:transparent;box-shadow:var(--shadowE)}
+.pv[data-card=filled] .c-stat{background:var(--surface2);border-color:transparent}
 .pv .c-stat small{display:block;color:var(--muted);font-size:.75em}
 .pv .c-stat b{font-family:var(--hfont);font-size:var(--h3);font-weight:var(--hw)}
+.pv .c-stat em{font-style:normal;font-size:.75em;font-weight:600;color:var(--success)}
+.pv .c-chart{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*1.6)}
+.pv[data-card=elevated] .c-chart{border-color:transparent;box-shadow:var(--shadowE)}
+.pv .c-chart .ttl{font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+.pv .c-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.pv .c-chart text{fill:var(--muted);font-size:10px;font-family:var(--font)}
+.pv .c-legend2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78em;color:var(--muted)}
+.pv .c-legend2 i{display:inline-block;width:.7em;height:.7em;border-radius:3px;margin-right:4px}
+.pv .c-donut{display:flex;align-items:center;gap:calc(var(--sp)*2)}
+.pv .c-donut svg{width:42%;max-width:150px}
 .pv .c-img{display:grid;place-items:center;color:var(--muted);font-size:.85em;border-radius:var(--r);background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 10px,var(--surface2) 10px,var(--surface2) 20px);border:var(--bw) solid var(--border)}
 .pv .c-badges{display:flex;gap:6px;flex-wrap:wrap}
 .pv .c-badge{padding:2px 8px;border-radius:6px;font-size:.75em;font-weight:600;background:var(--surface2);color:var(--muted)}
@@ -458,90 +705,233 @@ const PV_CSS = `
 .pv .c-badge.k2{background:color-mix(in srgb,var(--success) 20%,transparent);color:var(--success)}
 .pv .c-badge.k3{background:color-mix(in srgb,var(--warning) 22%,transparent);color:var(--warning)}
 .pv .c-badge.k4{background:color-mix(in srgb,var(--danger) 20%,transparent);color:var(--danger)}
+.pv .c-avatars{display:flex}.pv .c-avatars span{width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;font-size:.8em;font-weight:700;background:color-mix(in srgb,var(--primary) 22%,var(--surface));color:var(--primary);border:2px solid var(--bg);margin-left:-.5em}
+.pv .c-avatars span:first-child{margin-left:0}
 .pv .c-prog{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:6px}
 .pv .c-prog i{display:block;height:100%;background:var(--primary);border-radius:inherit}
-.pv .c-fab{align-self:flex-end;width:56px;height:56px;border-radius:calc(var(--r)*1.4);background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow);margin:0 calc(var(--sp)*2) 0 auto}
+.pv .c-empty{text-align:center;padding:calc(var(--sp)*3) calc(var(--sp)*2);display:grid;justify-items:center;gap:calc(var(--sp))}
+.pv .c-empty .ei{width:4em;height:4em;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.pv .c-empty .ei .ic{width:1.8em;height:1.8em}
+.pv .c-empty h4{margin:0;font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em}
+.pv .c-empty p{margin:0;color:var(--muted);max-width:26em}
+.pv .c-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6em,1fr));gap:10px;color:var(--text)}
+.pv .c-icons span{display:grid;place-items:center;aspect-ratio:1;border-radius:calc(var(--r)*.6);background:var(--surface)}
+.pv .c-icons.lg .ic{width:1.7em;height:1.7em}.pv .c-icons.sm .ic{width:1em;height:1em}
+/* feedback & overlays */
+.pv .c-alert{display:flex;gap:.7em;padding:calc(var(--sp)*1.5) calc(var(--sp)*1.75);border-radius:var(--r);align-items:flex-start;--k:var(--primary);background:color-mix(in srgb,var(--k) 14%,var(--surface));font-size:.92em}
+.pv .c-alert .ic{color:var(--k);margin-top:.05em}
+.pv .c-alert b{display:block}
+.pv .c-alert.success{--k:var(--success)}.pv .c-alert.warning{--k:var(--warning)}.pv .c-alert.danger{--k:var(--danger)}
+.pv[data-alert=bordered] .c-alert{background:var(--surface);border:var(--bw) solid var(--border);border-left:4px solid var(--k)}
+.pv[data-alert=solid] .c-alert{background:var(--k);color:#fff}.pv[data-alert=solid] .c-alert .ic{color:#fff}
+.pv .c-fab{align-self:flex-end;width:3.5em;height:3.5em;border-radius:calc(var(--r)*1.4);background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;font-size:1em;box-shadow:var(--shadowE);margin:0 calc(var(--sp)*2) 0 auto}
+.pv[data-btnfill=gradient] .c-fab{background:linear-gradient(135deg,var(--primary),var(--secondary))}
+.pv[data-btn=pill] .c-fab{border-radius:50%}.pv[data-btn=square] .c-fab{border-radius:calc(var(--r)*.4)}
+.pv .c-fab .ic{width:1.5em;height:1.5em}
 .pv .c-sheet{background:var(--surface);border:var(--bw) solid var(--border);border-bottom:0;border-radius:calc(var(--r)*1.4) calc(var(--r)*1.4) 0 0;padding:calc(var(--sp)*1.2) calc(var(--sp)*2) calc(var(--sp)*2.5);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
 .pv .c-sheet .hdl{width:40px;height:5px;border-radius:9px;background:var(--border);margin:0 auto calc(var(--sp)*1.5)}
-.pv .c-drawer{display:flex;min-height:220px;border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--border)}
-.pv .c-drawer .pn{width:68%;background:var(--surface);padding:calc(var(--sp)*2);display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
-.pv .c-drawer .pn div{padding:calc(var(--sp)*1.1) calc(var(--sp)*1.2);border-radius:calc(var(--r)*.6)}
-.pv .c-drawer .pn div.on{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);font-weight:600}
-.pv .c-drawer .sc{flex:1;background:rgba(0,0,0,.35)}
 .pv .c-modal{background:rgba(0,0,0,.35);padding:calc(var(--sp)*3);border-radius:var(--r)}
-.pv .c-modal .bx{background:var(--surface);border-radius:var(--r);padding:calc(var(--sp)*2.5);box-shadow:var(--shadow);border:var(--bw) solid var(--border)}
+.pv .c-modal .bx{background:var(--surface);border-radius:var(--r);padding:calc(var(--sp)*2.5);box-shadow:var(--shadowE);border:var(--bw) solid var(--border)}
 .pv .c-modal h4{margin:0 0 6px;font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em}
 .pv .c-modal p{margin:0 0 calc(var(--sp)*2);color:var(--muted)}
 .pv .c-modal .c-row{justify-content:flex-end}
-.pv .c-toast{display:table;margin:0 auto;background:var(--text);color:var(--bg);padding:calc(var(--sp)*1.1) calc(var(--sp)*2);border-radius:calc(var(--r)*.8);font-size:.9em;box-shadow:var(--shadow)}
-.pv .c-div{height:var(--bw);min-height:1px;background:var(--border)}
-.pv .c-sec{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pv .c-toast{display:flex;align-items:center;gap:.6em;width:max-content;max-width:100%;margin:0 auto;background:var(--text);color:var(--bg);padding:calc(var(--sp)*1.1) calc(var(--sp)*2);border-radius:calc(var(--r)*.8);font-size:.9em;box-shadow:var(--shadowE)}
+.pv .c-skel{display:grid;gap:10px}
+.pv .c-skel div{display:flex;gap:12px;align-items:center}
+.pv .c-skel i{display:block;height:.8em;border-radius:6px;background:linear-gradient(90deg,var(--surface2),color-mix(in srgb,var(--surface2) 60%,var(--surface)),var(--surface2))}
+.pv .c-skel .av{width:2.4em;height:2.4em;border-radius:50%;flex:none}
 `;
 document.head.insertAdjacentHTML('beforeend', `<style id="pvcss">${PV_CSS}</style>`);
 
-/* ---------- Object library (components) ---------- */
+/* ---------- Object library ---------- */
 const L = s => String(s ?? '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
 const rows = s => String(s ?? '').split('\n').filter(x => x.trim());
+const fld = (label, inner, help, err) => `<div class="c-field">${label ? `<label class="c-label">${esc(label)}</label>` : ''}${inner}${help ? `<div class="c-help ${err ? 'err' : ''}">${esc(help)}</div>` : ''}</div>`;
+const inputBox = (value, ph, icon, cls = '') => `<div class="c-input ${value ? '' : 'ph'} ${cls}">${icon && icon !== 'none' ? ic(icon) : ''}<span class="v">${esc(value || ph)}</span></div>`;
+const ICON_OPT = ['none', ...ICON_NAMES];
+const CHART_COLORS = ['var(--primary)', 'var(--secondary)', 'var(--success)', 'var(--warning)', 'var(--danger)'];
+function barChart(labels, values) {
+  const v = values.map(Number).filter(x => !isNaN(x)), max = Math.max(1, ...v), n = v.length || 1, w = 300, h = 140, bw = (w - 10) / n;
+  return `<svg viewBox="0 0 ${w} ${h + 18}"><line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="var(--border)"/>${[0.25, 0.5, 0.75].map(f => `<line x1="0" y1="${h * f}" x2="${w}" y2="${h * f}" stroke="var(--border)" stroke-dasharray="3 4" opacity=".6"/>`).join('')}
+    ${v.map((x, i) => { const bh = x / max * (h - 6); return `<rect x="${5 + i * bw + bw * 0.18}" y="${h - bh}" width="${bw * 0.64}" height="${bh}" rx="${Math.min(6, bw * 0.15)}" fill="${i === v.indexOf(max) ? 'var(--primary)' : 'color-mix(in srgb,var(--primary) 45%,transparent)'}"/><text x="${5 + i * bw + bw / 2}" y="${h + 13}" text-anchor="middle">${esc(labels[i] || '')}</text>`; }).join('')}</svg>`;
+}
+function lineChart(labels, values) {
+  const v = values.map(Number).filter(x => !isNaN(x)), max = Math.max(...v), min = Math.min(...v), w = 300, h = 120, n = Math.max(2, v.length);
+  const pts = v.map((x, i) => [i * (w / (n - 1)), h - 8 - ((x - min) / (max - min || 1)) * (h - 20)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  return `<svg viewBox="0 0 ${w} ${h + 18}"><path d="${d}L${w} ${h}L0 ${h}Z" fill="color-mix(in srgb,var(--primary) 16%,transparent)"/><path d="${d}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`).join('')}<line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="var(--border)"/>
+    ${labels.map((l, i) => `<text x="${i * (w / (n - 1))}" y="${h + 14}" text-anchor="${i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'}">${esc(l)}</text>`).join('')}</svg>`;
+}
+function donut(items) {
+  const tot = items.reduce((s, x) => s + x.v, 0) || 1, r = 40, C = 2 * Math.PI * r; let off = 0;
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="14"/>${items.map((x, i) => { const len = x.v / tot * C; const s = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${CHART_COLORS[i % 5]}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`; off += len; return s; }).join('')}
+    <text x="50" y="54" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--text)">${Math.round(items[0]?.v / tot * 100) || 0}%</text></svg>`;
+}
+const pairs = s => rows(s).map(r => { const [a, ...b] = r.split('|'); return [a.trim(), b.join('|').trim()]; });
 const CMP = {
-  appbar: {n: 'App bar', g: 'Navigation', bleed: 1, d: {title: 'Scores', left: 'back', right: '⋯', big: false},
-    props: [['title', 'Title'], ['left', 'Left icon', 'select', ['none', 'back', 'menu', 'close']], ['right', 'Right action (text/emoji)'], ['big', 'Large title', 'bool']],
-    h: p => `<div class="c-appbar ${p.big ? 'big' : ''}">${p.left !== 'none' ? `<span class="i">${{back: '‹', menu: '☰', close: '✕'}[p.left] || ''}</span>` : ''}<span class="t">${esc(p.title)}</span>${p.right ? `<span class="i">${esc(p.right)}</span>` : ''}</div>`},
-  tabbar: {n: 'Tab bar', g: 'Navigation', bleed: 1, bottom: 1, d: {items: 'Home,Scores,Stats,More', active: 1},
-    props: [['items', 'Tabs (comma separated)'], ['active', 'Active tab #', 'number']],
-    h: p => `<div class="c-tabs">${L(p.items).map((t, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
-  seg: {n: 'Segmented control', g: 'Navigation', d: {items: 'Day,Week,Month', active: 2}, props: [['items', 'Options (comma separated)'], ['active', 'Active #', 'number']],
+  /* Navigation */
+  appbar: {n: 'App bar', g: 'Navigation', bleed: 1, d: {title: 'Scores', left: 'back', right: 'search', right2: 'none', big: false},
+    props: [['title', 'Title'], ['left', 'Left icon', 'select', ['none', 'back', 'menu', 'close']], ['right', 'Right icon', 'select', ICON_OPT], ['right2', 'Second right icon', 'select', ICON_OPT], ['big', 'Large title', 'bool']],
+    h: p => `<div class="c-appbar ${p.big ? 'big' : ''}">${p.left !== 'none' ? `<span class="i">${ic(p.left)}</span>` : ''}<span class="t">${esc(p.title)}</span>${(p.right && p.right !== 'none') || (p.right2 && p.right2 !== 'none') ? `<span class="i">${ic(p.right2)}${ic(p.right)}</span>` : ''}</div>`},
+  tabbar: {n: 'Tab bar', g: 'Navigation', bleed: 1, bottom: 1, d: {items: 'Home,Games,Stats,Profile', icons: 'home,list,chart,user', active: 1},
+    props: [['items', 'Tab labels (comma separated)'], ['icons', 'Tab icons (comma separated icon names)'], ['active', 'Active tab #', 'number']],
+    h: p => { const ics = L(p.icons); return `<div class="c-tabs">${L(p.items).map((t, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${ic(ics[i] || 'grid')}${esc(t)}</span>`).join('')}</div>`; }},
+  seg: {n: 'Tabs / segmented', g: 'Navigation', d: {items: 'Day,Week,Month', active: 2}, props: [['items', 'Options (comma separated)'], ['active', 'Active #', 'number']],
     h: p => `<div class="c-seg">${L(p.items).map((t, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
-  drawer: {n: 'Drawer', g: 'Navigation', d: {items: 'Home,Projects,Reports,Settings', active: 2}, props: [['items', 'Menu items (comma separated)'], ['active', 'Active #', 'number']],
-    h: p => `<div class="c-drawer"><div class="pn">${L(p.items).map((t, i) => `<div class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</div>`).join('')}</div><div class="sc"></div></div>`},
-  button: {n: 'Button', g: 'Actions', d: {label: 'Save game', variant: 'primary', size: 'md', full: true},
-    props: [['label', 'Label'], ['variant', 'Style', 'select', ['primary', 'secondary', 'ghost', 'danger']], ['size', 'Size', 'select', ['sm', 'md', 'lg']], ['full', 'Full width', 'bool']],
-    h: p => `<button class="c-btn ${p.variant} ${p.size} ${p.full ? 'full' : ''}">${esc(p.label)}</button>`},
+  drawer: {n: 'Drawer / side menu', g: 'Navigation', d: {items: 'Home,Projects,Reports,Settings', icons: 'home,folder,chart,sliders', active: 2},
+    props: [['items', 'Menu items (comma separated)'], ['icons', 'Icons (comma separated)'], ['active', 'Active #', 'number']],
+    h: p => { const ics = L(p.icons); return `<div class="c-drawer"><div class="pn">${L(p.items).map((t, i) => `<div class="${i + 1 == p.active ? 'on' : ''}">${ic(ics[i])}${esc(t)}</div>`).join('')}</div><div class="sc"></div></div>`; }},
+  tiles: {n: 'Tile grid / launcher', g: 'Navigation', d: {items: 'Leagues|list\nTeam Bowl|user\nOpen Bowl|target\nBalls|ball\nStats|chart\nSettings|sliders', cols: '3', style: 'tile'},
+    props: [['items', 'Tiles — Label|icon|subtitle, one per line', 'textarea'], ['cols', 'Columns', 'select', ['2', '3', '4']], ['style', 'Tile style', 'select', ['tile', 'plain', 'card']]],
+    h: p => `<div class="c-tiles s-${p.style}" style="grid-template-columns:repeat(${+p.cols || 3},minmax(0,1fr))">${rows(p.items).map(r => { const [a, i, sub] = r.split('|').map(x => x && x.trim()); return `<div class="c-tile"><span class="ti">${ic(i || 'grid')}</span><b>${esc(a)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`; }).join('')}</div>`},
+  crumbs: {n: 'Breadcrumbs', g: 'Navigation', d: {items: 'Vendors,Acme Supply,Invoices'}, props: [['items', 'Path (comma separated)']],
+    h: p => { const a = L(p.items); return `<div class="c-crumbs">${a.map((t, i) => i === a.length - 1 ? `<b>${esc(t)}</b>` : `<span>${esc(t)}</span>${ic('chevron')}`).join('')}</div>`; }},
+  steps: {n: 'Stepper', g: 'Navigation', d: {items: 'Details,Lines,Review', active: 2}, props: [['items', 'Steps (comma separated)'], ['active', 'Current step #', 'number']],
+    h: p => `<div class="c-steps">${L(p.items).map((t, i) => `<div class="${i + 1 < p.active ? 'done' : i + 1 == p.active ? 'on' : ''}"><i>${i + 1 < p.active ? '✓' : i + 1}</i>${esc(t)}</div>`).join('')}</div>`},
+  pages: {n: 'Pagination', g: 'Navigation', d: {pages: 5, active: 2}, props: [['pages', 'Pages', 'number'], ['active', 'Current page', 'number']],
+    h: p => `<div class="c-pages"><span>‹</span>${Array.from({length: Math.min(+p.pages || 1, 9)}, (_, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${i + 1}</span>`).join('')}<span>›</span></div>`},
+  /* Actions */
+  button: {n: 'Button', g: 'Actions', d: {label: 'Save game', variant: 'primary', size: 'md', full: true, icon: 'none'},
+    props: [['label', 'Label'], ['variant', 'Style', 'select', ['primary', 'secondary', 'ghost', 'danger']], ['size', 'Size', 'select', ['sm', 'md', 'lg']], ['icon', 'Icon', 'select', ICON_OPT], ['full', 'Full width', 'bool']],
+    h: p => `<button class="c-btn ${p.variant} ${p.size} ${p.full ? 'full' : ''}">${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.label)}</button>`},
   buttons: {n: 'Button pair', g: 'Actions', d: {left: 'Cancel', right: 'Save'}, props: [['left', 'Secondary label'], ['right', 'Primary label']],
-    h: p => `<div class="c-row split"><button class="c-btn secondary">${esc(p.left)}</button><button class="c-btn">${esc(p.right)}</button></div>`},
-  fab: {n: 'Floating button', g: 'Actions', bleed: 1, d: {icon: '+'}, props: [['icon', 'Icon / text']], h: p => `<div class="c-fab">${esc(p.icon)}</div>`},
-  input: {n: 'Text field', g: 'Inputs', d: {label: 'Bowler name', placeholder: 'e.g. James', value: ''}, props: [['label', 'Label'], ['placeholder', 'Placeholder'], ['value', 'Value']],
-    h: p => `<div>${p.label ? `<label class="c-label">${esc(p.label)}</label>` : ''}<div class="c-input ${p.value ? '' : 'ph'}">${esc(p.value || p.placeholder)}</div></div>`},
-  dropdown: {n: 'Dropdown', g: 'Inputs', d: {label: 'Ball', value: 'Phaze II'}, props: [['label', 'Label'], ['value', 'Selected value']],
-    h: p => `<div>${p.label ? `<label class="c-label">${esc(p.label)}</label>` : ''}<div class="c-input">${esc(p.value)}<span class="caret">▾</span></div></div>`},
-  search: {n: 'Search', g: 'Inputs', d: {placeholder: 'Search games…'}, props: [['placeholder', 'Placeholder']], h: p => `<div class="c-input c-search ph">⌕ ${esc(p.placeholder)}</div>`},
-  checkbox: {n: 'Checkbox', g: 'Inputs', d: {label: 'Count toward average', checked: true}, props: [['label', 'Label'], ['checked', 'Checked', 'bool']],
-    h: p => `<div class="c-check"><span class="c-box ${p.checked ? 'on' : ''}">${p.checked ? '✓' : ''}</span>${esc(p.label)}</div>`},
-  toggle: {n: 'Toggle', g: 'Inputs', d: {label: 'League night', on: true}, props: [['label', 'Label'], ['on', 'On', 'bool']],
-    h: p => `<div class="c-check">${esc(p.label)}<span class="c-toggle ${p.on ? 'on' : ''}"></span></div>`},
-  chips: {n: 'Chips', g: 'Inputs', d: {items: 'All,League,Practice,Tournament', active: 1}, props: [['items', 'Chips (comma separated)'], ['active', 'Selected #', 'number']],
+    h: p => `<div class="c-row split"><button class="c-btn secondary">${esc(p.left)}</button><button class="c-btn primary">${esc(p.right)}</button></div>`},
+  iconbtns: {n: 'Icon buttons', g: 'Actions', d: {icons: 'edit,star,download,trash'}, props: [['icons', 'Icons (comma separated)']],
+    h: p => `<div class="c-row">${L(p.icons).map(n => `<span class="c-iconbtn ${n === 'trash' ? 'danger' : ''}">${ic(n)}</span>`).join('')}</div>`},
+  fab: {n: 'Floating button', g: 'Actions', bleed: 1, d: {icon: 'plus'}, props: [['icon', 'Icon', 'select', ICON_OPT]], h: p => `<div class="c-fab">${ic(p.icon === '+' ? 'plus' : p.icon)}</div>`},
+  /* Form controls */
+  input: {n: 'Text field', g: 'Form controls', d: {label: 'Vendor name', placeholder: 'e.g. Acme Supply Co', value: '', icon: 'none', state: 'normal', help: ''},
+    props: [['label', 'Label'], ['placeholder', 'Placeholder'], ['value', 'Value'], ['icon', 'Leading icon', 'select', ICON_OPT], ['state', 'State', 'select', ['normal', 'focus', 'error']], ['help', 'Help / error text']],
+    h: p => fld(p.label, inputBox(p.value, p.placeholder, p.icon, p.state === 'focus' ? 'focus' : p.state === 'error' ? 'err' : ''), p.help, p.state === 'error')},
+  textarea: {n: 'Text area', g: 'Form controls', d: {label: 'Notes', value: 'Duplicate billing on PO45512 — vendor confirmed credit memo coming.'}, props: [['label', 'Label'], ['value', 'Text', 'textarea']],
+    h: p => fld(p.label, `<div class="c-input area ${p.value ? '' : 'ph'}"><span class="v">${esc(p.value || 'Type here…')}</span></div>`)},
+  dropdown: {n: 'Dropdown', g: 'Form controls', d: {label: 'Payment terms', value: 'Net 30'}, props: [['label', 'Label'], ['value', 'Selected value']],
+    h: p => fld(p.label, `<div class="c-input"><span class="v">${esc(p.value)}</span>${ic('down')}</div>`)},
+  date: {n: 'Date field', g: 'Form controls', d: {label: 'Due date', value: '12/15/2026'}, props: [['label', 'Label'], ['value', 'Date']],
+    h: p => fld(p.label, `<div class="c-input"><span class="v">${esc(p.value)}</span>${ic('calendar')}</div>`)},
+  number: {n: 'Number stepper', g: 'Form controls', d: {label: 'Games', value: '3'}, props: [['label', 'Label'], ['value', 'Value']],
+    h: p => fld(p.label, `<div class="c-input c-num"><span class="pm">−</span><span class="v">${esc(p.value)}</span><span class="pm">+</span></div>`)},
+  search: {n: 'Search', g: 'Form controls', d: {placeholder: 'Search invoices…'}, props: [['placeholder', 'Placeholder']], h: p => `<div class="c-input c-search ph">${ic('search')}<span class="v">${esc(p.placeholder)}</span></div>`},
+  fieldrow: {n: 'Field row (2 columns)', g: 'Form controls', d: {left: 'City|Mesa', right: 'State|AZ'}, props: [['left', 'Left — Label|value'], ['right', 'Right — Label|value']],
+    h: p => `<div class="c-row2">${[p.left, p.right].map(x => { const [a, b] = String(x).split('|'); return fld(a, inputBox(b, '', 'none')); }).join('')}</div>`},
+  radios: {n: 'Radio group', g: 'Form controls', d: {label: 'Pay frequency', options: 'Weekly,Bi-weekly,Monthly', selected: 2, inline: false},
+    props: [['label', 'Group label'], ['options', 'Options (comma separated)'], ['selected', 'Selected #', 'number'], ['inline', 'Side by side', 'bool']],
+    h: p => `<div>${p.label ? `<div class="c-legend">${esc(p.label)}</div>` : ''}<div class="c-radios ${p.inline ? 'inline' : ''}">${L(p.options).map((o, i) => `<div class="c-check"><span class="c-radio ${i + 1 == p.selected ? 'on' : ''}"></span>${esc(o)}</div>`).join('')}</div></div>`},
+  checkbox: {n: 'Checkbox', g: 'Form controls', d: {label: '1099 vendor', checked: true}, props: [['label', 'Label'], ['checked', 'Checked', 'bool']],
+    h: p => `<div class="c-check"><span class="c-box ${p.checked ? 'on' : ''}">${p.checked ? ic('check') : ''}</span>${esc(p.label)}</div>`},
+  toggle: {n: 'Toggle', g: 'Form controls', d: {label: 'Email remittance', sub: 'Send advice when paid', on: true}, props: [['label', 'Label'], ['sub', 'Description'], ['on', 'On', 'bool']],
+    h: p => `<div class="c-check"><div class="tx">${esc(p.label)}${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</div><span class="c-toggle ${p.on ? 'on' : ''}"></span></div>`},
+  slider: {n: 'Slider', g: 'Form controls', d: {label: 'Tolerance', value: 40}, props: [['label', 'Label'], ['value', 'Percent', 'number']],
+    h: p => { const v = Math.max(0, Math.min(100, +p.value || 0)); return fld(p.label, `<div class="c-slider"><i style="width:${v}%"></i><b style="left:${v}%"></b></div>`); }},
+  chips: {n: 'Chips / filters', g: 'Form controls', d: {items: 'All,Open,Paid,Disputed', active: 1}, props: [['items', 'Chips (comma separated)'], ['active', 'Selected #', 'number']],
     h: p => `<div class="c-chips">${L(p.items).map((t, i) => `<span class="c-chip ${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
-  heading: {n: 'Heading', g: 'Content', d: {text: 'Recent games', level: '2', align: 'left'}, props: [['text', 'Text'], ['level', 'Size', 'select', ['1', '2', '3']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
+  /* Containers & backgrounds */
+  panel: {n: 'Form panel', g: 'Containers', d: {title: 'Remit-to address', icon: 'mail', fields: 'Street|1200 W Main St\nCity|Mesa\nZIP|85201'},
+    props: [['title', 'Header'], ['icon', 'Header icon', 'select', ICON_OPT], ['fields', 'Fields — Label|value, one per line', 'textarea']],
+    h: p => `<div class="c-panel"><div class="ph">${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</div><div class="pb">${pairs(p.fields).map(([a, b]) => fld(a, inputBox(b, '', 'none'))).join('')}</div></div>`},
+  card: {n: 'Card', g: 'Containers', d: {title: 'League night', body: 'Thursday · 3 games · Lane 12', icon: 'none', accent: false},
+    props: [['title', 'Title'], ['body', 'Body', 'textarea'], ['icon', 'Icon', 'select', ICON_OPT], ['accent', 'Accent edge', 'bool']],
+    h: p => `<div class="c-card ${p.accent ? 'accent' : ''}"><h4>${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`},
+  accordion: {n: 'Accordion', g: 'Containers', d: {items: 'Banking details|Routing and account on file\nTax information|W-9 received 03/2026\nContacts|2 contacts', open: 1},
+    props: [['items', 'Sections — Title|content, one per line', 'textarea'], ['open', 'Open section #', 'number']],
+    h: p => `<div class="c-acc">${pairs(p.items).map(([a, b], i) => `<div><div class="hd">${esc(a)}${ic(i + 1 == p.open ? 'down' : 'chevron')}</div>${i + 1 == p.open ? `<div class="bd">${esc(b)}</div>` : ''}</div>`).join('')}</div>`},
+  /* Data display */
+  list: {n: 'List', g: 'Data display', d: {items: 'Acme Supply|3 open invoices\nBlue Ridge Paper|Paid · Nov 20\nCoastal Freight|Disputed', lead: 'icon', icon: 'file', chevron: true},
+    props: [['items', 'Rows — Title|subtitle, one per line', 'textarea'], ['lead', 'Leading', 'select', ['icon', 'avatar', 'none']], ['icon', 'Row icon', 'select', ICON_OPT], ['chevron', 'Chevron', 'bool']],
+    h: p => `<div class="c-list">${pairs(p.items).map(([a, b]) => `<div class="c-li">${p.lead === 'icon' ? `<span class="lead">${ic(p.icon)}</span>` : p.lead === 'avatar' ? `<span class="lead av">${esc(a.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span>` : ''}<div class="tx"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div>${p.chevron ? `<span class="ch">${ic('chevron')}</span>` : ''}</div>`).join('')}</div>`},
+  table: {n: 'Table', g: 'Data display', d: {csv: 'Invoice,Date,Amount\nINV-2201,11/02,$1,240\nINV-2214,11/18,$865\nINV-2230,11/25,$2,410'}, props: [['csv', 'Rows — CSV, first row is the header', 'textarea']],
+    h: p => { const r = rows(p.csv).map(x => x.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)); return `<div class="c-tablewrap"><table class="c-table"><thead><tr>${(r[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }},
+  kv: {n: 'Detail rows', g: 'Data display', d: {items: 'Vendor|Acme Supply Co\nInvoice|INV-2214\nAmount|$865.50\nStatus|Open'}, props: [['items', 'Rows — Label|value, one per line', 'textarea']],
+    h: p => `<dl class="c-kv">${pairs(p.items).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`},
+  stats: {n: 'Stat tiles', g: 'Data display', d: {items: 'Open|$12.4k|+4%\nPaid MTD|$88k\nOverdue|7', layout: 'label first'},
+    props: [['items', 'Tiles — Label|value|change, one per line', 'textarea'], ['layout', 'Layout', 'select', ['label first', 'value first']]],
+    h: p => `<div class="c-stats ${p.layout === 'value first' ? 'vf' : ''}">${rows(p.items).map(r => { const [a, b, c] = r.split('|'); return p.layout === 'value first'
+      ? `<div class="c-stat"><b>${esc(b || '')}</b>${c ? ` <em>${esc(c)}</em>` : ''}<small>${esc(a)}</small></div>`
+      : `<div class="c-stat"><small>${esc(a)}</small><b>${esc(b || '')}</b>${c ? ` <em>${esc(c)}</em>` : ''}</div>`; }).join('')}</div>`},
+  bars: {n: 'Bar chart', g: 'Data display', d: {title: 'Invoices by day', labels: 'Mon,Tue,Wed,Thu,Fri', values: '12,18,9,22,15'}, props: [['title', 'Title'], ['labels', 'Labels (comma separated)'], ['values', 'Values (comma separated)']],
+    h: p => `<div class="c-chart"><div class="ttl">${esc(p.title)}</div>${barChart(L(p.labels), L(p.values))}</div>`},
+  line: {n: 'Line chart', g: 'Data display', d: {title: 'Average by week', labels: 'W1,W2,W3,W4,W5,W6', values: '178,184,181,190,188,195'}, props: [['title', 'Title'], ['labels', 'Labels (comma separated)'], ['values', 'Values (comma separated)']],
+    h: p => `<div class="c-chart"><div class="ttl">${esc(p.title)}</div>${lineChart(L(p.labels), L(p.values))}</div>`},
+  donut: {n: 'Donut chart', g: 'Data display', d: {title: 'Invoice status', items: 'Paid|62\nOpen|25\nDisputed|13'}, props: [['title', 'Title'], ['items', 'Slices — Label|value, one per line', 'textarea']],
+    h: p => { const it = pairs(p.items).map(([l, v]) => ({l, v: +v || 0})); return `<div class="c-chart"><div class="ttl">${esc(p.title)}</div><div class="c-donut">${donut(it)}<div class="c-legend2" style="display:grid;gap:6px">${it.map((x, i) => `<span><i style="background:${CHART_COLORS[i % 5]}"></i>${esc(x.l)} · ${x.v}</span>`).join('')}</div></div></div>`; }},
+  progress: {n: 'Progress', g: 'Data display', d: {label: 'Month-end close', value: 62}, props: [['label', 'Label'], ['value', 'Percent', 'number']],
+    h: p => { const v = Math.max(0, Math.min(100, +p.value || 0)); return `<div><div class="c-row" style="justify-content:space-between"><span class="c-small">${esc(p.label)}</span><span class="c-small">${v}%</span></div><div class="c-prog"><i style="width:${v}%"></i></div></div>`; }},
+  badges: {n: 'Badges / status', g: 'Data display', d: {items: 'New,Paid,Due soon,Overdue'}, props: [['items', 'Badges (comma separated)']],
+    h: p => `<div class="c-badges">${L(p.items).map((t, i) => `<span class="c-badge k${i % 4 + 1}">${esc(t)}</span>`).join('')}</div>`},
+  avatars: {n: 'Avatars', g: 'Data display', d: {items: 'JM,AK,RS,+3'}, props: [['items', 'Initials (comma separated)']], h: p => `<div class="c-avatars">${L(p.items).map(t => `<span>${esc(t)}</span>`).join('')}</div>`},
+  image: {n: 'Image placeholder', g: 'Data display', d: {label: 'Image', height: 140}, props: [['label', 'Label'], ['height', 'Height (px)', 'number']],
+    h: p => `<div class="c-img" style="height:${+p.height || 120}px">${esc(p.label)}</div>`},
+  empty: {n: 'Empty state', g: 'Data display', d: {icon: 'folder', title: 'No invoices yet', text: 'Scan or upload an invoice to get started.', button: 'Upload invoice'},
+    props: [['icon', 'Icon', 'select', ICON_OPT], ['title', 'Title'], ['text', 'Message', 'textarea'], ['button', 'Button label']],
+    h: p => `<div class="c-empty"><div class="ei">${ic(p.icon)}</div><h4>${esc(p.title)}</h4><p>${esc(p.text)}</p>${p.button ? `<button class="c-btn primary sm">${esc(p.button)}</button>` : ''}</div>`},
+  /* Feedback & overlays */
+  alert: {n: 'Alert / callout', g: 'Feedback', d: {kind: 'warning', title: 'Duplicate invoice?', text: 'INV-2214 matches an invoice paid on 11/02.'},
+    props: [['kind', 'Kind', 'select', ['info', 'success', 'warning', 'danger']], ['title', 'Title'], ['text', 'Message', 'textarea']],
+    h: p => `<div class="c-alert ${p.kind}">${ic({info: 'info', success: 'success', warning: 'alert', danger: 'alert'}[p.kind])}<div>${p.title ? `<b>${esc(p.title)}</b>` : ''}${esc(p.text)}</div></div>`},
+  toast: {n: 'Toast', g: 'Feedback', d: {text: 'Invoice saved', icon: 'check'}, props: [['text', 'Message'], ['icon', 'Icon', 'select', ICON_OPT]], h: p => `<div class="c-toast">${ic(p.icon)}${esc(p.text)}</div>`},
+  modal: {n: 'Dialog', g: 'Feedback', d: {title: 'Delete invoice?', body: 'This can’t be undone.', actions: 'Cancel,Delete'}, props: [['title', 'Title'], ['body', 'Body'], ['actions', 'Buttons (comma separated)']],
+    h: p => { const a = L(p.actions); return `<div class="c-modal"><div class="bx"><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p><div class="c-row">${a.map((t, i) => `<button class="c-btn sm ${i < a.length - 1 ? 'ghost' : (/delete|remove/i.test(t) ? 'danger' : 'primary')}">${esc(t)}</button>`).join('')}</div></div></div>`; }},
+  sheet: {n: 'Bottom sheet', g: 'Feedback', bleed: 1, bottom: 1, d: {title: 'Add frame', body: 'Enter pins for frame 7', button: 'Done'}, props: [['title', 'Title'], ['body', 'Body'], ['button', 'Button label']],
+    h: p => `<div class="c-sheet"><div class="hdl"></div><h4 class="c-h l3" style="margin-bottom:4px">${esc(p.title)}</h4><p class="c-p muted" style="margin-bottom:12px">${esc(p.body)}</p>${p.button ? `<button class="c-btn primary full">${esc(p.button)}</button>` : ''}</div>`},
+  skeleton: {n: 'Loading skeleton', g: 'Feedback', d: {rows: 3}, props: [['rows', 'Rows', 'number']],
+    h: p => `<div class="c-skel">${Array.from({length: Math.min(+p.rows || 1, 8)}, (_, i) => `<div><i class="av"></i><div style="flex:1;display:grid;gap:6px"><i style="width:${70 - i * 12}%"></i><i style="width:${45 + i * 8}%"></i></div></div>`).join('')}</div>`},
+  /* Typography */
+  heading: {n: 'Heading', g: 'Typography', d: {text: 'Open invoices', level: '2', align: 'left'}, props: [['text', 'Text'], ['level', 'Size', 'select', ['1', '2', '3']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<h2 class="c-h l${p.level} al-${p.align}">${esc(p.text)}</h2>`},
-  text: {n: 'Paragraph', g: 'Content', d: {text: 'Track every frame and watch your average trend across the season.', tone: 'muted', align: 'left'},
+  text: {n: 'Paragraph', g: 'Typography', d: {text: 'Review flagged invoices before Friday’s payment run.', tone: 'muted', align: 'left'},
     props: [['text', 'Text', 'textarea'], ['tone', 'Tone', 'select', ['normal', 'muted']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<p class="c-p ${p.tone} al-${p.align}">${esc(p.text)}</p>`},
-  section: {n: 'Section label', g: 'Content', d: {text: 'This week'}, props: [['text', 'Text']], h: p => `<div class="c-sec">${esc(p.text)}</div>`},
-  card: {n: 'Card', g: 'Content', d: {title: 'League night', body: 'Thursday · 3 games · Lane 12', accent: true}, props: [['title', 'Title'], ['body', 'Body', 'textarea'], ['accent', 'Accent edge', 'bool']],
-    h: p => `<div class="c-card ${p.accent ? 'accent' : ''}"><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`},
-  list: {n: 'List', g: 'Content', d: {items: 'Game 1|187 · 5 strikes\nGame 2|203 · 6 strikes\nGame 3|176 · 3 strikes', avatar: true, chevron: true},
-    props: [['items', 'Rows — Title|subtitle, one per line', 'textarea'], ['avatar', 'Leading icon', 'bool'], ['chevron', 'Chevron', 'bool']],
-    h: p => `<div class="c-list">${rows(p.items).map(r => { const [a, b] = r.split('|'); return `<div class="c-li">${p.avatar ? '<span class="av"></span>' : ''}<div class="tx"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div>${p.chevron ? '<span class="ch">›</span>' : ''}</div>`; }).join('')}</div>`},
-  table: {n: 'Table', g: 'Content', d: {csv: 'Game,Score,Strikes\n1,187,5\n2,203,6\n3,176,3'}, props: [['csv', 'Rows — CSV, first row is the header', 'textarea']],
-    h: p => { const r = rows(p.csv).map(x => x.split(',')); return `<div class="c-tablewrap"><table class="c-table"><thead><tr>${(r[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }},
-  stats: {n: 'Stat tiles', g: 'Content', d: {items: 'Average|192\nHigh game|245\nStrike %|38%'}, props: [['items', 'Tiles — Label|value, one per line', 'textarea']],
-    h: p => `<div class="c-stats">${rows(p.items).map(r => { const [a, b] = r.split('|'); return `<div class="c-stat"><small>${esc(a)}</small><b>${esc(b || '')}</b></div>`; }).join('')}</div>`},
-  image: {n: 'Image / chart', g: 'Content', d: {label: 'Chart', height: 160}, props: [['label', 'Label'], ['height', 'Height (px)', 'number']],
-    h: p => `<div class="c-img" style="height:${+p.height || 120}px">${esc(p.label)}</div>`},
-  badges: {n: 'Badges', g: 'Content', d: {items: 'New,Synced,3 due,Overdue'}, props: [['items', 'Badges (comma separated)']],
-    h: p => `<div class="c-badges">${L(p.items).map((t, i) => `<span class="c-badge k${i % 4 + 1}">${esc(t)}</span>`).join('')}</div>`},
-  progress: {n: 'Progress', g: 'Content', d: {label: 'Season goal', value: 62}, props: [['label', 'Label'], ['value', 'Percent', 'number']],
-    h: p => { const v = Math.max(0, Math.min(100, +p.value || 0)); return `<div><div class="c-row" style="justify-content:space-between"><span class="c-small">${esc(p.label)}</span><span class="c-small">${v}%</span></div><div class="c-prog"><i style="width:${v}%"></i></div></div>`; }},
-  sheet: {n: 'Bottom sheet', g: 'Overlays', bleed: 1, bottom: 1, d: {title: 'Add frame', body: 'Enter pins for frame 7', button: 'Done'}, props: [['title', 'Title'], ['body', 'Body'], ['button', 'Button label']],
-    h: p => `<div class="c-sheet"><div class="hdl"></div><h4 class="c-h l3" style="margin-bottom:4px">${esc(p.title)}</h4><p class="c-p muted" style="margin-bottom:12px">${esc(p.body)}</p>${p.button ? `<button class="c-btn full">${esc(p.button)}</button>` : ''}</div>`},
-  modal: {n: 'Dialog', g: 'Overlays', d: {title: 'Delete game?', body: 'This can’t be undone.', actions: 'Cancel,Delete'}, props: [['title', 'Title'], ['body', 'Body'], ['actions', 'Buttons (comma separated)']],
-    h: p => { const a = L(p.actions); return `<div class="c-modal"><div class="bx"><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p><div class="c-row">${a.map((t, i) => `<button class="c-btn sm ${i < a.length - 1 ? 'ghost' : (/delete|remove/i.test(t) ? 'danger' : '')}">${esc(t)}</button>`).join('')}</div></div></div>`; }},
-  toast: {n: 'Toast', g: 'Overlays', d: {text: 'Game saved ✓'}, props: [['text', 'Message']], h: p => `<div class="c-toast">${esc(p.text)}</div>`},
+  brand: {n: 'Brand wordmark', g: 'Typography', d: {text: 'BowlingDB', fill: 'gradient', split: '', accent: 'secondary', sub: 'v1.0', align: 'center'},
+    props: [['text', 'Name'], ['fill', 'Fill', 'select', ['gradient', 'two-tone', 'solid']], ['split', 'Two-tone: first part (e.g. Workout)'], ['accent', 'Two-tone accent', 'select', ['secondary', 'primary']], ['sub', 'Subtitle / version'], ['align', 'Align', 'select', ['center', 'left']]],
+    h: p => { const t = String(p.text || ''); const inner = p.fill === 'two-tone' && p.split && t.startsWith(p.split) ? `${esc(p.split)}<span class="acc ${p.accent === 'primary' ? 'p' : ''}">${esc(t.slice(p.split.length))}</span>` : esc(t);
+      return `<div class="c-brand al-${p.align} f-${p.fill}"><div class="wm">${inner}</div>${p.sub ? `<div class="sb">${esc(p.sub)}</div>` : ''}</div>`; }},
+  section: {n: 'Section label', g: 'Typography', d: {text: 'This week'}, props: [['text', 'Text']], h: p => `<div class="c-sec">${esc(p.text)}</div>`},
+  /* Iconography */
+  icons: {n: 'Icon set', g: 'Iconography', d: {size: 'md'}, props: [['size', 'Size', 'select', ['sm', 'md', 'lg']]],
+    h: p => `<div class="c-icons ${p.size}">${ICON_NAMES.map(n => `<span title="${n}">${ic(n)}</span>`).join('')}</div>`},
+  /* Layout */
+  divider: {n: 'Divider', g: 'Layout', d: {label: ''}, props: [['label', 'Label (optional, e.g. OR)']], h: p => p.label ? `<div class="c-divl">${esc(p.label)}</div>` : `<div class="c-div"></div>`},
   spacer: {n: 'Spacer', g: 'Layout', d: {h: 16}, props: [['h', 'Height (px)', 'number']], h: p => `<div style="height:${+p.h || 0}px"></div>`},
-  divider: {n: 'Divider', g: 'Layout', d: {}, props: [], h: () => `<div class="c-div"></div>`},
 };
-const GROUPS = ['Navigation', 'Actions', 'Inputs', 'Content', 'Overlays', 'Layout'];
-const DEVICES = {phone: {n: 'Phone', w: 390, h: 844}, tablet: {n: 'Tablet', w: 820, h: 1180}, desktop: {n: 'Desktop / form', w: 1200, h: 780}};
-const KINDS = {pwa: 'PWA / web app', access: 'Access form', web: 'Website', other: 'Other'};
+const GROUPS = ['Navigation', 'Actions', 'Form controls', 'Containers', 'Data display', 'Feedback', 'Typography', 'Iconography', 'Layout'];
+const GROUP_TIPS = {
+  'Navigation': 'How people move between screens and sections.',
+  'Actions': 'Things people tap to make something happen. One clear primary action per screen.',
+  'Form controls': 'Ways people enter and choose data.',
+  'Containers': 'The surfaces and backgrounds that group content and form fields.',
+  'Data display': 'How records, numbers and charts are shown.',
+  'Feedback': 'Messages, confirmations, overlays and loading states.',
+  'Typography': 'Text styles for hierarchy.',
+  'Iconography': 'The icon set, drawn with this style’s stroke and caps.',
+  'Layout': 'Spacing and separation.',
+};
+/* component-level style choices — each shown as visual options */
+const smp = (type, props = {}) => CMP[type].h({...CMP[type].d, ...props});
+const COMPONENT_STYLES = [
+  {k: 'field', n: 'Text boxes', tip: 'Outlined is clearest for dense forms; filled feels softer on mobile; underline is the most minimal.', opts: [['outlined', 'Outlined'], ['filled', 'Filled'], ['underline', 'Underline']],
+    s: () => smp('input', {label: 'Vendor', value: 'Acme Supply'}) + smp('input', {label: 'Invoice #', state: 'focus', value: 'INV-22'})},
+  {k: 'label', n: 'Field labels', tip: 'Above is easiest to scan on phones; beside suits wide desktop/Access forms; inside saves vertical space.', opts: [['above', 'Above'], ['left', 'Beside'], ['inside', 'Inside']],
+    s: () => smp('input', {label: 'Vendor', value: 'Acme Supply'}) + smp('dropdown', {label: 'Terms'})},
+  {k: 'check', n: 'Checkboxes & radio buttons', tip: 'Checkbox shape changes; radio buttons always stay round so people can tell them apart.', opts: [['rounded', 'Rounded'], ['square', 'Square'], ['circle', 'Circle']],
+    s: () => smp('checkbox') + smp('radios', {label: '', options: 'Weekly,Monthly', selected: 1, inline: true})},
+  {k: 'toggle', n: 'Toggles / switches', tip: 'Use toggles for settings that take effect immediately.', opts: [['pill', 'Pill'], ['slim', 'Slim track'], ['square', 'Square']], s: () => smp('toggle', {sub: ''}) + smp('toggle', {label: 'Auto-pay', sub: '', on: false})},
+  {k: 'btn', n: 'Button shape', tip: 'Shape sets the personality: pill is friendly, square is formal.', opts: [['rounded', 'Rounded'], ['pill', 'Pill'], ['square', 'Square']], s: () => `<div class="c-row">${smp('button', {label: 'Save', full: false, size: 'sm'})}${smp('button', {label: 'Cancel', variant: 'secondary', full: false, size: 'sm'})}</div>`},
+  {k: 'btnfill', n: 'Primary button fill', tip: 'Solid has the strongest emphasis; soft and outline suit screens with many actions.', opts: [['solid', 'Solid'], ['soft', 'Soft'], ['outline', 'Outline'], ['gradient', 'Gradient']], s: () => smp('button', {label: 'Approve', icon: 'check'})},
+  {k: 'card', n: 'Cards & tiles', tip: 'Elevated lifts content off the backdrop; outlined and filled stay flatter and calmer.', opts: [['outlined', 'Outlined'], ['elevated', 'Elevated'], ['filled', 'Filled'], ['topline', 'Top accent'], ['flat', 'Flat']], s: () => smp('card', {body: '3 games · Lane 12'})},
+  {k: 'panel', n: 'Form backgrounds', tip: 'The container behind a group of fields. Header bands are classic for business forms.', opts: [['card', 'Card'], ['banded', 'Header band'], ['inset', 'Inset'], ['plain', 'Plain']],
+    s: () => smp('panel', {fields: 'Street|1200 W Main\nCity|Mesa'})},
+  {k: 'divider', n: 'Dividers', tip: 'Separate rows and sections without adding boxes.', opts: [['solid', 'Solid'], ['dashed', 'Dashed'], ['dotted', 'Dotted'], ['inset', 'Inset'], ['thick', 'Thick']],
+    s: () => smp('list', {items: 'Acme Supply|3 open\nBlue Ridge|Paid', chevron: false}) + smp('divider', {label: 'or'})},
+  {k: 'list', n: 'Lists', tip: 'Inset groups rows in a card; separated gives each row its own card.', opts: [['inset', 'Inset group'], ['full', 'Edge to edge'], ['separated', 'Separated']], s: () => smp('list', {items: 'Acme Supply|3 open\nBlue Ridge|Paid'})},
+  {k: 'table', n: 'Tables', tip: 'Striped helps scan long rows; boxed suits spreadsheet-like data.', opts: [['lined', 'Lined'], ['striped', 'Striped'], ['boxed', 'Boxed grid'], ['minimal', 'Minimal']], s: () => smp('table')},
+  {k: 'tabs', n: 'Tab bar', tip: 'Icons + labels is the most recognisable bottom navigation.', opts: [['icons', 'Icons + labels'], ['pill', 'Active pill'], ['labels', 'Labels only']], s: () => smp('tabbar')},
+  {k: 'seg', n: 'Tabs / segmented', tip: 'Segmented for 2–4 views of the same data; underline tabs for sections of a record.', opts: [['segmented', 'Segmented'], ['underline', 'Underline'], ['pills', 'Pills'], ['soft', 'Soft tint']], s: () => smp('seg')},
+  {k: 'chip', n: 'Chips & filters', tip: 'Quick filters above lists.', opts: [['filled', 'Filled'], ['outlined', 'Outlined'], ['soft', 'Soft']], s: () => smp('chips', {items: 'All,Open,Paid'})},
+  {k: 'appbar', n: 'App bar', tip: 'Brand color makes the app recognisable; transparent feels modern and open.', opts: [['solid', 'Surface'], ['accent', 'Brand color'], ['clear', 'Transparent']], s: () => smp('appbar', {title: 'Invoices', left: 'menu', right: 'search'})},
+  {k: 'alert', n: 'Alerts & callouts', tip: 'Soft for in-page notes; solid for must-read warnings.', opts: [['soft', 'Soft'], ['bordered', 'Left border'], ['solid', 'Solid']], s: () => smp('alert')},
+];
+const BACKDROPS = [['solid', 'Solid'], ['tint', 'Brand tint'], ['gradient', 'Gradient'], ['dots', 'Dot grid'], ['grid', 'Graph paper']];
 function itemHTML(it, editor = false) {
   const c = CMP[it.type];
   if (!c) return '';
@@ -552,23 +942,97 @@ function itemHTML(it, editor = false) {
 function objPreview(type, t) { // gallery rendering of one object in a style
   const c = CMP[type];
   let body;
-  if (type === 'button') body = `<div class="c-row">${['primary', 'secondary', 'ghost', 'danger'].map(v => `<button class="c-btn ${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div><div class="c-row"><button class="c-btn sm">Small</button><button class="c-btn lg">Large</button></div>`;
-  else if (type === 'checkbox') body = c.h(c.d) + c.h({label: 'Unchecked option', checked: false});
-  else if (type === 'toggle') body = c.h(c.d) + c.h({label: 'Notifications', on: false});
+  if (type === 'button') body = `<div class="c-row">${['primary', 'secondary', 'ghost', 'danger'].map(v => `<button class="c-btn sm ${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>${c.h({...c.d, icon: 'check', label: 'Approve'})}`;
+  else if (type === 'checkbox') body = c.h(c.d) + c.h({label: 'Exempt from backup withholding', checked: false});
+  else if (type === 'toggle') body = c.h(c.d) + c.h({label: 'Auto-pay', sub: '', on: false});
+  else if (type === 'input') body = c.h(c.d) + c.h({...c.d, label: 'Invoice #', value: 'INV-22', state: 'focus'}) + c.h({...c.d, label: 'Amount', value: '$-12', state: 'error', help: 'Amount must be positive'});
+  else if (type === 'alert') body = ['info', 'success', 'warning', 'danger'].map(k => c.h({kind: k, title: '', text: {info: 'Payment run is Friday.', success: 'Invoice approved.', warning: 'Due in 2 days.', danger: 'Bank details missing.'}[k]})).join('');
+  else if (type === 'heading') body = ['1', '2', '3'].map(l => c.h({text: 'Heading ' + l, level: l, align: 'left'})).join('');
+  else if (type === 'fab') body = `<div style="display:flex">${c.h(c.d)}</div>`;
   else body = c.h(c.d);
-  return `<div class="pv" style="${esc(styleVars(t))}">${body}</div>`;
+  return pvOpen(t) + body + '</div>';
 }
 function gallery(t, onlyGroup) {
-  return GROUPS.filter(g => !onlyGroup || g === onlyGroup).map(g => `<div class="gal-g">${g}</div><div class="gal">${Object.entries(CMP).filter(([, c]) => c.g === g)
-    .map(([k, c]) => `<div class="obj"><div class="nm"><span>${c.n}</span><span>${c.props.length} props</span></div>${objPreview(k, t)}</div>`).join('')}</div>`).join('');
+  return GROUPS.filter(g => !onlyGroup || onlyGroup === 'all' || g === onlyGroup).map(g => `<div class="gal-g">${g} <span class="tip">${GROUP_TIPS[g]}</span></div><div class="gal">${Object.entries(CMP).filter(([, c]) => c.g === g)
+    .map(([k, c]) => `<div class="obj"><div class="nm"><span>${c.n}</span><span>${c.props.length} settings</span></div>${objPreview(k, t)}</div>`).join('')}</div>`).join('');
+}
+const groupChips = (cur, attr = 'data-grp') => `<div class="chips hscroll" style="padding:0 12px 6px">${['all', ...GROUPS].map(g => `<button class="chip ${cur === g ? 'on' : ''}" ${attr}="${g}">${g === 'all' ? 'All objects' : g}</button>`).join('')}</div>`;
+const DEVICES = {phone: {n: 'Phone', w: 390, h: 844}, tablet: {n: 'Tablet', w: 820, h: 1180}, desktop: {n: 'Desktop / form', w: 1200, h: 780}};
+const KINDS = {pwa: 'PWA / web app', access: 'Access form', web: 'Website', other: 'Other'};
+
+/* ---------- Starter pack: styles & baselines read from jmarsh85's PWA repos (Nov 2026) ---------- */
+const REPO_STYLES = [
+  {id: 'repo-bowlingdb', name: 'BowlingDB (current)', desc: 'From jmarsh85/bowlingdb-mobile — teal/purple on near-black, glowing stat cards, icon tiles', builtin: false, source: 'jmarsh85/bowlingdb-mobile',
+    tokens: {bgColor: '#0E0F11', surface: '#1A1B1E', surface2: '#202124', border: '#2c2d31', text: '#ECF0FA', muted: '#7B88A8', primary: '#00D9D9', onPrimary: '#0A0D14', secondary: '#9D4EDD', success: '#3DDC84', warning: '#FFD700', danger: '#E85D4C',
+      font: 'system', hfont: 'system', size: 16, scale: 1.25, weight: 800, lh: 1.4, tracking: 0, radius: 16, borderW: 1, space: 8, density: 1, shadow: 4, iconStroke: 1.75, iconCap: 'round', bg: 'solid',
+      field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'gradient', check: 'rounded', toggle: 'pill', card: 'outlined', panel: 'card', divider: 'solid', list: 'inset', table: 'lined', tabs: 'icons', seg: 'segmented', chip: 'soft', appbar: 'clear', alert: 'soft'}},
+  {id: 'repo-workoutdb', name: 'WorkoutDB (current)', desc: 'From jmarsh85/workoutlog — same family as BowlingDB, teal→purple gradient actions', builtin: false, source: 'jmarsh85/workoutlog',
+    tokens: {bgColor: '#0E0F11', surface: '#1A1B1E', surface2: '#202124', border: '#2c2d31', text: '#ECF0FA', muted: '#7B88A8', primary: '#00D9D9', onPrimary: '#000000', secondary: '#9D4EDD', success: '#3DDC84', warning: '#FFD700', danger: '#E85D4C',
+      font: 'system', hfont: 'system', size: 16, scale: 1.25, weight: 800, lh: 1.4, tracking: 0, radius: 14, borderW: 1, space: 8, density: 1.05, shadow: 1, iconStroke: 1.75, iconCap: 'round', bg: 'solid',
+      field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'gradient', check: 'rounded', toggle: 'pill', card: 'outlined', panel: 'card', divider: 'solid', list: 'inset', table: 'lined', tabs: 'icons', seg: 'segmented', chip: 'filled', appbar: 'clear', alert: 'soft'}},
+  {id: 'repo-auditkit', name: 'AuditKit (current)', desc: 'From jmarsh85/AuditKit — terminal feel: mono type, 6px corners, tinted teal accents', builtin: false, source: 'jmarsh85/AuditKit',
+    tokens: {bgColor: '#08090d', surface: '#141720', surface2: '#1a1e2a', border: '#262a33', text: '#eef0f7', muted: '#8b91a8', primary: '#00e5cc', onPrimary: '#08090d', secondary: '#a259ff', success: '#2dd67b', warning: '#f5a623', danger: '#ff4d5e',
+      font: 'jetbrains', hfont: 'system', size: 13, scale: 1.2, weight: 700, lh: 1.5, tracking: 0, radius: 6, borderW: 1, space: 8, density: 0.85, shadow: 0, iconStroke: 1.5, iconCap: 'round', bg: 'solid',
+      field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'soft', check: 'square', toggle: 'square', card: 'outlined', panel: 'card', divider: 'solid', list: 'inset', table: 'lined', tabs: 'labels', seg: 'soft', chip: 'outlined', appbar: 'solid', alert: 'bordered'}},
+  {id: 'repo-homemadelane', name: 'Homemade Lane (current)', desc: 'From jmarsh85/homemadelane — navy & amber, DM Serif headings, white cards with colored top edges', builtin: false, source: 'jmarsh85/homemadelane',
+    tokens: {bgColor: '#F4F6FA', surface: '#FFFFFF', surface2: '#EEF1F6', border: '#E5E7EB', text: '#1A1A2E', muted: '#6B7280', primary: '#1B2B4B', onPrimary: '#FFFFFF', secondary: '#F0A500', success: '#4A7C59', warning: '#F0A500', danger: '#C0392B',
+      font: 'dmsans', hfont: 'dmserif', size: 15, scale: 1.25, weight: 400, lh: 1.45, tracking: 0, radius: 12, borderW: 1, space: 8, density: 1, shadow: 1, iconStroke: 2, iconCap: 'round', bg: 'solid',
+      field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'solid', check: 'rounded', toggle: 'pill', card: 'topline', panel: 'banded', divider: 'solid', list: 'inset', table: 'lined', tabs: 'icons', seg: 'underline', chip: 'soft', appbar: 'accent', alert: 'soft'}},
+  {id: 'repo-happywife', name: 'Happy Wife (current)', desc: 'From jmarsh85/hw-app — gold on espresso, Playfair & Crimson Pro, editorial cards with gold edge', builtin: false, source: 'jmarsh85/hw-app',
+    tokens: {bgColor: '#0c0a08', surface: '#161210', surface2: '#1f1a14', border: '#362d1b', text: '#f0e6d3', muted: '#a8967e', primary: '#c9a84c', onPrimary: '#0c0a08', secondary: '#c48aaa', success: '#7ab88a', warning: '#d4a060', danger: '#c0392b',
+      font: 'crimson', hfont: 'playfair', size: 16, scale: 1.25, weight: 600, lh: 1.45, tracking: 0, radius: 6, borderW: 1, space: 8, density: 0.95, shadow: 0, iconStroke: 1.5, iconCap: 'round', bg: 'solid',
+      field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'soft', check: 'rounded', toggle: 'pill', card: 'topline', panel: 'card', divider: 'solid', list: 'inset', table: 'minimal', tabs: 'labels', seg: 'underline', chip: 'outlined', appbar: 'solid', alert: 'bordered'}},
+];
+const REPO_PROJECTS = [
+  {name: 'BowlingDB', repo: 'jmarsh85/bowlingdb-mobile', styleId: 'repo-bowlingdb', desc: 'Bowling score tracking PWA. Baseline rebuilt from the live repo (v30.270).', screens: [
+    {id: 'repo-bdb-home', name: 'Home (current)', items: [['appbar', {title: 'BowlingDB', left: 'none', right: 'sliders', right2: 'upload'}], ['brand', {text: 'BowlingDB', fill: 'gradient', sub: 'v30.270'}],
+      ['stats', {items: 'Avg · 10wk|—\nHi series|—\nHi game|—', layout: 'value first'}], ['tiles', {items: 'Leagues|list\nTeam Bowl|user\nOpen Bowl|target\nBalls|ball\nSettings|sliders\nExport|upload\nNoTap|star\nStats|chart\nTournament|trophy\nTrophies|trophy\nConnect|link\nChallenges|target', cols: '3', style: 'tile'}],
+      ['tabbar', {items: 'Home,Leagues,Stats,Balls,AI', icons: 'home,list,chart,ball,star', active: 1}]]}]},
+  {name: 'WorkoutDB', repo: 'jmarsh85/workoutlog', styleId: 'repo-workoutdb', desc: 'Workout logging PWA. Baseline rebuilt from the live repo (v2.12.1).', screens: [
+    {id: 'repo-wdb-home', name: 'Home (current)', items: [['appbar', {title: 'WorkoutDB', left: 'none', right: 'sliders', right2: 'star'}], ['brand', {text: 'WorkoutDB', fill: 'two-tone', split: 'Workout', accent: 'secondary', sub: 'v2.12.1'}],
+      ['stats', {items: 'Workouts this week|0\nSets this week|0\nDay streak|0', layout: 'value first'}], ['tiles', {items: 'Start|dumbbell\nPresets|file\nExercises|list\nHistory|chart\nCalendar|calendar\nBackup|download\nReset|refresh', cols: '3', style: 'plain'}],
+      ['section', {text: 'Recent'}], ['empty', {icon: 'dumbbell', title: 'No workouts yet', text: 'Tap Start to log your first workout.', button: ''}],
+      ['tabbar', {items: 'Home,Workout,Exercises,Presets,History', icons: 'home,clock,dumbbell,file,refresh', active: 1}]]}]},
+  {name: 'AuditKit', repo: 'jmarsh85/AuditKit', styleId: 'repo-auditkit', desc: 'PWA code auditor. Baseline rebuilt from the live repo.', screens: [
+    {id: 'repo-ak-projects', name: 'Projects (current)', items: [['appbar', {title: 'AuditKit', left: 'none', right: 'upload', right2: 'plus'}], ['seg', {items: 'Projects,Audit,Registry,Log,Mockup,Settings', active: 1}],
+      ['section', {text: 'Projects'}], ['empty', {icon: 'folder', title: 'No projects yet.', text: 'Create your first project above.', button: '+ New'}], ['spacer', {h: 120}], ['toast', {text: 'No key saved', icon: 'lock'}]]}]},
+  {name: 'Homemade Lane', repo: 'jmarsh85/homemadelane', styleId: 'repo-homemadelane', desc: 'Rental property tracker (Mesa & Norfolk). Baseline rebuilt from the live repo (v4.2.10).', screens: [
+    {id: 'repo-hml-home', name: 'Home (current)', items: [['appbar', {title: 'Homemade Lane', left: 'menu', right: 'sliders', right2: 'bell'}], ['heading', {text: 'Good evening 👋', level: '2'}], ['text', {text: 'Saturday, November 28', tone: 'muted'}],
+      ['section', {text: 'This month'}], ['stats', {items: 'Income|$0\nExpenses|$0\nNet|$0'}], ['list', {items: 'Mesa, AZ|No active lease · Vacant\nNorfolk, VA|No active lease · Vacant', lead: 'icon', icon: 'home', chevron: false}],
+      ['section', {text: 'Quick actions'}], ['tiles', {items: 'Log Rent|dollar|Record income\nAdd Expense|receipt|Log cost or receipt\nLog Purchase|cart|New resale item\nLog a Sale|tag|Record sold item', cols: '2', style: 'card'}],
+      ['buttons', {left: 'Lease info', right: 'Lease builder'}], ['button', {label: 'Quick lease from a message', variant: 'secondary', icon: 'mail'}]]}]},
+  {name: 'Happy Wife', repo: 'jmarsh85/hw-app', styleId: 'repo-happywife', desc: 'Relationship app (His Edition). Baseline rebuilt from the React source.', screens: [
+    {id: 'repo-hw-dash', name: 'Dashboard (current)', items: [['appbar', {title: 'Happy Wife', left: 'none', right: 'gift'}], ['seg', {items: 'Dashboard,Honey-Do,Rewards,Events,Dates,Gift Intel', active: 1}],
+      ['stats', {items: 'HW Points|0\nTasks done|0\nUpcoming|0'}], ['card', {title: 'Next up', body: 'Plan something for this weekend', icon: 'calendar'}],
+      ['list', {items: 'Honey-Do|Open tasks\nEvents|Upcoming dates\nGift Intel|Active hints', lead: 'icon', icon: 'gift'}]]}]},
+];
+async function seedRepoPack(force) {
+  const done = JSON.parse(localStorage.getItem('dk-pack') || '{}');
+  if (done.repos1 && !force) return 0;
+  let added = 0;
+  for (const st of REPO_STYLES) if (!ST.styles.some(s => s.id === st.id)) { const c = {...st, tokens: normTokens(st.tokens)}; await gPut('styles', c); ST.styles.push(c); added++; }
+  for (const pj of REPO_PROJECTS) {
+    const p = await ensureProject(pj.name);
+    if (!p.styleId || p.styleId === 'midnight') p.styleId = pj.styleId;
+    p.desc ||= pj.desc; p.repo = pj.repo; p.updated = Date.now(); await gPut('projects', p);
+    for (const sc of pj.screens) if (!ST.screens.some(x => x.id === sc.id)) {
+      const n = {id: sc.id, projectId: p.id, name: sc.name, device: null, styleId: null, items: sc.items.map(([type, props], i) => ({id: sc.id + '-' + i, type, props: {...props}})), order: 0, created: Date.now(), updated: Date.now(), baseline: true};
+      await gPut('screens', n); ST.screens.push(n); added++;
+    }
+  }
+  done.repos1 = Date.now(); localStorage.setItem('dk-pack', JSON.stringify(done));
+  return added;
 }
 
 /* ---------- Data ---------- */
 async function loadStudio() {
   SESSIONS = (await dAll()).sort((a, b) => b.updated - a.updated);
   [ST.projects, ST.styles, ST.screens] = await Promise.all([gAll('projects'), gAll('styles'), gAll('screens')]);
-  for (const b of BUILTIN_STYLES) { const i = ST.styles.findIndex(s => s.id === b.id); if (i < 0) { await gPut('styles', b); ST.styles.push(b); } else if (ST.styles[i].builtin) ST.styles[i] = b; }
+  for (const b of BUILTIN_STYLES) { const i = ST.styles.findIndex(s => s.id === b.id); if (i < 0) { await gPut('styles', b); ST.styles.push(b); } else if (ST.styles[i].builtin) { ST.styles[i] = b; await gPut('styles', b); } }
+  for (const s of ST.styles) if (!s.builtin) s.tokens = normTokens(s.tokens);
   for (const s of SESSIONS) if (s.project) await ensureProject(s.project);
+  const n = await seedRepoPack();
+  if (n) setTimeout(() => toast(`Added ${n} styles & baseline screens from your GitHub apps`, 3500), 400);
 }
 async function ensureProject(name) {
   let p = ST.projects.find(x => x.name.toLowerCase() === String(name).toLowerCase());
@@ -613,7 +1077,7 @@ function projCard(p) {
 function styleCard(s) {
   const t = s.tokens, used = ST.projects.filter(p => p.styleId === s.id).length;
   return `<div class="scard" data-style="${s.id}"><b>${esc(s.name)}</b>${swatches(t)}
-    <div class="pv" style="${esc(styleVars(t))};padding:10px;border-radius:8px;display:grid;gap:8px;pointer-events:none"><button class="c-btn sm">Button</button><div class="c-chips"><span class="c-chip on">On</span><span class="c-chip">Off</span></div></div>
+    ${pvOpen(t, '', 'padding:10px;border-radius:8px;display:grid;gap:8px;pointer-events:none')}${smp('button', {label: 'Button', size: 'sm', full: true})}${smp('chips', {items: 'On,Off'})}${smp('checkbox', {label: 'Option'})}</div>
     <span class="muted">${s.builtin ? 'Built-in' : 'Custom'}${used ? ` · ${used} project${used === 1 ? '' : 's'}` : ''}</span></div>`;
 }
 function viewHome() {
@@ -686,59 +1150,91 @@ function viewStyles() {
   <div class="muted" style="margin:12px">A style is a set of design tokens — colors, type, corners, spacing, elevation. Every object in DesignKit is drawn from them, so switching a project's style restyles all its screens.</div>
   <div class="list" id="sList">${ST.styles.map(s => `<div class="pcard" data-style="${s.id}"><div class="row"><h3 class="grow">${esc(s.name)}</h3><span class="badge b-none">${s.builtin ? 'Built-in' : 'Custom'}</span></div>
     ${swatches(s.tokens)}<div class="muted">${esc(s.desc || '')}</div>
-    <div class="pv" style="${esc(styleVars(s.tokens))};padding:12px;border-radius:10px;display:grid;gap:10px;pointer-events:none">${CMP.button.h({label: 'Primary', variant: 'primary', size: 'md'})}${CMP.input.h({label: 'Field', placeholder: 'Placeholder'})}${CMP.chips.h(CMP.chips.d)}</div></div>`).join('')}</div>`;
+    ${pvOpen(s.tokens, '', 'padding:12px;border-radius:10px;display:grid;gap:10px;pointer-events:none')}${smp('appbar', {title: 'Invoices', left: 'menu'})}${smp('input', {label: 'Vendor', placeholder: 'Search vendors'})}<div class="c-row">${smp('button', {label: 'Approve', full: false, size: 'sm', icon: 'check'})}${smp('button', {label: 'Hold', variant: 'secondary', full: false, size: 'sm'})}</div>${smp('radios', {label: '', options: 'Weekly,Monthly', inline: true, selected: 1})}</div></div>`).join('')}</div>`;
   $('#sNew').onclick = () => newStyle();
   $('#sList').onclick = e => { const c = e.target.closest('[data-style]'); if (c) go('#/style/' + c.dataset.style); };
 }
-async function newStyle(base) {
+async function newStyle(base, mutate, tab = 'foundations') {
   if (!base) { base = await menu('Start from…', ST.styles.map(s => ({label: `${esc(s.name)} <span class="muted">${esc(s.desc || '')}</span>`, value: s.id}))); if (!base) return; }
   const b = styleById(base);
-  const s = {id: uid(), name: b.name + ' (custom)', desc: 'Based on ' + b.name, builtin: false, tokens: JSON.parse(JSON.stringify(b.tokens))};
-  await gPut('styles', s); ST.styles.push(s); go('#/style/' + s.id + '/tokens'); return s;
+  const s = {id: uid(), name: b.name + ' (custom)', desc: 'Based on ' + b.name, builtin: false, tokens: normTokens(JSON.parse(JSON.stringify(b.tokens)))};
+  mutate && mutate(s);
+  await gPut('styles', s); ST.styles.push(s); go('#/style/' + s.id + '/' + tab); toast('Editable copy created'); return s;
 }
+const S_LIBGRP = {};
 function viewStyle(id, tab) {
   const s = ST.styles.find(x => x.id === id); if (!s) return go('#/styles');
-  const t = s.tokens;
+  const t = s.tokens, ro = s.builtin, dis = ro ? 'disabled' : '';
   $('#home').className = 'wide';
-  const tabs = [['objects', 'Objects'], ['tokens', 'Tokens'], ['type', 'Type']];
+  const tabs = [['foundations', 'Foundations'], ['components', 'Components'], ['library', 'Library']];
+  if (!tabs.some(x => x[0] === tab)) tab = tab === 'tokens' || tab === 'type' ? 'foundations' : 'library';
+  const slider = ([k, l, mn, mx, st, u]) => `<div class="tk"><label>${l}</label><input type="range" data-tk="${k}" min="${mn}" max="${mx}" step="${st}" value="${t[k]}" ${dis}><span class="v" id="v-${k}">${t[k]}${u}</span></div>`;
+  const opt = (k, v, label, inner, extra = '') => `<div role="button" tabindex="0" class="cs-opt ${t[k] === v ? 'on' : ''}" data-opt="${k}" data-v="${v}">${pvOpen({...t, [k]: v}, '', 'padding:10px;border-radius:8px;display:grid;gap:8px;' + extra)}${inner}</div><span>${label}${t[k] === v ? ' ✓' : ''}</span></div>`;
   let body = '';
-  if (tab === 'objects') body = gallery(t);
-  if (tab === 'tokens') body = `${s.builtin ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Built-in styles are read-only.</span><button class="btn sm" id="sCopy">Edit a copy</button></div>` : ''}
-    <div class="stick"><div class="pv" id="tkPrev" style="${esc(styleVars(t))};padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)"></div></div>
-    <div style="padding:0 12px;max-width:720px" id="tkForm">
-      <div class="gal-g" style="margin-left:0">Colors</div>
-      ${COLOR_KEYS.map(([k, l]) => `<div class="tk"><label>${l}</label><input type="color" data-tk="${k}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}><input class="hex" data-tkhex="${k}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}></div>`).join('')}
-      <div class="gal-g" style="margin-left:0">Shape, spacing & type</div>
-      ${SHAPE_KEYS.map(([k, l, mn, mx, st, u]) => `<div class="tk"><label>${l}</label><input type="range" data-tk="${k}" min="${mn}" max="${mx}" step="${st}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}><span class="v" id="v-${k}">${t[k]}${u}</span></div>`).join('')}
-      <div class="tk"><label>Body font</label><select data-tk="font" ${s.builtin ? 'disabled' : ''}>${Object.keys(FONTS).map(f => `<option ${t.font === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
-      <div class="tk"><label>Heading font</label><select data-tk="hfont" ${s.builtin ? 'disabled' : ''}>${Object.keys(FONTS).map(f => `<option ${(t.hfont || t.font) === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
-      <div class="tk"><label>Heading weight</label><select data-tk="weight" ${s.builtin ? 'disabled' : ''}>${[500, 600, 700, 800, 900].map(w => `<option ${+t.weight === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+  if (tab === 'foundations') body = `${ro ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Built-in styles are read-only. Make a copy to change foundations.</span><button class="btn sm" id="sCopy">Edit a copy</button></div>` : ''}
+    <div class="stick">${pvOpen(t, '', 'padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)', 'tkPrev')}</div></div>
+    <div class="fd" id="tkForm">
+      <section><h3>🎨 Color</h3><p class="muted">Semantic roles — every object uses these, never raw colors.</p>
+        ${COLOR_KEYS.map(([k, l, d]) => `<div class="tk"><label>${l}<small>${d}</small></label><input type="color" data-tk="${k}" value="${t[k]}" ${dis}><input class="hex" data-tkhex="${k}" value="${t[k]}" ${dis}></div>`).join('')}</section>
+      <section><h3>🔤 Typography</h3><p class="muted">Fonts, size, hierarchy and rhythm.</p>
+        <div class="tk"><label>Body font</label><select data-tk="font" ${dis}>${Object.keys(FONTS).map(f => `<option ${t.font === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+        <div class="tk"><label>Heading font</label><select data-tk="hfont" ${dis}>${Object.keys(FONTS).map(f => `<option ${(t.hfont || t.font) === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+        <div class="tk"><label>Heading weight</label><select data-tk="weight" ${dis}>${[400, 500, 600, 700, 800, 900].map(w => `<option ${+t.weight === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+        ${FOUNDATION_SLIDERS.type.map(slider).join('')}
+        <div id="typeSpec"></div></section>
+      <section><h3>📐 Shape, spacing & density</h3><p class="muted">Corner roundness, outlines, whitespace and control height.</p>${FOUNDATION_SLIDERS.shape.map(slider).join('')}</section>
+      <section><h3>🪟 Elevation</h3><p class="muted">How far cards, buttons and dialogs lift off the page.</p>${FOUNDATION_SLIDERS.elevation.map(slider).join('')}</section>
+      <section><h3>🖼 Backdrop</h3><p class="muted">The page background behind every form and screen.</p>
+        <div class="cs-opts">${BACKDROPS.map(([v, l]) => opt('bg', v, l, `<div style="height:70px"></div>`, 'padding:0')).join('')}</div></section>
+      <section><h3>✳️ Iconography</h3><p class="muted">One icon set, drawn with this style's stroke and corners.</p>${FOUNDATION_SLIDERS.icons.map(slider).join('')}
+        <div class="tk"><label>Line ends & corners</label><select data-tk="iconCap" ${dis}>${['round', 'square'].map(v => `<option ${t.iconCap === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div id="iconSpec"></div></section>
     </div>`;
-  if (tab === 'type') body = `<div class="pv" style="${esc(styleVars(t))};margin:12px;padding:16px;border-radius:12px;display:grid;gap:14px">
-    ${[['1', 'Heading 1'], ['2', 'Heading 2'], ['3', 'Heading 3']].map(([l, n]) => `<div><div class="c-small">${n} · ${Math.round(t.size * t.scale ** (4 - l))}px · ${t.weight}</div><div class="c-h l${l}">Season average 192</div></div>`).join('')}
-    <div><div class="c-small">Body · ${t.size}px</div><p class="c-p">Track every frame and watch your average trend across the season.</p></div>
-    <div><div class="c-small">Muted</div><p class="c-p muted">Last updated Thursday after league night.</p></div>
-    <div><div class="c-small">Label / section</div><div class="c-sec">This week</div></div></div>`;
+  if (tab === 'components') body = `<div class="muted" style="margin:0 12px 6px">How each kind of object looks in <b>${esc(s.name)}</b>. Tap an option to choose it${ro ? ' (you’ll be asked to make a copy, since built-in styles are read-only)' : ''}.</div>
+    <div class="fd">${COMPONENT_STYLES.map(c => `<section><h3>${c.n}</h3><p class="muted">${c.tip}</p><div class="cs-opts">${c.opts.map(([v, l]) => opt(c.k, v, l, c.s())).join('')}</div></section>`).join('')}</div>`;
+  if (tab === 'library') body = groupChips(S_LIBGRP[id] || 'all') + gallery(t, S_LIBGRP[id] || 'all');
   $('#home').innerHTML = `
   <div class="top"><div class="row"><button class="icon-btn" onclick="history.length > 1 ? history.back() : go('#/styles')">←</button>
     <div class="grow"><div class="title">${esc(s.name)}</div><div class="muted">${esc(s.desc || '')}</div></div>
-    <button class="icon-btn" id="sMore">⋯</button></div></div>
+    <button class="icon-btn" id="sMore">⋯</button></div>${swatches(t)}</div>
   <div class="seg" style="max-width:560px">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
-  ${body}`;
+  <div id="stBody">${body}</div>`;
   $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/style/' + id + '/' + b.dataset.tab); };
   $('#sMore').onclick = () => styleMenu(s);
   $('#sCopy') && ($('#sCopy').onclick = () => newStyle(s.id));
-  if (tab === 'tokens') {
-    const prev = () => { $('#tkPrev').setAttribute('style', styleVars(t) + ';padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)');
-      $('#tkPrev').innerHTML = `<div class="c-row">${CMP.button.h({label: 'Primary', variant: 'primary', size: 'sm'})}${CMP.button.h({label: 'Secondary', variant: 'secondary', size: 'sm'})}${CMP.button.h({label: 'Danger', variant: 'danger', size: 'sm'})}</div>
-        ${CMP.card.h(CMP.card.d)}<div class="c-row" style="flex-wrap:nowrap">${CMP.chips.h(CMP.chips.d)}</div>${CMP.toggle.h(CMP.toggle.d)}`; };
+  // choice tiles (components + backdrop)
+  $('#stBody').addEventListener('click', async e => {
+    const b = e.target.closest('[data-opt]'); if (!b) return;
+    const k = b.dataset.opt, v = b.dataset.v;
+    if (ro) { if (await menu(`${s.name} is built-in. Make an editable copy with this choice?`, [{label: 'Make a copy', value: true}, {label: 'Cancel', value: false}])) newStyle(s.id, x => { x.tokens[k] = v; }, tab); return; }
+    t[k] = v; await gPut('styles', s);
+    const y = window.scrollY; viewStyle(id, tab); window.scrollTo(0, y);
+  });
+  if (tab === 'library') $('.chips').onclick = e => { const b = e.target.closest('[data-grp]'); if (b) { S_LIBGRP[id] = b.dataset.grp; const y = window.scrollY; viewStyle(id, tab); window.scrollTo(0, Math.min(y, 120)); } };
+  if (tab === 'foundations') {
+    const prev = () => {
+      const el = $('#tkPrev');
+      el.setAttribute('style', styleVars(t) + ';padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)');
+      CS_KEYS.forEach(k => el.setAttribute('data-' + k, t[k]));
+      el.innerHTML = `<div class="c-row" style="justify-content:space-between"><h3 class="c-h l3">Invoice INV-2214</h3>${smp('badges', {items: 'Open'})}</div>
+        ${smp('input', {label: 'Vendor', value: 'Acme Supply Co', icon: 'user'})}
+        <div class="c-row" style="flex-wrap:nowrap">${smp('button', {label: 'Approve', icon: 'check', full: false, size: 'sm'})}${smp('button', {label: 'Hold', variant: 'secondary', full: false, size: 'sm'})}${smp('checkbox', {label: '1099'})}</div>
+        ${smp('card', {title: 'Remit to', body: '1200 W Main St, Mesa AZ', icon: 'mail'})}`;
+      $('#typeSpec').innerHTML = pvOpen(t, '', 'padding:12px;border-radius:10px;display:grid;gap:8px;margin-top:8px') + ['1', '2', '3'].map(l => `<div><span class="c-small">H${l} · ${Math.round(t.size * t.scale ** (4 - l))}px</span><div class="c-h l${l}">Open invoices</div></div>`).join('') +
+        `<div><span class="c-small">Body · ${t.size}px</span><p class="c-p">Review flagged invoices before Friday's run.</p></div><div><span class="c-small">Muted / caption</span><p class="c-p muted">Updated 5 min ago</p></div><div class="c-sec">Section label</div></div>`;
+      $('#iconSpec').innerHTML = pvOpen(t, '', 'padding:12px;border-radius:10px;margin-top:8px') + smp('icons', {size: 'md'}) + '</div>';
+    };
     prev();
     let saveT;
-    const set = (k, v) => { t[k] = v; const sk = SHAPE_KEYS.find(x => x[0] === k); if (sk) $('#v-' + k).textContent = v + sk[5];
-      prev(); clearTimeout(saveT); saveT = setTimeout(() => gPut('styles', s), 400); };
+    const set = (k, v) => {
+      t[k] = v;
+      const sk = Object.values(FOUNDATION_SLIDERS).flat().find(x => x[0] === k);
+      if (sk) $('#v-' + k).textContent = v + sk[5];
+      prev(); clearTimeout(saveT); saveT = setTimeout(() => gPut('styles', s), 400);
+    };
     $('#tkForm').oninput = e => {
       const el = e.target;
-      if (el.dataset.tk) { const v = el.type === 'range' ? +el.value : el.value; set(el.dataset.tk, v); if (el.type === 'color') $(`[data-tkhex="${el.dataset.tk}"]`).value = v; }
+      if (el.dataset.tk) { const v = el.type === 'range' ? +el.value : (el.dataset.tk === 'weight' ? +el.value : el.value); set(el.dataset.tk, v); if (el.type === 'color') $(`[data-tkhex="${el.dataset.tk}"]`).value = v; }
       if (el.dataset.tkhex && /^#[0-9a-f]{6}$/i.test(el.value)) { set(el.dataset.tkhex, el.value); $(`[data-tk="${el.dataset.tkhex}"]`).value = el.value; }
     };
   }
@@ -750,7 +1246,7 @@ async function styleMenu(s) {
     ...(s.builtin ? [] : [{label: '🗑 Delete style', value: 'del', danger: true}])]);
   if (v === 'rename') { const n = await promptBox('Style name', s.name); if (n) { s.name = n; const d = await promptBox('Short description', s.desc || ''); if (d !== null) s.desc = d; await gPut('styles', s); route(); } }
   if (v === 'dup') newStyle(s.id);
-  if (v === 'css') { await navigator.clipboard.writeText(`/* ${s.name} — DesignKit tokens */\n` + cssVarsBlock(s.tokens)); toast('CSS variables copied'); }
+  if (v === 'css') { await navigator.clipboard.writeText(`/* ${s.name} — DesignKit tokens */\n` + cssVarsBlock(s.tokens) + '\n' + choicesBlock(s.tokens)); toast('CSS variables copied'); }
   if (v === 'del') {
     const users = ST.projects.filter(p => p.styleId === s.id);
     if (!await menu(`Delete “${s.name}”?${users.length ? ` ${users.length} project(s) will switch to Midnight.` : ''}`, [{label: 'Delete', value: true, danger: true}, {label: 'Cancel', value: false}])) return;
@@ -777,11 +1273,11 @@ function viewProject(id, tab) {
   if (tab === 'screens') body = `<div class="shots" id="shots">${screens.map(sc => `<div class="shot" data-screen="${sc.id}"><div class="th" data-w="${DEVICES[sc.device || p.device].w}">${screenFrame(sc, p, false)}</div>
       <div class="nm"><b>${esc(sc.name)}</b><div class="muted">${DEVICES[sc.device || p.device].n}${sc.styleId ? ' · ' + esc(styleById(sc.styleId).name) : ''}</div></div></div>`).join('')}
       <div class="shot add" id="newScreen">＋ New screen</div></div>`;
-  if (tab === 'objects') body = `<div class="muted" style="margin:0 12px 8px">Browse every object in different styles. Pick the one that fits the vision, then apply it to the project.</div>
+  if (tab === 'objects') body = `<div class="muted" style="margin:0 12px 8px">Browse every object in each style, by category. When one fits the vision, apply it to the project.</div>
       <div class="chips hscroll" id="browse" style="padding:0 12px 8px">${ST.styles.map(s => `<button class="chip ${browse === s.id ? 'on' : ''}" data-b="${s.id}">${esc(s.name)}${s.id === p.styleId ? ' ✓' : ''}</button>`).join('')}</div>
       ${browse !== p.styleId ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Previewing <b>${esc(styleById(browse).name)}</b>. ${esc(p.name)} uses ${esc(st.name)}.</span><button class="btn sm" id="applyStyle">Use for project</button></div>` : ''}
-      <div class="row" style="margin:0 12px"><button class="btn ghost sm" id="openStyle">Open ${esc(styleById(browse).name)} tokens ›</button></div>
-      ${gallery(styleById(browse).tokens)}`;
+      <div class="row" style="margin:0 12px 6px"><button class="btn ghost sm" id="openStyle">Foundations ›</button><button class="btn ghost sm" id="openComp">Component styles ›</button></div>
+      ${groupChips(S_PGRP[p.id] || 'all')}${gallery(styleById(browse).tokens, S_PGRP[p.id] || 'all')}`;
   if (tab === 'captures') body = `<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="cPaste">📋 Paste screenshot</button><button class="btn ghost" id="cPhoto" style="border-radius:14px">🖼 From Photos</button></div>
       ${isIOS && isStandalone ? `<div class="muted" style="margin:0 12px 10px">${nbMissingMsg()}</div>` : ''}
       <div class="list" id="capList">${caps.length ? caps.map(captureCard).join('') : '<div class="empty" style="padding:20px">No captures for this project yet. Screenshot a real screen, then mark up what should change.</div>'}</div>`;
@@ -791,7 +1287,7 @@ function viewProject(id, tab) {
     <button class="icon-btn" id="pMore">⋯</button></div></div>
   ${p.desc ? `<div class="muted" style="margin:10px 12px 0">${esc(p.desc)}</div>` : ''}
   <div class="pcard" id="pStyle" style="margin:10px 12px 0"><div class="row"><span class="grow"><span class="muted">Style</span> <b>${esc(st.name)}</b></span><span style="color:var(--accent);font-size:14px">Change ›</span></div>${swatches(st.tokens)}</div>
-  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Objects & styles'], ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Design system'], ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
   ${body}`;
   $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/p/' + id + '/' + b.dataset.tab); };
   $('#pMore').onclick = () => projectMenu(p);
@@ -801,9 +1297,11 @@ function viewProject(id, tab) {
     $('#shots').onclick = e => { if (e.target.closest('#newScreen')) return newScreen(p); const c = e.target.closest('[data-screen]'); if (c) go('#/screen/' + c.dataset.screen); };
   }
   if (tab === 'objects') {
-    $('#browse').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { S_BROWSE[p.id] = b.dataset.b; route(); } };
+    $('#browse').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { S_BROWSE[p.id] = b.dataset.b; const y = scrollY; route().then(() => scrollTo(0, y)); } };
+    document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { S_PGRP[p.id] = b.dataset.grp; const y = scrollY; route().then(() => scrollTo(0, y)); });
     $('#applyStyle') && ($('#applyStyle').onclick = async () => { p.styleId = browse; delete S_BROWSE[p.id]; await touchProject(p); toast(`${p.name} now uses ${styleById(browse).name}`); route(); });
-    $('#openStyle').onclick = () => go('#/style/' + browse + '/tokens');
+    $('#openStyle').onclick = () => go('#/style/' + browse + '/foundations');
+    $('#openComp').onclick = () => go('#/style/' + browse + '/components');
   }
   if (tab === 'captures') {
     $('#cPaste').onclick = pasteCapture;
@@ -811,7 +1309,7 @@ function viewProject(id, tab) {
     wireCaptures($('#capList'));
   }
 }
-const S_BROWSE = {};
+const S_BROWSE = {}, S_PGRP = {};
 async function projectMenu(p) {
   const v = await menu(p.name, [{label: '✎ Edit details', value: 'edit'}, {label: '📋 Copy project design brief', value: 'brief'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
   if (v === 'edit') { if (await projectForm(p)) route(); }
@@ -829,19 +1327,23 @@ function projectBrief(p) {
   const st = styleById(p.styleId);
   return [`# ${p.name} — design brief`, `${KINDS[p.kind] || ''} · ${DEVICES[p.device].n} (${DEVICES[p.device].w}×${DEVICES[p.device].h}) · Style: ${st.name}`, p.desc ? `\nVision: ${p.desc}` : '',
     '\n## Screens', ...projScreens(p).map(sc => `\n### ${sc.name}\n` + sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`).join('\n')),
-    '\n## Design tokens', '```css', cssVarsBlock(st.tokens), '```'].join('\n');
+    '\n## Design tokens', '```css', cssVarsBlock(st.tokens), choicesBlock(st.tokens), '```'].join('\n');
 }
 
 /* ---------- Screens ---------- */
 const TEMPLATES = {
-  blank: {n: 'Blank', items: [['appbar', {title: 'New screen'}], ['heading', {text: 'Title'}], ['text', {}]]},
-  list: {n: 'List', items: [['appbar', {title: 'Games', left: 'menu', right: '＋'}], ['search', {}], ['chips', {}], ['list', {}], ['fab', {}], ['tabbar', {}]]},
-  form: {n: 'Form', items: [['appbar', {title: 'New game', left: 'close'}], ['input', {}], ['dropdown', {}], ['seg', {}], ['toggle', {}], ['checkbox', {}], ['buttons', {}]]},
-  dashboard: {n: 'Dashboard', items: [['appbar', {title: 'Dashboard', big: true, left: 'none', right: '⚙︎'}], ['stats', {}], ['progress', {}], ['section', {}], ['card', {}], ['table', {}], ['tabbar', {active: 3}]]},
-  record: {n: 'Record form (desktop)', items: [['appbar', {title: 'Vendor maintenance', left: 'menu'}], ['seg', {items: 'General,Banking,Contacts', active: 1}], ['input', {label: 'Vendor name', value: 'Acme Supply Co'}], ['dropdown', {label: 'Payment terms', value: 'Net 30'}], ['checkbox', {label: '1099 vendor', checked: false}], ['table', {csv: 'Invoice,Date,Amount,Status\nINV-2201,11/02,$1240.00,Paid\nINV-2214,11/18,$865.50,Open'}], ['buttons', {left: 'Cancel', right: 'Save vendor'}]]},
+  blank: {n: 'Blank', d: 'App bar and a heading', items: [['appbar', {title: 'New screen', right: 'none'}], ['heading', {text: 'Title'}], ['text', {}]]},
+  list: {n: 'List / browse', d: 'Search, filters, list, add button, tabs', items: [['appbar', {title: 'Invoices', left: 'menu', right: 'filter'}], ['search', {}], ['chips', {}], ['list', {}], ['fab', {}], ['tabbar', {items: 'Home,Invoices,Reports,Profile', icons: 'home,file,chart,user', active: 2}]]},
+  detail: {n: 'Record detail', d: 'Header, status, detail rows, alert, actions', items: [['appbar', {title: 'INV-2214', left: 'back', right: 'edit', right2: 'download'}], ['heading', {text: 'Acme Supply Co', level: '2'}], ['badges', {items: 'Open,Due soon'}], ['kv', {}], ['alert', {}], ['buttons', {left: 'Hold', right: 'Approve'}]]},
+  form: {n: 'Data entry form', d: 'Grouped fields on a form background', items: [['appbar', {title: 'New invoice', left: 'close', right: 'none'}], ['input', {label: 'Vendor', icon: 'user'}], ['fieldrow', {left: 'Invoice #|INV-2240', right: 'Amount|$1,250.00'}], ['date', {}], ['dropdown', {}], ['radios', {inline: true}], ['textarea', {}], ['checkbox', {}], ['buttons', {left: 'Cancel', right: 'Save invoice'}]]},
+  wizard: {n: 'Step-by-step wizard', d: 'Stepper and one form panel per step', items: [['appbar', {title: 'Add vendor', left: 'close', right: 'none'}], ['steps', {}], ['panel', {title: 'Remit-to address'}], ['toggle', {}], ['buttons', {left: 'Back', right: 'Next'}]]},
+  dashboard: {n: 'Dashboard', d: 'KPIs, charts and recent activity', items: [['appbar', {title: 'Overview', big: true, left: 'none', right: 'bell'}], ['stats', {}], ['bars', {}], ['donut', {}], ['section', {text: 'Recent'}], ['list', {chevron: false}], ['tabbar', {items: 'Home,Invoices,Reports,Profile', icons: 'home,file,chart,user', active: 1}]]},
+  settings: {n: 'Settings', d: 'Grouped toggles and options', items: [['appbar', {title: 'Settings', left: 'back', right: 'none'}], ['section', {text: 'Notifications'}], ['toggle', {}], ['toggle', {label: 'Due-date reminders', sub: '2 days before', on: false}], ['divider', {}], ['section', {text: 'Defaults'}], ['dropdown', {label: 'Default terms'}], ['radios', {label: 'Theme', options: 'System,Light,Dark', selected: 1}], ['button', {label: 'Sign out', variant: 'danger'}]]},
+  empty: {n: 'Empty state', d: 'First-run screen with a call to action', items: [['appbar', {title: 'Invoices', left: 'menu', right: 'none'}], ['spacer', {h: 60}], ['empty', {}], ['tabbar', {items: 'Home,Invoices,Reports,Profile', icons: 'home,file,chart,user', active: 2}]]},
+  record: {n: 'Desktop record form', d: 'Access-style form: breadcrumbs, tabs, panels, grid', items: [['appbar', {title: 'Vendor maintenance', left: 'menu', right: 'search'}], ['crumbs', {}], ['seg', {items: 'General,Banking,Contacts', active: 1}], ['fieldrow', {left: 'Vendor ID|V-10442', right: 'Name|Acme Supply Co'}], ['panel', {}], ['table', {}], ['pages', {}], ['buttons', {left: 'Cancel', right: 'Save vendor'}]]},
 };
 async function newScreen(p) {
-  const tpl = await menu('New screen — start from', Object.entries(TEMPLATES).map(([k, t]) => ({label: `${t.n} <span class="muted">· ${t.items.length} objects</span>`, value: k})));
+  const tpl = await menu('New screen — start from a pattern', Object.entries(TEMPLATES).map(([k, t]) => ({label: `${t.n}<div class="muted">${t.d} · ${t.items.length} objects</div>`, value: k})));
   if (!tpl) return;
   const name = await promptBox('Screen name', TEMPLATES[tpl].n === 'Blank' ? '' : TEMPLATES[tpl].n, 'e.g. Score entry'); if (!name) return;
   const sc = {id: uid(), projectId: p.id, name, device: tpl === 'record' ? 'desktop' : null, styleId: null, items: TEMPLATES[tpl].items.map(([type, props]) => ({id: uid(), type, props: {...props}})),
@@ -850,7 +1352,7 @@ async function newScreen(p) {
 }
 function screenFrame(sc, p, editor) {
   const dev = DEVICES[sc.device || p.device], t = styleById(sc.styleId || p.styleId).tokens;
-  return `<div class="pv pv-frame" style="${esc(styleVars(t))};width:${dev.w}px;min-height:${dev.h}px"><div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor)).join('')}</div></div>`;
+  return `${pvOpen(t, 'pv-frame', `width:${dev.w}px;min-height:${dev.h}px`)}<div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor)).join('')}</div></div>`;
 }
 const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props};
   return `${c.n} — ` + c.props.map(([k, l]) => p[k] === '' || p[k] === undefined ? null : `${l.split(' (')[0].split(' —')[0].toLowerCase()}: ${typeof p[k] === 'boolean' ? (p[k] ? 'yes' : 'no') : JSON.stringify(String(p[k]).replace(/\n/g, ' / '))}`).filter(Boolean).join(', '); };
@@ -920,7 +1422,7 @@ function saveScreen() { SE.sc.updated = Date.now(); clearTimeout(SE.saveT); SE.s
 function addObject() {
   const t = styleById(SE.sc.styleId || SE.p.styleId).tokens;
   sheet(`<h4>Add object</h4><div class="addlist">${GROUPS.map(g => `<div class="grp">${g}</div>${Object.entries(CMP).filter(([, c]) => c.g === g).map(([k, c]) =>
-    `<div class="addrow" data-add="${k}"><div class="mini"><div class="pv" style="${esc(styleVars(t))}">${c.h(c.d)}</div></div><b>${c.n}</b></div>`).join('')}`).join('')}</div>`,
+    `<div class="addrow" data-add="${k}"><div class="mini">${pvOpen(t)}${c.h(c.d)}</div></div><b>${c.n}</b></div>`).join('')}`).join('')}</div>`,
   (el, close) => {
     el.onclick = e => {
       const r = e.target.closest('[data-add]'); if (!r) return;
@@ -957,16 +1459,17 @@ function screenExportHTML(sc, p) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(sc.name)} — ${esc(p.name)}</title>
+<title>${esc(sc.name)} — ${esc(p.name)}</title>${gfURL([st.tokens.font, st.tokens.hfont]) ? `\n<link rel="stylesheet" href="${gfURL([st.tokens.font, st.tokens.hfont])}">` : ''}
 <!-- Generated by DesignKit · style: ${esc(st.name)} -->
 <style>
 ${cssVarsBlock(st.tokens)}
+${choicesBlock(st.tokens)}
 html,body{margin:0;min-height:100%}
 ${PV_CSS.trim()}
 .pv-screen{min-height:100vh;max-width:${DEVICES[sc.device || p.device].w}px;margin:0 auto}
 </style>
 </head>
-<body class="pv">
+<body class="pv" ${pvData(st.tokens)}>
 <div class="pv-screen">
 ${sc.items.map(it => '  ' + itemHTML(it, false)).join('\n')}
 </div>
@@ -976,7 +1479,7 @@ ${sc.items.map(it => '  ' + itemHTML(it, false)).join('\n')}
 function screenHandoff(sc, p) {
   const st = styleById(sc.styleId || p.styleId), dev = DEVICES[sc.device || p.device];
   return [`# Screen mockup: ${sc.name} — ${p.name}`, `Style: ${st.name} · ${dev.n} (${dev.w}×${dev.h})`, '', 'Objects, top to bottom:',
-    ...sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`), '', 'Design tokens:', '```css', cssVarsBlock(st.tokens), '```'].join('\n');
+    ...sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`), '', 'Design tokens:', '```css', cssVarsBlock(st.tokens), choicesBlock(st.tokens), '```'].join('\n');
 }
 async function screenMenu() {
   const {sc, p} = SE;
@@ -1010,7 +1513,10 @@ function settings() {
   sheet(`<h4>Settings</h4>
     <div class="field"><label>NotesDB address (relative or full URL)</label><input id="nbUrl" value="${esc(NOTEBOOK_URL())}" autocapitalize="off"></div>
     <div class="muted" style="margin-bottom:12px">DesignKit and NotesDB must be on the same site (e.g. both under jmarsh85.github.io) to share data.</div>
-    <button class="btn" id="sOk" style="width:100%">Save</button>`, (el, close) => {
+    <button class="btn" id="sOk" style="width:100%">Save</button>
+    <button class="btn ghost" id="sPack" style="width:100%;margin-top:10px">↻ Restore styles & baselines from my GitHub apps</button>
+    <div class="muted" style="margin-top:6px">Re-adds any of the 5 imported styles or baseline screens you've deleted. Never overwrites edits.</div>`, (el, close) => {
+    $('#sPack', el).onclick = async () => { const n = await seedRepoPack(true); close(); toast(n ? `Restored ${n} item${n === 1 ? '' : 's'}` : 'Everything is already here'); route(); };
     $('#sOk', el).onclick = () => { localStorage.setItem('dk-notebook-url', $('#nbUrl', el).value.trim() || '../notesdb/'); close(); renderHome(); };
   });
 }
