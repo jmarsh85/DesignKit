@@ -83,6 +83,63 @@ textarea{resize:vertical;min-height:60px}
 .pinrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--panel2);margin-bottom:8px;cursor:pointer}
 .pinrow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
+
+/* v0.3 studio */
+#home.wide{max-width:none}
+.qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
+.qa4 button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.qa4 button:active{background:var(--panel2)}
+.qa4 .g{font-size:24px;color:var(--text)}
+.sw5{display:flex;height:10px;border-radius:5px;overflow:hidden;width:100%}
+.sw5 i{flex:1}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;display:grid;gap:8px}
+.pcard:active{background:var(--panel2)}
+.pcard h3{margin:0;font-size:17px}
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.scard{flex:none;width:170px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;display:grid;gap:8px;align-content:start}
+.chip{flex:none;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#120b18;font-weight:600}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin:10px 12px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--panel2);color:var(--text);font-weight:600}
+.gal-g{margin:16px 12px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:0 12px}
+.obj{border:1px solid var(--line);border-radius:12px;overflow:hidden;align-self:start}
+.obj .nm{font-size:12px;color:var(--muted);padding:6px 10px;background:var(--panel);display:flex;justify-content:space-between}
+.obj .pv{padding:12px;display:grid;gap:8px}
+.obj .pv *,.addrow .pv *{pointer-events:none}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 12px}
+.shot{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.shot .th{height:240px;overflow:hidden;position:relative;background:#0d0f13;pointer-events:none}
+.shot .th .pv-frame{position:absolute;left:0;top:0;transform-origin:top left;border-radius:0}
+.shot .nm{padding:8px 10px;font-size:14px}
+.shot.add{display:grid;place-items:center;min-height:290px;color:var(--accent);font-weight:600;border-style:dashed}
+.stage{padding:14px 8px calc(120px + env(safe-area-inset-bottom));background:#0d0f13;min-height:calc(100dvh - 70px)}
+.stage-in{margin:0 auto;position:relative}
+.pv-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #000a;transform-origin:top left;position:absolute;left:0;top:0}
+.pv-frame .it{cursor:pointer;position:relative}
+.pv-frame .it *{pointer-events:none}
+.pv-frame .it.sel{outline:3px solid #c58bff;outline-offset:-3px;z-index:2}
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);display:flex;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);justify-content:center}
+.bbar button{min-width:46px;height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);padding:0 4px}
+.bbar .g{font-size:19px;color:var(--text);line-height:1.1}
+.bbar button:disabled{opacity:.3}
+.bbar .add{background:var(--accent);color:#120b18;padding:0 14px}.bbar .add .g{color:#120b18}
+.tk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tk label{flex:1;font-size:14px}
+.tk input[type=color]{width:44px;height:34px;padding:2px;flex:none}
+.tk input.hex{width:96px;flex:none;padding:6px 8px;font-family:ui-monospace,monospace;font-size:13px}
+.tk input[type=range]{flex:1.4;padding:0;accent-color:var(--accent);background:none;border:0}
+.tk .v{width:48px;text-align:right;font-size:13px;color:var(--muted)}
+.tk select{width:auto}
+.stick{position:sticky;top:57px;z-index:10;background:var(--bg);padding:8px 12px}
+.addlist .grp{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+.addrow{display:flex;gap:12px;align-items:center;padding:6px;border-radius:10px;cursor:pointer;border:1px solid var(--line);margin-bottom:6px}
+.addrow:active{background:var(--panel2)}
+.addrow .mini{width:150px;height:60px;overflow:hidden;border-radius:8px;flex:none;position:relative}
+.addrow .mini > .pv{transform:scale(.45);transform-origin:top left;width:333px;min-height:133px;padding:10px;position:absolute;left:0;top:0}
+.addrow b{font-size:15px;font-weight:500}
 </style>
 </head>
 <body>
@@ -108,7 +165,7 @@ textarea{resize:vertical;min-height:60px}
    DesignKit v0.1 — capture → markup → change requests → Notebook
    Own DB: designkit-db (sessions). Writes to notebook-db per SCHEMA.md.
    ========================================================= */
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.3.0';
 const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,8 +177,8 @@ const NOTEBOOK_URL = () => localStorage.getItem('dk-notebook-url') || '../notesd
 let ddb;
 function openDK() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('designkit-db', 1);
-    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('sessions')) r.result.createObjectStore('sessions', {keyPath: 'id'}); };
+    const r = indexedDB.open('designkit-db', 2);
+    r.onupgradeneeded = () => { for (const n of ['sessions', 'projects', 'styles', 'screens']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, {keyPath: 'id'}); };
     r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); location.reload(); }; res(r.result); };
     r.onerror = () => rej(r.error);
   });
@@ -140,7 +197,7 @@ function nbMissingMsg() {
   const link = `<a href="${esc(NOTEBOOK_URL())}" style="color:var(--accent)">NotesDB</a>`;
   if (NB_REASON === 'old') return `Found NotesDB's data, but it's from an older version. Open ${link} once so it can update itself, then come back.`;
   if (NB_REASON === 'blocked') return `NotesDB is busy updating in another tab. Close other NotesDB tabs and come back.`;
-  if (isIOS && isStandalone) return `NotesDB data isn't visible from here. On iPhone/iPad, each home-screen app gets its own separate storage, so the DesignKit icon can't see the NotesDB icon's data. Open both in Safari tabs instead (or ask Claude to merge them into one app).`;
+  if (isIOS && isStandalone) return `On iPhone, home-screen apps keep separate storage, so send captures across with <b>Save → 📋 Copy for NotesDB</b>, then tap <b>📋 Paste</b> on NotesDB's Home. Re-copying an edited capture updates the same note.`;
   return `NotesDB wasn't found in this browser. Open ${link} once in the same browser, then come back. You can still capture, mark up and share.`;
 }
 async function nbOpen() {
@@ -255,45 +312,696 @@ async function normalizeImage(file) {
   return {blob, w: c.width, h: c.height};
 }
 
-/* ---------- Home ---------- */
+/* ---------- Clipboard ---------- */
+async function pasteCapture() {
+  try {
+    if (!navigator.clipboard?.read) return toast('Paste isn’t supported in this browser — use From Photos', 3000);
+    for (const it of await navigator.clipboard.read()) {
+      const t = it.types.find(t => t.startsWith('image/'));
+      if (t) { const b = await it.getType(t); return newCapture(new File([b], 'pasted.' + (t.split('/')[1] || 'png'), {type: t})); }
+    }
+    toast('No image on the clipboard — copy a screenshot first', 3000);
+  } catch (e) { toast(e.name === 'NotAllowedError' ? 'Clipboard blocked — tap “Paste” in the bubble that appears' : 'Could not read the clipboard', 3000); }
+}
+const DK_MARK = 'DESIGNKIT-CAPTURE v1\n';
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+async function bridgePayload() {
+  if (!E.s.noteId) { E.s.noteId = uid(); }
+  let img = await flatten();
+  if (img.size > 1.5e6) { // keep the clipboard payload light
+    const c = document.createElement('canvas'); c.width = E.s.w; c.height = E.s.h;
+    c.getContext('2d').drawImage(await createImageBitmap(img), 0, 0);
+    img = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+  }
+  return DK_MARK + JSON.stringify({v: 1, noteId: E.s.noteId, project: E.s.project, screen: E.s.screen, created: E.s.created, fileName: fileBase(E.s),
+    image: await blobToDataURL(img), pins: pinsOf(E.s).map(p => ({id: p.id, n: p.n, ...p.cs}))});
+}
+async function copyForNotesDB() {
+  const textP = bridgePayload();
+  // Write synchronously inside the tap (iOS requires it); the content resolves afterwards.
+  if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({'text/plain': textP.then(t => new Blob([t], {type: 'text/plain'}))})]);
+  else await navigator.clipboard.writeText(await textP);
+  E.s.savedAt = Date.now(); await dPut(E.s); updateTop();
+}
+
 let SESSIONS = [];
-async function renderHome() {
-  $('#editor').classList.add('hidden'); $('#home').classList.remove('hidden');
+async function renderHome() { $('#editor').classList.add('hidden'); return route(); }
+/* =========================================================
+   STUDIO — projects · style library · screen builder (v0.3)
+   ========================================================= */
+const ST = {projects: [], styles: [], screens: []};
+let CUR_PROJECT = null; // name of the project being viewed (presets new captures)
+const gAll = s => req(ddb.transaction(s).objectStore(s).getAll());
+const gPut = (s, v) => req(ddb.transaction(s, 'readwrite').objectStore(s).put(v));
+const gDel = (s, k) => req(ddb.transaction(s, 'readwrite').objectStore(s).delete(k));
+const go = h => { if (location.hash !== h) location.hash = h; else route(); };
+
+/* ---------- Styles (design tokens) ---------- */
+const FONTS = {
+  system: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+  rounded: 'ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif',
+  serif: '"Iowan Old Style",Georgia,"Times New Roman",serif',
+  condensed: '"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif',
+  mono: 'ui-monospace,Menlo,Consolas,monospace',
+};
+const SHADOWS = ['none', '0 1px 3px rgba(0,0,0,.18)', '0 4px 14px rgba(0,0,0,.25)', '0 10px 30px rgba(0,0,0,.35)'];
+const COLOR_KEYS = [['bg', 'Background'], ['surface', 'Surface'], ['surface2', 'Surface alt'], ['border', 'Border'], ['text', 'Text'], ['muted', 'Muted text'],
+  ['primary', 'Primary'], ['onPrimary', 'Text on primary'], ['secondary', 'Secondary'], ['success', 'Success'], ['warning', 'Warning'], ['danger', 'Danger']];
+const SHAPE_KEYS = [['radius', 'Corner radius', 0, 28, 1, 'px'], ['borderW', 'Border width', 0, 3, 1, 'px'], ['space', 'Spacing unit', 4, 12, 1, 'px'],
+  ['size', 'Base font size', 13, 19, 1, 'px'], ['scale', 'Heading scale', 1.1, 1.5, 0.05, '×'], ['shadow', 'Elevation', 0, 3, 1, '']];
+const mkStyle = (id, name, desc, t) => ({id, name, desc, builtin: true, tokens: {font: 'system', hfont: 'system', size: 16, scale: 1.25, weight: 700, radius: 12, borderW: 1, space: 8, shadow: 1, ...t}});
+const BUILTIN_STYLES = [
+  mkStyle('midnight', 'Midnight', 'Dark, calm, blue accent — matches NotesDB', {bg: '#14161b', surface: '#1c1f26', surface2: '#242832', border: '#2f3440', text: '#e7e9ee', muted: '#8b92a3', primary: '#5b9dff', onPrimary: '#0b0d12', secondary: '#c58bff', success: '#4fd18b', warning: '#ffb35b', danger: '#ff6b6b'}),
+  mkStyle('daylight', 'Daylight', 'Clean light UI, neutral greys', {bg: '#f6f7f9', surface: '#ffffff', surface2: '#eef0f4', border: '#dde1e8', text: '#1b1f27', muted: '#6b7280', primary: '#2f6fed', onPrimary: '#ffffff', secondary: '#7c4dff', success: '#16a34a', warning: '#d97706', danger: '#dc2626', radius: 10}),
+  mkStyle('ledger', 'Ledger', 'Professional, paper tones, square corners — forms & reports', {bg: '#f3f1ec', surface: '#fffdf8', surface2: '#ebe7de', border: '#d6cfc2', text: '#23201b', muted: '#6f685c', primary: '#1f4e79', onPrimary: '#ffffff', secondary: '#8a6d3b', success: '#2e7d4f', warning: '#b7791f', danger: '#b03a2e', hfont: 'serif', size: 15, scale: 1.2, radius: 4, shadow: 0, weight: 600}),
+  mkStyle('lane', 'Lane', 'Bold, high-energy, rounded — sporty apps', {bg: '#0b1020', surface: '#131a33', surface2: '#1b2445', border: '#2a3560', text: '#f2f4ff', muted: '#9aa3c7', primary: '#ff5a36', onPrimary: '#ffffff', secondary: '#19c3ff', success: '#3ddc84', warning: '#ffc233', danger: '#ff3b6b', font: 'rounded', hfont: 'rounded', radius: 18, scale: 1.3, shadow: 2, weight: 800}),
+];
+const styleById = id => ST.styles.find(s => s.id === id) || ST.styles.find(s => s.id === 'midnight') || BUILTIN_STYLES[0];
+function styleVars(t) {
+  const fs = +t.size, sc = +t.scale;
+  return `--bg:${t.bg};--surface:${t.surface};--surface2:${t.surface2};--border:${t.border};--text:${t.text};--muted:${t.muted};--primary:${t.primary};--onPrimary:${t.onPrimary};--secondary:${t.secondary};--success:${t.success};--warning:${t.warning};--danger:${t.danger};--font:${FONTS[t.font] || FONTS.system};--hfont:${FONTS[t.hfont] || FONTS[t.font] || FONTS.system};--fs:${fs}px;--h1:${Math.round(fs * sc ** 3)}px;--h2:${Math.round(fs * sc ** 2)}px;--h3:${Math.round(fs * sc)}px;--hw:${t.weight};--r:${t.radius}px;--bw:${t.borderW}px;--sp:${t.space}px;--shadow:${SHADOWS[t.shadow] || 'none'}`;
+}
+const cssVarsBlock = t => ':root{\n  ' + styleVars(t).split(';').join(';\n  ') + ';\n}';
+const swatches = t => `<div class="sw5">${['bg', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => `<i style="background:${t[k]}"></i>`).join('')}</div>`;
+
+/* Component CSS — one source for the app's previews and for exported HTML */
+const PV_CSS = `
+.pv{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs);line-height:1.45;-webkit-font-smoothing:antialiased}
+.pv *{box-sizing:border-box}
+.pv-screen{display:flex;flex-direction:column;gap:calc(var(--sp)*1.5);padding-bottom:calc(var(--sp)*2)}
+.pv-screen:has(> .it.bottom:last-child){padding-bottom:0}
+.pv-screen > .it:first-child:not(.bleed){margin-top:calc(var(--sp)*2)}
+.pv-screen > .it.bottom{margin-top:auto}
+.pv-screen > .it.bottom ~ .it.bottom{margin-top:0}
+.pv .pad{padding:0 calc(var(--sp)*2)}
+.pv .c-h{font-family:var(--hfont);font-weight:var(--hw);margin:0;line-height:1.2}
+.pv .c-h.l1{font-size:var(--h1)}.pv .c-h.l2{font-size:var(--h2)}.pv .c-h.l3{font-size:var(--h3)}
+.pv .c-p{margin:0}.pv .c-p.muted{color:var(--muted)}.pv .c-small{font-size:.8em;color:var(--muted)}
+.pv .al-center{text-align:center}.pv .al-right{text-align:right}
+.pv .c-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r);padding:calc(var(--sp)*1.25) calc(var(--sp)*2.25);font:600 1em var(--font);border:var(--bw) solid transparent;background:var(--primary);color:var(--onPrimary);box-shadow:var(--shadow)}
+.pv .c-btn.sm{padding:calc(var(--sp)*.6) calc(var(--sp)*1.4);font-size:.85em}
+.pv .c-btn.lg{padding:calc(var(--sp)*1.8) calc(var(--sp)*3);font-size:1.08em}
+.pv .c-btn.secondary{background:var(--surface2);color:var(--text);border-color:var(--border);box-shadow:none}
+.pv .c-btn.ghost{background:transparent;color:var(--primary);box-shadow:none}
+.pv .c-btn.danger{background:var(--danger);color:#fff}
+.pv .c-btn.full{display:flex;width:100%}
+.pv .c-row{display:flex;gap:var(--sp);flex-wrap:wrap;align-items:center}
+.pv .c-row.split > *{flex:1}
+.pv .c-label{display:block;font-size:.8em;color:var(--muted);margin-bottom:4px;font-weight:500}
+.pv .c-input{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:calc(var(--fs)*2.8);background:var(--surface);border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.75);padding:0 calc(var(--sp)*1.4);color:var(--text)}
+.pv .c-input.ph{color:var(--muted)}
+.pv .c-input .caret{color:var(--muted);font-size:.8em}
+.pv .c-search{border-radius:999px}
+.pv .c-check{display:flex;align-items:center;gap:calc(var(--sp)*1.2)}
+.pv .c-box{width:22px;height:22px;border-radius:calc(var(--r)*.35);border:2px solid var(--border);display:grid;place-items:center;font-size:14px;color:var(--onPrimary);flex:none}
+.pv .c-box.on{background:var(--primary);border-color:var(--primary)}
+.pv .c-toggle{margin-left:auto;width:46px;height:28px;border-radius:999px;background:var(--surface2);border:var(--bw) solid var(--border);position:relative;flex:none}
+.pv .c-toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted)}
+.pv .c-toggle.on{background:var(--primary);border-color:var(--primary)}
+.pv .c-toggle.on::after{left:21px;background:var(--onPrimary)}
+.pv .c-chips{display:flex;gap:calc(var(--sp)*.75);overflow:hidden}
+.pv .c-chip{flex:none;padding:calc(var(--sp)*.6) calc(var(--sp)*1.6);border-radius:999px;background:var(--surface);border:var(--bw) solid var(--border);font-size:.85em}
+.pv .c-chip.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);font-weight:600}
+.pv .c-card{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*2);box-shadow:var(--shadow)}
+.pv .c-card.accent{border-left:4px solid var(--primary)}
+.pv .c-card h4{margin:0 0 4px;font-family:var(--hfont);font-weight:var(--hw);font-size:1.05em}
+.pv .c-card p{margin:0;color:var(--muted);font-size:.92em}
+.pv .c-appbar{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.6) calc(var(--sp)*2);background:var(--surface);border-bottom:var(--bw) solid var(--border);font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em}
+.pv .c-appbar .t{flex:1}.pv .c-appbar .i{color:var(--muted);font-weight:400;font-size:1.2em;line-height:1}
+.pv .c-appbar.big{background:var(--bg);border:0;font-size:var(--h2);padding-top:calc(var(--sp)*3)}
+.pv .c-tabs{display:flex;background:var(--surface);border-top:var(--bw) solid var(--border);padding:6px 0 12px}
+.pv .c-tabs span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68em;color:var(--muted)}
+.pv .c-tabs span::before{content:"";width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.35}
+.pv .c-tabs span.on{color:var(--primary);font-weight:600}.pv .c-tabs span.on::before{opacity:1}
+.pv .c-seg{display:flex;background:var(--surface2);border-radius:calc(var(--r)*.8);padding:3px;border:var(--bw) solid var(--border)}
+.pv .c-seg span{flex:1;text-align:center;padding:calc(var(--sp)*.8);border-radius:calc(var(--r)*.6);font-size:.88em;color:var(--muted)}
+.pv .c-seg span.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.pv .c-list{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden}
+.pv .c-li{display:flex;align-items:center;gap:calc(var(--sp)*1.5);padding:calc(var(--sp)*1.5) calc(var(--sp)*2);border-top:var(--bw) solid var(--border)}
+.pv .c-li:first-child{border-top:0}
+.pv .c-li .av{width:36px;height:36px;border-radius:calc(var(--r)*.7);background:var(--surface2);flex:none}
+.pv .c-li .tx{flex:1;min-width:0}.pv .c-li b{display:block;font-weight:600}.pv .c-li small{color:var(--muted)}
+.pv .c-li .ch{color:var(--muted);font-size:1.3em}
+.pv .c-tablewrap{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden}
+.pv .c-table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.9em}
+.pv .c-table th{text-align:left;background:var(--surface2);color:var(--muted);font-weight:600;font-size:.85em}
+.pv .c-table th,.pv .c-table td{padding:calc(var(--sp)*1.1) calc(var(--sp)*1.4);border-bottom:var(--bw) solid var(--border)}
+.pv .c-table tr:last-child td{border-bottom:0}
+.pv .c-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:var(--sp)}
+.pv .c-stat{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);padding:calc(var(--sp)*1.5);box-shadow:var(--shadow)}
+.pv .c-stat small{display:block;color:var(--muted);font-size:.75em}
+.pv .c-stat b{font-family:var(--hfont);font-size:var(--h3);font-weight:var(--hw)}
+.pv .c-img{display:grid;place-items:center;color:var(--muted);font-size:.85em;border-radius:var(--r);background:repeating-linear-gradient(45deg,var(--surface),var(--surface) 10px,var(--surface2) 10px,var(--surface2) 20px);border:var(--bw) solid var(--border)}
+.pv .c-badges{display:flex;gap:6px;flex-wrap:wrap}
+.pv .c-badge{padding:2px 8px;border-radius:6px;font-size:.75em;font-weight:600;background:var(--surface2);color:var(--muted)}
+.pv .c-badge.k1{background:color-mix(in srgb,var(--primary) 20%,transparent);color:var(--primary)}
+.pv .c-badge.k2{background:color-mix(in srgb,var(--success) 20%,transparent);color:var(--success)}
+.pv .c-badge.k3{background:color-mix(in srgb,var(--warning) 22%,transparent);color:var(--warning)}
+.pv .c-badge.k4{background:color-mix(in srgb,var(--danger) 20%,transparent);color:var(--danger)}
+.pv .c-prog{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:6px}
+.pv .c-prog i{display:block;height:100%;background:var(--primary);border-radius:inherit}
+.pv .c-fab{align-self:flex-end;width:56px;height:56px;border-radius:calc(var(--r)*1.4);background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;font-size:28px;box-shadow:var(--shadow);margin:0 calc(var(--sp)*2) 0 auto}
+.pv .c-sheet{background:var(--surface);border:var(--bw) solid var(--border);border-bottom:0;border-radius:calc(var(--r)*1.4) calc(var(--r)*1.4) 0 0;padding:calc(var(--sp)*1.2) calc(var(--sp)*2) calc(var(--sp)*2.5);box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.pv .c-sheet .hdl{width:40px;height:5px;border-radius:9px;background:var(--border);margin:0 auto calc(var(--sp)*1.5)}
+.pv .c-drawer{display:flex;min-height:220px;border-radius:var(--r);overflow:hidden;border:var(--bw) solid var(--border)}
+.pv .c-drawer .pn{width:68%;background:var(--surface);padding:calc(var(--sp)*2);display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.pv .c-drawer .pn div{padding:calc(var(--sp)*1.1) calc(var(--sp)*1.2);border-radius:calc(var(--r)*.6)}
+.pv .c-drawer .pn div.on{background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);font-weight:600}
+.pv .c-drawer .sc{flex:1;background:rgba(0,0,0,.35)}
+.pv .c-modal{background:rgba(0,0,0,.35);padding:calc(var(--sp)*3);border-radius:var(--r)}
+.pv .c-modal .bx{background:var(--surface);border-radius:var(--r);padding:calc(var(--sp)*2.5);box-shadow:var(--shadow);border:var(--bw) solid var(--border)}
+.pv .c-modal h4{margin:0 0 6px;font-family:var(--hfont);font-weight:var(--hw);font-size:1.1em}
+.pv .c-modal p{margin:0 0 calc(var(--sp)*2);color:var(--muted)}
+.pv .c-modal .c-row{justify-content:flex-end}
+.pv .c-toast{display:table;margin:0 auto;background:var(--text);color:var(--bg);padding:calc(var(--sp)*1.1) calc(var(--sp)*2);border-radius:calc(var(--r)*.8);font-size:.9em;box-shadow:var(--shadow)}
+.pv .c-div{height:var(--bw);min-height:1px;background:var(--border)}
+.pv .c-sec{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+`;
+document.head.insertAdjacentHTML('beforeend', `<style id="pvcss">${PV_CSS}</style>`);
+
+/* ---------- Object library (components) ---------- */
+const L = s => String(s ?? '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
+const rows = s => String(s ?? '').split('\n').filter(x => x.trim());
+const CMP = {
+  appbar: {n: 'App bar', g: 'Navigation', bleed: 1, d: {title: 'Scores', left: 'back', right: '⋯', big: false},
+    props: [['title', 'Title'], ['left', 'Left icon', 'select', ['none', 'back', 'menu', 'close']], ['right', 'Right action (text/emoji)'], ['big', 'Large title', 'bool']],
+    h: p => `<div class="c-appbar ${p.big ? 'big' : ''}">${p.left !== 'none' ? `<span class="i">${{back: '‹', menu: '☰', close: '✕'}[p.left] || ''}</span>` : ''}<span class="t">${esc(p.title)}</span>${p.right ? `<span class="i">${esc(p.right)}</span>` : ''}</div>`},
+  tabbar: {n: 'Tab bar', g: 'Navigation', bleed: 1, bottom: 1, d: {items: 'Home,Scores,Stats,More', active: 1},
+    props: [['items', 'Tabs (comma separated)'], ['active', 'Active tab #', 'number']],
+    h: p => `<div class="c-tabs">${L(p.items).map((t, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
+  seg: {n: 'Segmented control', g: 'Navigation', d: {items: 'Day,Week,Month', active: 2}, props: [['items', 'Options (comma separated)'], ['active', 'Active #', 'number']],
+    h: p => `<div class="c-seg">${L(p.items).map((t, i) => `<span class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
+  drawer: {n: 'Drawer', g: 'Navigation', d: {items: 'Home,Projects,Reports,Settings', active: 2}, props: [['items', 'Menu items (comma separated)'], ['active', 'Active #', 'number']],
+    h: p => `<div class="c-drawer"><div class="pn">${L(p.items).map((t, i) => `<div class="${i + 1 == p.active ? 'on' : ''}">${esc(t)}</div>`).join('')}</div><div class="sc"></div></div>`},
+  button: {n: 'Button', g: 'Actions', d: {label: 'Save game', variant: 'primary', size: 'md', full: true},
+    props: [['label', 'Label'], ['variant', 'Style', 'select', ['primary', 'secondary', 'ghost', 'danger']], ['size', 'Size', 'select', ['sm', 'md', 'lg']], ['full', 'Full width', 'bool']],
+    h: p => `<button class="c-btn ${p.variant} ${p.size} ${p.full ? 'full' : ''}">${esc(p.label)}</button>`},
+  buttons: {n: 'Button pair', g: 'Actions', d: {left: 'Cancel', right: 'Save'}, props: [['left', 'Secondary label'], ['right', 'Primary label']],
+    h: p => `<div class="c-row split"><button class="c-btn secondary">${esc(p.left)}</button><button class="c-btn">${esc(p.right)}</button></div>`},
+  fab: {n: 'Floating button', g: 'Actions', bleed: 1, d: {icon: '+'}, props: [['icon', 'Icon / text']], h: p => `<div class="c-fab">${esc(p.icon)}</div>`},
+  input: {n: 'Text field', g: 'Inputs', d: {label: 'Bowler name', placeholder: 'e.g. James', value: ''}, props: [['label', 'Label'], ['placeholder', 'Placeholder'], ['value', 'Value']],
+    h: p => `<div>${p.label ? `<label class="c-label">${esc(p.label)}</label>` : ''}<div class="c-input ${p.value ? '' : 'ph'}">${esc(p.value || p.placeholder)}</div></div>`},
+  dropdown: {n: 'Dropdown', g: 'Inputs', d: {label: 'Ball', value: 'Phaze II'}, props: [['label', 'Label'], ['value', 'Selected value']],
+    h: p => `<div>${p.label ? `<label class="c-label">${esc(p.label)}</label>` : ''}<div class="c-input">${esc(p.value)}<span class="caret">▾</span></div></div>`},
+  search: {n: 'Search', g: 'Inputs', d: {placeholder: 'Search games…'}, props: [['placeholder', 'Placeholder']], h: p => `<div class="c-input c-search ph">⌕ ${esc(p.placeholder)}</div>`},
+  checkbox: {n: 'Checkbox', g: 'Inputs', d: {label: 'Count toward average', checked: true}, props: [['label', 'Label'], ['checked', 'Checked', 'bool']],
+    h: p => `<div class="c-check"><span class="c-box ${p.checked ? 'on' : ''}">${p.checked ? '✓' : ''}</span>${esc(p.label)}</div>`},
+  toggle: {n: 'Toggle', g: 'Inputs', d: {label: 'League night', on: true}, props: [['label', 'Label'], ['on', 'On', 'bool']],
+    h: p => `<div class="c-check">${esc(p.label)}<span class="c-toggle ${p.on ? 'on' : ''}"></span></div>`},
+  chips: {n: 'Chips', g: 'Inputs', d: {items: 'All,League,Practice,Tournament', active: 1}, props: [['items', 'Chips (comma separated)'], ['active', 'Selected #', 'number']],
+    h: p => `<div class="c-chips">${L(p.items).map((t, i) => `<span class="c-chip ${i + 1 == p.active ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`},
+  heading: {n: 'Heading', g: 'Content', d: {text: 'Recent games', level: '2', align: 'left'}, props: [['text', 'Text'], ['level', 'Size', 'select', ['1', '2', '3']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
+    h: p => `<h2 class="c-h l${p.level} al-${p.align}">${esc(p.text)}</h2>`},
+  text: {n: 'Paragraph', g: 'Content', d: {text: 'Track every frame and watch your average trend across the season.', tone: 'muted', align: 'left'},
+    props: [['text', 'Text', 'textarea'], ['tone', 'Tone', 'select', ['normal', 'muted']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
+    h: p => `<p class="c-p ${p.tone} al-${p.align}">${esc(p.text)}</p>`},
+  section: {n: 'Section label', g: 'Content', d: {text: 'This week'}, props: [['text', 'Text']], h: p => `<div class="c-sec">${esc(p.text)}</div>`},
+  card: {n: 'Card', g: 'Content', d: {title: 'League night', body: 'Thursday · 3 games · Lane 12', accent: true}, props: [['title', 'Title'], ['body', 'Body', 'textarea'], ['accent', 'Accent edge', 'bool']],
+    h: p => `<div class="c-card ${p.accent ? 'accent' : ''}"><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`},
+  list: {n: 'List', g: 'Content', d: {items: 'Game 1|187 · 5 strikes\nGame 2|203 · 6 strikes\nGame 3|176 · 3 strikes', avatar: true, chevron: true},
+    props: [['items', 'Rows — Title|subtitle, one per line', 'textarea'], ['avatar', 'Leading icon', 'bool'], ['chevron', 'Chevron', 'bool']],
+    h: p => `<div class="c-list">${rows(p.items).map(r => { const [a, b] = r.split('|'); return `<div class="c-li">${p.avatar ? '<span class="av"></span>' : ''}<div class="tx"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div>${p.chevron ? '<span class="ch">›</span>' : ''}</div>`; }).join('')}</div>`},
+  table: {n: 'Table', g: 'Content', d: {csv: 'Game,Score,Strikes\n1,187,5\n2,203,6\n3,176,3'}, props: [['csv', 'Rows — CSV, first row is the header', 'textarea']],
+    h: p => { const r = rows(p.csv).map(x => x.split(',')); return `<div class="c-tablewrap"><table class="c-table"><thead><tr>${(r[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }},
+  stats: {n: 'Stat tiles', g: 'Content', d: {items: 'Average|192\nHigh game|245\nStrike %|38%'}, props: [['items', 'Tiles — Label|value, one per line', 'textarea']],
+    h: p => `<div class="c-stats">${rows(p.items).map(r => { const [a, b] = r.split('|'); return `<div class="c-stat"><small>${esc(a)}</small><b>${esc(b || '')}</b></div>`; }).join('')}</div>`},
+  image: {n: 'Image / chart', g: 'Content', d: {label: 'Chart', height: 160}, props: [['label', 'Label'], ['height', 'Height (px)', 'number']],
+    h: p => `<div class="c-img" style="height:${+p.height || 120}px">${esc(p.label)}</div>`},
+  badges: {n: 'Badges', g: 'Content', d: {items: 'New,Synced,3 due,Overdue'}, props: [['items', 'Badges (comma separated)']],
+    h: p => `<div class="c-badges">${L(p.items).map((t, i) => `<span class="c-badge k${i % 4 + 1}">${esc(t)}</span>`).join('')}</div>`},
+  progress: {n: 'Progress', g: 'Content', d: {label: 'Season goal', value: 62}, props: [['label', 'Label'], ['value', 'Percent', 'number']],
+    h: p => { const v = Math.max(0, Math.min(100, +p.value || 0)); return `<div><div class="c-row" style="justify-content:space-between"><span class="c-small">${esc(p.label)}</span><span class="c-small">${v}%</span></div><div class="c-prog"><i style="width:${v}%"></i></div></div>`; }},
+  sheet: {n: 'Bottom sheet', g: 'Overlays', bleed: 1, bottom: 1, d: {title: 'Add frame', body: 'Enter pins for frame 7', button: 'Done'}, props: [['title', 'Title'], ['body', 'Body'], ['button', 'Button label']],
+    h: p => `<div class="c-sheet"><div class="hdl"></div><h4 class="c-h l3" style="margin-bottom:4px">${esc(p.title)}</h4><p class="c-p muted" style="margin-bottom:12px">${esc(p.body)}</p>${p.button ? `<button class="c-btn full">${esc(p.button)}</button>` : ''}</div>`},
+  modal: {n: 'Dialog', g: 'Overlays', d: {title: 'Delete game?', body: 'This can’t be undone.', actions: 'Cancel,Delete'}, props: [['title', 'Title'], ['body', 'Body'], ['actions', 'Buttons (comma separated)']],
+    h: p => { const a = L(p.actions); return `<div class="c-modal"><div class="bx"><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p><div class="c-row">${a.map((t, i) => `<button class="c-btn sm ${i < a.length - 1 ? 'ghost' : (/delete|remove/i.test(t) ? 'danger' : '')}">${esc(t)}</button>`).join('')}</div></div></div>`; }},
+  toast: {n: 'Toast', g: 'Overlays', d: {text: 'Game saved ✓'}, props: [['text', 'Message']], h: p => `<div class="c-toast">${esc(p.text)}</div>`},
+  spacer: {n: 'Spacer', g: 'Layout', d: {h: 16}, props: [['h', 'Height (px)', 'number']], h: p => `<div style="height:${+p.h || 0}px"></div>`},
+  divider: {n: 'Divider', g: 'Layout', d: {}, props: [], h: () => `<div class="c-div"></div>`},
+};
+const GROUPS = ['Navigation', 'Actions', 'Inputs', 'Content', 'Overlays', 'Layout'];
+const DEVICES = {phone: {n: 'Phone', w: 390, h: 844}, tablet: {n: 'Tablet', w: 820, h: 1180}, desktop: {n: 'Desktop / form', w: 1200, h: 780}};
+const KINDS = {pwa: 'PWA / web app', access: 'Access form', web: 'Website', other: 'Other'};
+function itemHTML(it, editor = false) {
+  const c = CMP[it.type];
+  if (!c) return '';
+  const p = {...c.d, ...it.props};
+  const inner = c.bleed ? c.h(p) : `<div class="pad">${c.h(p)}</div>`;
+  return `<div class="it ${c.bleed ? 'bleed' : ''} ${c.bottom ? 'bottom' : ''}${editor && SE.sel === it.id ? ' sel' : ''}" ${editor ? `data-it="${it.id}"` : `data-type="${it.type}"`}>${inner}</div>`;
+}
+function objPreview(type, t) { // gallery rendering of one object in a style
+  const c = CMP[type];
+  let body;
+  if (type === 'button') body = `<div class="c-row">${['primary', 'secondary', 'ghost', 'danger'].map(v => `<button class="c-btn ${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div><div class="c-row"><button class="c-btn sm">Small</button><button class="c-btn lg">Large</button></div>`;
+  else if (type === 'checkbox') body = c.h(c.d) + c.h({label: 'Unchecked option', checked: false});
+  else if (type === 'toggle') body = c.h(c.d) + c.h({label: 'Notifications', on: false});
+  else body = c.h(c.d);
+  return `<div class="pv" style="${esc(styleVars(t))}">${body}</div>`;
+}
+function gallery(t, onlyGroup) {
+  return GROUPS.filter(g => !onlyGroup || g === onlyGroup).map(g => `<div class="gal-g">${g}</div><div class="gal">${Object.entries(CMP).filter(([, c]) => c.g === g)
+    .map(([k, c]) => `<div class="obj"><div class="nm"><span>${c.n}</span><span>${c.props.length} props</span></div>${objPreview(k, t)}</div>`).join('')}</div>`).join('');
+}
+
+/* ---------- Data ---------- */
+async function loadStudio() {
   SESSIONS = (await dAll()).sort((a, b) => b.updated - a.updated);
-  const projects = await nbProjects();
-  const card = s => {
-    const n = pinsOf(s).length;
-    const st = !s.savedAt ? '<span class="badge b-none">Not in NotesDB</span>' : s.savedAt >= s.updated ? '<span class="badge b-ok">✓ Saved to NotesDB</span>' : '<span class="badge b-warn">Changed since save</span>';
-    return `<div class="card" data-id="${s.id}"><img src="${blobURL(s.img)}" alt=""><div class="grow"><h3>${esc(s.screen || 'Untitled screen')}</h3>
-      <div class="muted">${esc(s.project || '—')} · ${n} change${n === 1 ? '' : 's'} · ${fmtDate(s.updated)}</div>${st}</div>
-      <button class="icon-btn" data-menu="${s.id}">⋮</button></div>`;
-  };
+  [ST.projects, ST.styles, ST.screens] = await Promise.all([gAll('projects'), gAll('styles'), gAll('screens')]);
+  for (const b of BUILTIN_STYLES) { const i = ST.styles.findIndex(s => s.id === b.id); if (i < 0) { await gPut('styles', b); ST.styles.push(b); } else if (ST.styles[i].builtin) ST.styles[i] = b; }
+  for (const s of SESSIONS) if (s.project) await ensureProject(s.project);
+}
+async function ensureProject(name) {
+  let p = ST.projects.find(x => x.name.toLowerCase() === String(name).toLowerCase());
+  if (!p) { p = {id: uid(), name, kind: 'pwa', device: 'phone', styleId: 'midnight', desc: '', created: Date.now(), updated: Date.now()}; await gPut('projects', p); ST.projects.push(p); }
+  return p;
+}
+const projCaptures = p => SESSIONS.filter(s => (s.project || '').toLowerCase() === p.name.toLowerCase());
+const projScreens = p => ST.screens.filter(s => s.projectId === p.id).sort((a, b) => (a.order ?? a.created) - (b.order ?? b.created));
+const touchProject = async p => { p.updated = Date.now(); await gPut('projects', p); };
+
+/* ---------- Router ---------- */
+async function route() {
+  if (!$('#editor').classList.contains('hidden')) return;
+  $('#home').classList.remove('hidden');
+  document.querySelectorAll('.bbar').forEach(b => b.remove());
+  SESSIONS = (await dAll()).sort((a, b) => b.updated - a.updated);
+  const [a, b, c] = (location.hash.slice(1) || '/').split('/').filter(Boolean);
+  $('#home').className = '';
+  if (a === 'styles') return viewStyles();
+  if (a === 'style') return viewStyle(b, c || 'objects');
+  if (a === 'p') return viewProject(b, c || 'screens');
+  if (a === 'screen') return viewScreen(b);
+  return viewHome();
+}
+window.addEventListener('hashchange', () => { if ($('#editor').classList.contains('hidden')) route(); });
+
+/* ---------- Home ---------- */
+function captureCard(s) {
+  const n = pinsOf(s).length;
+  const st = !s.savedAt ? '<span class="badge b-none">Not in NotesDB</span>' : s.savedAt >= s.updated ? '<span class="badge b-ok">✓ In NotesDB</span>' : '<span class="badge b-warn">Changed since sent</span>';
+  return `<div class="card" data-cap="${s.id}"><img src="${blobURL(s.img)}" alt=""><div class="grow"><h3>${esc(s.screen || 'Untitled screen')}</h3>
+    <div class="muted">${esc(s.project || '—')} · ${n} pin${n === 1 ? '' : 's'} · ${fmtDate(s.updated)}</div>${st}</div>
+    <button class="icon-btn" data-menu="${s.id}">⋮</button></div>`;
+}
+function projCard(p) {
+  const t = styleById(p.styleId).tokens, sc = projScreens(p).length, caps = projCaptures(p), pins = caps.reduce((n, s) => n + pinsOf(s).length, 0);
+  return `<div class="pcard" data-proj="${p.id}">
+    <div class="row"><h3 class="grow">${esc(p.name)}</h3><span class="badge b-none">${esc(KINDS[p.kind] || 'Project')}</span></div>
+    ${swatches(t)}
+    <div class="muted">${sc} screen${sc === 1 ? '' : 's'} · ${caps.length} capture${caps.length === 1 ? '' : 's'}${pins ? ` · ${pins} pin${pins === 1 ? "" : "s"}` : ''} · ${esc(styleById(p.styleId).name)} style · ${fmtDate(p.updated)}</div></div>`;
+}
+function styleCard(s) {
+  const t = s.tokens, used = ST.projects.filter(p => p.styleId === s.id).length;
+  return `<div class="scard" data-style="${s.id}"><b>${esc(s.name)}</b>${swatches(t)}
+    <div class="pv" style="${esc(styleVars(t))};padding:10px;border-radius:8px;display:grid;gap:8px;pointer-events:none"><button class="c-btn sm">Button</button><div class="c-chips"><span class="c-chip on">On</span><span class="c-chip">Off</span></div></div>
+    <span class="muted">${s.builtin ? 'Built-in' : 'Custom'}${used ? ` · ${used} project${used === 1 ? '' : 's'}` : ''}</span></div>`;
+}
+function viewHome() {
+  CUR_PROJECT = null;
+  const projects = [...ST.projects].sort((a, b) => b.updated - a.updated);
   $('#home').innerHTML = `
   <div class="top"><div class="row"><div class="title grow">🎨 DesignKit</div>
     <a class="icon-btn" href="${esc(NOTEBOOK_URL())}" title="Open NotesDB" style="text-decoration:none">📓</a>
     <button class="icon-btn" id="hSettings">⚙️</button></div></div>
-  ${projects === null ? `<div class="banner">${nbMissingMsg()}</div>` : ''}
-  <div class="hero">
-    <button class="btn" id="hNew">📷 New capture</button>
-    <div class="muted" style="text-align:center">Pick a screenshot · paste one (Ctrl+V) · or share it to DesignKit from your gallery</div>
+  <div class="qa4">
+    <button id="hProj"><span class="g">＋</span>Project</button>
+    <button id="hPaste"><span class="g">📋</span>Paste capture</button>
+    <button id="hNew"><span class="g">🖼</span>Photos</button>
+    <button id="hStyles"><span class="g">🎨</span>Styles</button>
   </div>
-  ${SESSIONS.length ? `<div class="section-h">Recent captures</div><div class="list" id="hList">${SESSIONS.map(card).join('')}</div>` : `<div class="empty">No captures yet.</div>`}
+  <div class="section-h">Projects</div>
+  <div class="list" id="hProjects">${projects.length ? projects.map(projCard).join('') : `<div class="empty" style="padding:20px">No projects yet.<br>Tap ＋ Project to start designing one.</div>`}</div>
+  <div class="section-h row"><span class="grow">Style library</span><a href="#/styles" style="color:var(--accent);text-transform:none;letter-spacing:0;font-size:13px">All styles ›</a></div>
+  <div class="hscroll" id="hStylesRow">${ST.styles.map(styleCard).join('')}</div>
+  ${SESSIONS.length ? `<div class="section-h">Recent captures</div><div class="list" id="hList">${SESSIONS.slice(0, 3).map(captureCard).join('')}</div>` : ''}
   <div class="muted" style="text-align:center;margin-top:24px">DesignKit v${APP_VERSION}</div>`;
-  $('#hNew').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
   $('#hSettings').onclick = settings;
-  $('#hList') && ($('#hList').onclick = async e => {
+  $('#hProj').onclick = newProject;
+  $('#hPaste').onclick = pasteCapture;
+  $('#hNew').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
+  $('#hStyles').onclick = () => go('#/styles');
+  $('#hProjects').onclick = e => { const c = e.target.closest('[data-proj]'); if (c) go('#/p/' + c.dataset.proj); };
+  $('#hStylesRow').onclick = e => { const c = e.target.closest('[data-style]'); if (c) go('#/style/' + c.dataset.style); };
+  wireCaptures($('#hList'));
+}
+function wireCaptures(el) {
+  el && (el.onclick = e => {
     const m = e.target.closest('[data-menu]');
     if (m) { e.stopPropagation(); return sessionMenu(m.dataset.menu); }
-    const c = e.target.closest('.card'); if (c) openEditor(SESSIONS.find(s => s.id === c.dataset.id));
+    const c = e.target.closest('[data-cap]'); if (c) openEditor(SESSIONS.find(s => s.id === c.dataset.cap));
   });
 }
+async function projectForm(p) {
+  const isNew = !p;
+  p = p || {id: uid(), name: '', kind: 'pwa', device: 'phone', styleId: 'midnight', desc: '', created: Date.now(), updated: Date.now()};
+  return new Promise(res => {
+    sheet(`<h4>${isNew ? 'New project' : 'Project details'}</h4>
+      <div class="field"><label>Name</label><input id="pN" value="${esc(p.name)}" placeholder="e.g. BowlingDB"></div>
+      <div class="field"><label>What is it?</label><select id="pK">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${p.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="field"><label>Main device</label><select id="pD">${Object.entries(DEVICES).map(([k, v]) => `<option value="${k}" ${p.device === k ? 'selected' : ''}>${v.n} (${v.w}×${v.h})</option>`).join('')}</select></div>
+      <div class="field"><label>Style</label><select id="pS">${ST.styles.map(s => `<option value="${s.id}" ${p.styleId === s.id ? 'selected' : ''}>${esc(s.name)} — ${esc(s.desc || '')}</option>`).join('')}</select></div>
+      <div class="field"><label>Vision / notes (optional)</label><textarea id="pV" rows="2" placeholder="What should it feel like? Who uses it?">${esc(p.desc)}</textarea></div>
+      <button class="btn" id="pOk" style="width:100%">${isNew ? 'Create project' : 'Save'}</button>`, (el, close, bg) => {
+      let ok = false; bg.addEventListener('closed', () => res(ok ? p : null));
+      $('#pK', el).onchange = e => { if (e.target.value === 'access') $('#pD', el).value = 'desktop'; };
+      $('#pOk', el).onclick = async () => {
+        const name = $('#pN', el).value.trim(); if (!name) return toast('Give the project a name');
+        const dupe = ST.projects.find(x => x.id !== p.id && x.name.toLowerCase() === name.toLowerCase()); if (dupe) return toast('A project with that name already exists');
+        const oldName = p.name;
+        Object.assign(p, {name, kind: $('#pK', el).value, device: $('#pD', el).value, styleId: $('#pS', el).value, desc: $('#pV', el).value.trim(), updated: Date.now()});
+        await gPut('projects', p); if (isNew) ST.projects.push(p);
+        if (oldName && oldName !== name) for (const s of SESSIONS.filter(s => s.project === oldName)) { s.project = name; await dPut(s); }
+        ok = true; close();
+      };
+      setTimeout(() => isNew && $('#pN', el).focus(), 60);
+    });
+  });
+}
+async function newProject() { const p = await projectForm(); if (p) go('#/p/' + p.id); }
+
+/* ---------- Style library ---------- */
+function viewStyles() {
+  $('#home').innerHTML = `
+  <div class="top"><div class="row"><button class="icon-btn" onclick="go('#/')">←</button><div class="title grow">Style library</div><button class="btn sm" id="sNew">＋ Style</button></div></div>
+  <div class="muted" style="margin:12px">A style is a set of design tokens — colors, type, corners, spacing, elevation. Every object in DesignKit is drawn from them, so switching a project's style restyles all its screens.</div>
+  <div class="list" id="sList">${ST.styles.map(s => `<div class="pcard" data-style="${s.id}"><div class="row"><h3 class="grow">${esc(s.name)}</h3><span class="badge b-none">${s.builtin ? 'Built-in' : 'Custom'}</span></div>
+    ${swatches(s.tokens)}<div class="muted">${esc(s.desc || '')}</div>
+    <div class="pv" style="${esc(styleVars(s.tokens))};padding:12px;border-radius:10px;display:grid;gap:10px;pointer-events:none">${CMP.button.h({label: 'Primary', variant: 'primary', size: 'md'})}${CMP.input.h({label: 'Field', placeholder: 'Placeholder'})}${CMP.chips.h(CMP.chips.d)}</div></div>`).join('')}</div>`;
+  $('#sNew').onclick = () => newStyle();
+  $('#sList').onclick = e => { const c = e.target.closest('[data-style]'); if (c) go('#/style/' + c.dataset.style); };
+}
+async function newStyle(base) {
+  if (!base) { base = await menu('Start from…', ST.styles.map(s => ({label: `${esc(s.name)} <span class="muted">${esc(s.desc || '')}</span>`, value: s.id}))); if (!base) return; }
+  const b = styleById(base);
+  const s = {id: uid(), name: b.name + ' (custom)', desc: 'Based on ' + b.name, builtin: false, tokens: JSON.parse(JSON.stringify(b.tokens))};
+  await gPut('styles', s); ST.styles.push(s); go('#/style/' + s.id + '/tokens'); return s;
+}
+function viewStyle(id, tab) {
+  const s = ST.styles.find(x => x.id === id); if (!s) return go('#/styles');
+  const t = s.tokens;
+  $('#home').className = 'wide';
+  const tabs = [['objects', 'Objects'], ['tokens', 'Tokens'], ['type', 'Type']];
+  let body = '';
+  if (tab === 'objects') body = gallery(t);
+  if (tab === 'tokens') body = `${s.builtin ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Built-in styles are read-only.</span><button class="btn sm" id="sCopy">Edit a copy</button></div>` : ''}
+    <div class="stick"><div class="pv" id="tkPrev" style="${esc(styleVars(t))};padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)"></div></div>
+    <div style="padding:0 12px;max-width:720px" id="tkForm">
+      <div class="gal-g" style="margin-left:0">Colors</div>
+      ${COLOR_KEYS.map(([k, l]) => `<div class="tk"><label>${l}</label><input type="color" data-tk="${k}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}><input class="hex" data-tkhex="${k}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}></div>`).join('')}
+      <div class="gal-g" style="margin-left:0">Shape, spacing & type</div>
+      ${SHAPE_KEYS.map(([k, l, mn, mx, st, u]) => `<div class="tk"><label>${l}</label><input type="range" data-tk="${k}" min="${mn}" max="${mx}" step="${st}" value="${t[k]}" ${s.builtin ? 'disabled' : ''}><span class="v" id="v-${k}">${t[k]}${u}</span></div>`).join('')}
+      <div class="tk"><label>Body font</label><select data-tk="font" ${s.builtin ? 'disabled' : ''}>${Object.keys(FONTS).map(f => `<option ${t.font === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+      <div class="tk"><label>Heading font</label><select data-tk="hfont" ${s.builtin ? 'disabled' : ''}>${Object.keys(FONTS).map(f => `<option ${(t.hfont || t.font) === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+      <div class="tk"><label>Heading weight</label><select data-tk="weight" ${s.builtin ? 'disabled' : ''}>${[500, 600, 700, 800, 900].map(w => `<option ${+t.weight === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+    </div>`;
+  if (tab === 'type') body = `<div class="pv" style="${esc(styleVars(t))};margin:12px;padding:16px;border-radius:12px;display:grid;gap:14px">
+    ${[['1', 'Heading 1'], ['2', 'Heading 2'], ['3', 'Heading 3']].map(([l, n]) => `<div><div class="c-small">${n} · ${Math.round(t.size * t.scale ** (4 - l))}px · ${t.weight}</div><div class="c-h l${l}">Season average 192</div></div>`).join('')}
+    <div><div class="c-small">Body · ${t.size}px</div><p class="c-p">Track every frame and watch your average trend across the season.</p></div>
+    <div><div class="c-small">Muted</div><p class="c-p muted">Last updated Thursday after league night.</p></div>
+    <div><div class="c-small">Label / section</div><div class="c-sec">This week</div></div></div>`;
+  $('#home').innerHTML = `
+  <div class="top"><div class="row"><button class="icon-btn" onclick="history.length > 1 ? history.back() : go('#/styles')">←</button>
+    <div class="grow"><div class="title">${esc(s.name)}</div><div class="muted">${esc(s.desc || '')}</div></div>
+    <button class="icon-btn" id="sMore">⋯</button></div></div>
+  <div class="seg" style="max-width:560px">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
+  $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/style/' + id + '/' + b.dataset.tab); };
+  $('#sMore').onclick = () => styleMenu(s);
+  $('#sCopy') && ($('#sCopy').onclick = () => newStyle(s.id));
+  if (tab === 'tokens') {
+    const prev = () => { $('#tkPrev').setAttribute('style', styleVars(t) + ';padding:12px;border-radius:12px;display:grid;gap:10px;border:1px solid var(--line)');
+      $('#tkPrev').innerHTML = `<div class="c-row">${CMP.button.h({label: 'Primary', variant: 'primary', size: 'sm'})}${CMP.button.h({label: 'Secondary', variant: 'secondary', size: 'sm'})}${CMP.button.h({label: 'Danger', variant: 'danger', size: 'sm'})}</div>
+        ${CMP.card.h(CMP.card.d)}<div class="c-row" style="flex-wrap:nowrap">${CMP.chips.h(CMP.chips.d)}</div>${CMP.toggle.h(CMP.toggle.d)}`; };
+    prev();
+    let saveT;
+    const set = (k, v) => { t[k] = v; const sk = SHAPE_KEYS.find(x => x[0] === k); if (sk) $('#v-' + k).textContent = v + sk[5];
+      prev(); clearTimeout(saveT); saveT = setTimeout(() => gPut('styles', s), 400); };
+    $('#tkForm').oninput = e => {
+      const el = e.target;
+      if (el.dataset.tk) { const v = el.type === 'range' ? +el.value : el.value; set(el.dataset.tk, v); if (el.type === 'color') $(`[data-tkhex="${el.dataset.tk}"]`).value = v; }
+      if (el.dataset.tkhex && /^#[0-9a-f]{6}$/i.test(el.value)) { set(el.dataset.tkhex, el.value); $(`[data-tk="${el.dataset.tkhex}"]`).value = el.value; }
+    };
+  }
+}
+async function styleMenu(s) {
+  const v = await menu(s.name, [
+    ...(s.builtin ? [] : [{label: '✎ Rename / describe', value: 'rename'}]),
+    {label: '⧉ Duplicate', value: 'dup'}, {label: '📋 Copy CSS variables', value: 'css'},
+    ...(s.builtin ? [] : [{label: '🗑 Delete style', value: 'del', danger: true}])]);
+  if (v === 'rename') { const n = await promptBox('Style name', s.name); if (n) { s.name = n; const d = await promptBox('Short description', s.desc || ''); if (d !== null) s.desc = d; await gPut('styles', s); route(); } }
+  if (v === 'dup') newStyle(s.id);
+  if (v === 'css') { await navigator.clipboard.writeText(`/* ${s.name} — DesignKit tokens */\n` + cssVarsBlock(s.tokens)); toast('CSS variables copied'); }
+  if (v === 'del') {
+    const users = ST.projects.filter(p => p.styleId === s.id);
+    if (!await menu(`Delete “${s.name}”?${users.length ? ` ${users.length} project(s) will switch to Midnight.` : ''}`, [{label: 'Delete', value: true, danger: true}, {label: 'Cancel', value: false}])) return;
+    for (const p of users) { p.styleId = 'midnight'; await gPut('projects', p); }
+    for (const sc of ST.screens.filter(x => x.styleId === s.id)) { sc.styleId = null; await gPut('screens', sc); }
+    await gDel('styles', s.id); ST.styles = ST.styles.filter(x => x.id !== s.id); go('#/styles');
+  }
+}
+function pickStyle(title, current, extra) {
+  return new Promise(res => {
+    sheet(`<h4>${esc(title)}</h4>${extra ? `<button class="opt" data-s="__proj">${extra}</button>` : ''}${ST.styles.map(s => `<button class="opt" data-s="${s.id}">
+      <div class="row"><b class="grow">${esc(s.name)}${s.id === current ? ' ✓' : ''}</b><span class="muted">${s.builtin ? 'Built-in' : 'Custom'}</span></div>${swatches(s.tokens)}</button>`).join('')}`,
+    (el, close, bg) => { let v = null; bg.addEventListener('closed', () => res(v)); el.onclick = e => { const b = e.target.closest('[data-s]'); if (b) { v = b.dataset.s; close(); } }; });
+  });
+}
+
+/* ---------- Project workspace ---------- */
+function viewProject(id, tab) {
+  const p = ST.projects.find(x => x.id === id); if (!p) return go('#/');
+  CUR_PROJECT = p.name;
+  const st = styleById(p.styleId), screens = projScreens(p), caps = projCaptures(p);
+  const browse = S_BROWSE[p.id] || p.styleId;
+  let body = '';
+  if (tab === 'screens') body = `<div class="shots" id="shots">${screens.map(sc => `<div class="shot" data-screen="${sc.id}"><div class="th" data-w="${DEVICES[sc.device || p.device].w}">${screenFrame(sc, p, false)}</div>
+      <div class="nm"><b>${esc(sc.name)}</b><div class="muted">${DEVICES[sc.device || p.device].n}${sc.styleId ? ' · ' + esc(styleById(sc.styleId).name) : ''}</div></div></div>`).join('')}
+      <div class="shot add" id="newScreen">＋ New screen</div></div>`;
+  if (tab === 'objects') body = `<div class="muted" style="margin:0 12px 8px">Browse every object in different styles. Pick the one that fits the vision, then apply it to the project.</div>
+      <div class="chips hscroll" id="browse" style="padding:0 12px 8px">${ST.styles.map(s => `<button class="chip ${browse === s.id ? 'on' : ''}" data-b="${s.id}">${esc(s.name)}${s.id === p.styleId ? ' ✓' : ''}</button>`).join('')}</div>
+      ${browse !== p.styleId ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Previewing <b>${esc(styleById(browse).name)}</b>. ${esc(p.name)} uses ${esc(st.name)}.</span><button class="btn sm" id="applyStyle">Use for project</button></div>` : ''}
+      <div class="row" style="margin:0 12px"><button class="btn ghost sm" id="openStyle">Open ${esc(styleById(browse).name)} tokens ›</button></div>
+      ${gallery(styleById(browse).tokens)}`;
+  if (tab === 'captures') body = `<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="cPaste">📋 Paste screenshot</button><button class="btn ghost" id="cPhoto" style="border-radius:14px">🖼 From Photos</button></div>
+      ${isIOS && isStandalone ? `<div class="muted" style="margin:0 12px 10px">${nbMissingMsg()}</div>` : ''}
+      <div class="list" id="capList">${caps.length ? caps.map(captureCard).join('') : '<div class="empty" style="padding:20px">No captures for this project yet. Screenshot a real screen, then mark up what should change.</div>'}</div>`;
+  $('#home').innerHTML = `
+  <div class="top"><div class="row"><button class="icon-btn" onclick="go('#/')">←</button>
+    <div class="grow"><div class="title">${esc(p.name)}</div><div class="muted">${esc(KINDS[p.kind] || '')} · ${DEVICES[p.device].n}</div></div>
+    <button class="icon-btn" id="pMore">⋯</button></div></div>
+  ${p.desc ? `<div class="muted" style="margin:10px 12px 0">${esc(p.desc)}</div>` : ''}
+  <div class="pcard" id="pStyle" style="margin:10px 12px 0"><div class="row"><span class="grow"><span class="muted">Style</span> <b>${esc(st.name)}</b></span><span style="color:var(--accent);font-size:14px">Change ›</span></div>${swatches(st.tokens)}</div>
+  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Objects & styles'], ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
+  $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/p/' + id + '/' + b.dataset.tab); };
+  $('#pMore').onclick = () => projectMenu(p);
+  $('#pStyle').onclick = async () => { const v = await pickStyle('Style for ' + p.name, p.styleId); if (v) { p.styleId = v; delete S_BROWSE[p.id]; await touchProject(p); route(); } };
+  if (tab === 'screens') {
+    document.querySelectorAll('.th').forEach(th => { const f = th.firstElementChild; f.style.transform = `scale(${th.clientWidth / +th.dataset.w})`; });
+    $('#shots').onclick = e => { if (e.target.closest('#newScreen')) return newScreen(p); const c = e.target.closest('[data-screen]'); if (c) go('#/screen/' + c.dataset.screen); };
+  }
+  if (tab === 'objects') {
+    $('#browse').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { S_BROWSE[p.id] = b.dataset.b; route(); } };
+    $('#applyStyle') && ($('#applyStyle').onclick = async () => { p.styleId = browse; delete S_BROWSE[p.id]; await touchProject(p); toast(`${p.name} now uses ${styleById(browse).name}`); route(); });
+    $('#openStyle').onclick = () => go('#/style/' + browse + '/tokens');
+  }
+  if (tab === 'captures') {
+    $('#cPaste').onclick = pasteCapture;
+    $('#cPhoto').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
+    wireCaptures($('#capList'));
+  }
+}
+const S_BROWSE = {};
+async function projectMenu(p) {
+  const v = await menu(p.name, [{label: '✎ Edit details', value: 'edit'}, {label: '📋 Copy project design brief', value: 'brief'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
+  if (v === 'edit') { if (await projectForm(p)) route(); }
+  if (v === 'brief') { await navigator.clipboard.writeText(projectBrief(p)); toast('Design brief copied — paste into Claude'); }
+  if (v === 'del') {
+    const sc = projScreens(p), caps = projCaptures(p);
+    if (!await menu(`Delete “${p.name}”, its ${sc.length} screen(s) and ${caps.length} capture(s)? Anything sent to NotesDB stays there.`, [{label: 'Delete project', value: true, danger: true}, {label: 'Cancel', value: false}])) return;
+    for (const s of sc) await gDel('screens', s.id);
+    for (const c of caps) await dDel(c.id);
+    await gDel('projects', p.id);
+    ST.screens = ST.screens.filter(s => s.projectId !== p.id); ST.projects = ST.projects.filter(x => x.id !== p.id); go('#/');
+  }
+}
+function projectBrief(p) {
+  const st = styleById(p.styleId);
+  return [`# ${p.name} — design brief`, `${KINDS[p.kind] || ''} · ${DEVICES[p.device].n} (${DEVICES[p.device].w}×${DEVICES[p.device].h}) · Style: ${st.name}`, p.desc ? `\nVision: ${p.desc}` : '',
+    '\n## Screens', ...projScreens(p).map(sc => `\n### ${sc.name}\n` + sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`).join('\n')),
+    '\n## Design tokens', '```css', cssVarsBlock(st.tokens), '```'].join('\n');
+}
+
+/* ---------- Screens ---------- */
+const TEMPLATES = {
+  blank: {n: 'Blank', items: [['appbar', {title: 'New screen'}], ['heading', {text: 'Title'}], ['text', {}]]},
+  list: {n: 'List', items: [['appbar', {title: 'Games', left: 'menu', right: '＋'}], ['search', {}], ['chips', {}], ['list', {}], ['fab', {}], ['tabbar', {}]]},
+  form: {n: 'Form', items: [['appbar', {title: 'New game', left: 'close'}], ['input', {}], ['dropdown', {}], ['seg', {}], ['toggle', {}], ['checkbox', {}], ['buttons', {}]]},
+  dashboard: {n: 'Dashboard', items: [['appbar', {title: 'Dashboard', big: true, left: 'none', right: '⚙︎'}], ['stats', {}], ['progress', {}], ['section', {}], ['card', {}], ['table', {}], ['tabbar', {active: 3}]]},
+  record: {n: 'Record form (desktop)', items: [['appbar', {title: 'Vendor maintenance', left: 'menu'}], ['seg', {items: 'General,Banking,Contacts', active: 1}], ['input', {label: 'Vendor name', value: 'Acme Supply Co'}], ['dropdown', {label: 'Payment terms', value: 'Net 30'}], ['checkbox', {label: '1099 vendor', checked: false}], ['table', {csv: 'Invoice,Date,Amount,Status\nINV-2201,11/02,$1240.00,Paid\nINV-2214,11/18,$865.50,Open'}], ['buttons', {left: 'Cancel', right: 'Save vendor'}]]},
+};
+async function newScreen(p) {
+  const tpl = await menu('New screen — start from', Object.entries(TEMPLATES).map(([k, t]) => ({label: `${t.n} <span class="muted">· ${t.items.length} objects</span>`, value: k})));
+  if (!tpl) return;
+  const name = await promptBox('Screen name', TEMPLATES[tpl].n === 'Blank' ? '' : TEMPLATES[tpl].n, 'e.g. Score entry'); if (!name) return;
+  const sc = {id: uid(), projectId: p.id, name, device: tpl === 'record' ? 'desktop' : null, styleId: null, items: TEMPLATES[tpl].items.map(([type, props]) => ({id: uid(), type, props: {...props}})),
+    order: Date.now(), created: Date.now(), updated: Date.now()};
+  await gPut('screens', sc); ST.screens.push(sc); await touchProject(p); go('#/screen/' + sc.id);
+}
+function screenFrame(sc, p, editor) {
+  const dev = DEVICES[sc.device || p.device], t = styleById(sc.styleId || p.styleId).tokens;
+  return `<div class="pv pv-frame" style="${esc(styleVars(t))};width:${dev.w}px;min-height:${dev.h}px"><div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor)).join('')}</div></div>`;
+}
+const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props};
+  return `${c.n} — ` + c.props.map(([k, l]) => p[k] === '' || p[k] === undefined ? null : `${l.split(' (')[0].split(' —')[0].toLowerCase()}: ${typeof p[k] === 'boolean' ? (p[k] ? 'yes' : 'no') : JSON.stringify(String(p[k]).replace(/\n/g, ' / '))}`).filter(Boolean).join(', '); };
+
+/* screen editor state */
+const SE = {sc: null, p: null, sel: null, undo: [], saveT: null};
+function viewScreen(id) {
+  const sc = ST.screens.find(x => x.id === id); if (!sc) return go('#/');
+  const p = ST.projects.find(x => x.id === sc.projectId); if (!p) return go('#/');
+  if (SE.sc?.id !== id) { SE.sel = null; SE.undo = []; }
+  SE.sc = sc; SE.p = p; CUR_PROJECT = p.name;
+  $('#home').className = 'wide';
+  const st = styleById(sc.styleId || p.styleId);
+  $('#home').innerHTML = `
+  <div class="top" style="padding-bottom:6px"><div class="row"><button class="icon-btn" id="scBack">←</button>
+    <button class="grow" id="scName" style="text-align:left"><div class="title" style="font-size:17px">${esc(sc.name)}</div><div class="muted">${esc(p.name)} · ${DEVICES[sc.device || p.device].n}</div></button>
+    <button class="btn ghost sm" id="scStyle">🎨 ${esc(st.name)}${sc.styleId ? '' : ''}</button>
+    <button class="icon-btn" id="scMore">⋯</button></div></div>
+  <div class="stage" id="stage"><div class="stage-in" id="stageIn"></div></div>`;
+  const bar = document.createElement('div'); bar.className = 'bbar';
+  bar.innerHTML = `<button class="add" id="bAdd"><span class="g">＋</span>Add</button><button id="bUp"><span class="g">↑</span>Up</button><button id="bDown"><span class="g">↓</span>Down</button>
+    <button id="bEdit"><span class="g">✎</span>Edit</button><button id="bDup"><span class="g">⧉</span>Copy</button><button id="bDel"><span class="g">🗑</span>Delete</button><button id="bUndo"><span class="g">↶</span>Undo</button>`;
+  document.body.append(bar);
+  $('#scBack').onclick = () => go('#/p/' + p.id + '/screens');
+  $('#scName').onclick = async () => { const n = await promptBox('Screen name', sc.name); if (n) { sc.name = n; saveScreen(); viewScreen(id); } };
+  $('#scStyle').onclick = async () => {
+    const v = await pickStyle('Style for this screen', sc.styleId || p.styleId, `↩ Use project style (${esc(styleById(p.styleId).name)})`);
+    if (!v) return; sc.styleId = v === '__proj' ? null : v; saveScreen(); viewScreen(id);
+  };
+  $('#scMore').onclick = screenMenu;
+  bar.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const i = sc.items.findIndex(x => x.id === SE.sel);
+    if (b.id === 'bAdd') return addObject();
+    if (b.id === 'bUndo') { if (SE.undo.length) { sc.items = JSON.parse(SE.undo.pop()); SE.sel = null; saveScreen(); renderStage(); } return; }
+    if (i < 0) return;
+    if (b.id === 'bEdit') return itemProps(sc.items[i]);
+    snapS();
+    if (b.id === 'bUp' && i > 0) [sc.items[i - 1], sc.items[i]] = [sc.items[i], sc.items[i - 1]];
+    if (b.id === 'bDown' && i < sc.items.length - 1) [sc.items[i + 1], sc.items[i]] = [sc.items[i], sc.items[i + 1]];
+    if (b.id === 'bDup') { const c = JSON.parse(JSON.stringify(sc.items[i])); c.id = uid(); sc.items.splice(i + 1, 0, c); SE.sel = c.id; }
+    if (b.id === 'bDel') { sc.items.splice(i, 1); SE.sel = null; }
+    saveScreen(); renderStage();
+  };
+  $('#stage').onclick = e => {
+    const it = e.target.closest('[data-it]');
+    if (!it) { SE.sel = null; return renderStage(); }
+    if (SE.sel === it.dataset.it) return itemProps(sc.items.find(x => x.id === SE.sel));
+    SE.sel = it.dataset.it; renderStage();
+  };
+  renderStage();
+}
+function renderStage() {
+  const {sc, p} = SE, dev = DEVICES[sc.device || p.device];
+  const avail = $('#stage').clientWidth - 16, s = Math.min(1, avail / dev.w);
+  $('#stageIn').innerHTML = screenFrame(sc, p, true);
+  const f = $('#stageIn').firstElementChild;
+  f.style.transform = `scale(${s})`;
+  $('#stageIn').style.width = dev.w * s + 'px'; $('#stageIn').style.height = f.offsetHeight * s + 'px';
+  const has = !!SE.sel;
+  ['bUp', 'bDown', 'bEdit', 'bDup', 'bDel'].forEach(k => { const b = document.getElementById(k); if (b) b.disabled = !has; });
+  const u = document.getElementById('bUndo'); if (u) u.disabled = !SE.undo.length;
+}
+window.addEventListener('resize', () => { if (location.hash.startsWith('#/screen/') && SE.sc) renderStage(); });
+const snapS = () => { SE.undo.push(JSON.stringify(SE.sc.items)); if (SE.undo.length > 60) SE.undo.shift(); };
+function saveScreen() { SE.sc.updated = Date.now(); clearTimeout(SE.saveT); SE.saveT = setTimeout(async () => { await gPut('screens', SE.sc); await touchProject(SE.p); }, 400); }
+function addObject() {
+  const t = styleById(SE.sc.styleId || SE.p.styleId).tokens;
+  sheet(`<h4>Add object</h4><div class="addlist">${GROUPS.map(g => `<div class="grp">${g}</div>${Object.entries(CMP).filter(([, c]) => c.g === g).map(([k, c]) =>
+    `<div class="addrow" data-add="${k}"><div class="mini"><div class="pv" style="${esc(styleVars(t))}">${c.h(c.d)}</div></div><b>${c.n}</b></div>`).join('')}`).join('')}</div>`,
+  (el, close) => {
+    el.onclick = e => {
+      const r = e.target.closest('[data-add]'); if (!r) return;
+      close(); snapS();
+      const type = r.dataset.add, it = {id: uid(), type, props: {}};
+      const items = SE.sc.items, sel = items.findIndex(x => x.id === SE.sel);
+      let at = sel >= 0 ? sel + 1 : items.length;
+      if (sel < 0 && !CMP[type].bottom) { const b = items.findIndex(x => CMP[x.type]?.bottom || x.type === 'fab'); if (b >= 0) at = b; }
+      items.splice(at, 0, it); SE.sel = it.id; saveScreen(); renderStage();
+      setTimeout(() => document.querySelector(`[data-it="${it.id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'}), 50);
+      itemProps(it);
+    };
+  });
+}
+function itemProps(it) {
+  const c = CMP[it.type], p = {...c.d, ...it.props};
+  if (!c.props.length) return toast(c.n + ' has no settings');
+  snapS();
+  sheet(`<h4>${c.n}</h4>${c.props.map(([k, l, type, opts]) => {
+    const v = p[k];
+    if (type === 'bool') return `<label class="field row" style="gap:10px"><input type="checkbox" data-pk="${k}" ${v ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"> ${l}</label>`;
+    if (type === 'select') return `<div class="field"><label>${l}</label><select data-pk="${k}">${opts.map(o => `<option ${String(v) === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+    if (type === 'textarea') return `<div class="field"><label>${l}</label><textarea data-pk="${k}" rows="4">${esc(v)}</textarea></div>`;
+    return `<div class="field"><label>${l}</label><input data-pk="${k}" ${type === 'number' ? 'type="number" inputmode="numeric"' : ''} value="${esc(v)}"></div>`;
+  }).join('')}<button class="btn" id="ipOk" style="width:100%">Done</button>`, (el, close) => {
+    el.oninput = e => { const f = e.target; if (!f.dataset.pk) return; it.props[f.dataset.pk] = f.type === 'checkbox' ? f.checked : f.type === 'number' ? +f.value : f.value; saveScreen(); renderStage(); };
+    $('#ipOk', el).onclick = close;
+  });
+}
+function screenExportHTML(sc, p) {
+  const st = styleById(sc.styleId || p.styleId);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(sc.name)} — ${esc(p.name)}</title>
+<!-- Generated by DesignKit · style: ${esc(st.name)} -->
+<style>
+${cssVarsBlock(st.tokens)}
+html,body{margin:0;min-height:100%}
+${PV_CSS.trim()}
+.pv-screen{min-height:100vh;max-width:${DEVICES[sc.device || p.device].w}px;margin:0 auto}
+</style>
+</head>
+<body class="pv">
+<div class="pv-screen">
+${sc.items.map(it => '  ' + itemHTML(it, false)).join('\n')}
+</div>
+</body>
+</html>`;
+}
+function screenHandoff(sc, p) {
+  const st = styleById(sc.styleId || p.styleId), dev = DEVICES[sc.device || p.device];
+  return [`# Screen mockup: ${sc.name} — ${p.name}`, `Style: ${st.name} · ${dev.n} (${dev.w}×${dev.h})`, '', 'Objects, top to bottom:',
+    ...sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`), '', 'Design tokens:', '```css', cssVarsBlock(st.tokens), '```'].join('\n');
+}
+async function screenMenu() {
+  const {sc, p} = SE;
+  const v = await menu(sc.name, [
+    {label: '📱 Device: ' + DEVICES[sc.device || p.device].n, value: 'device'},
+    {label: '📋 Copy for Claude (object list + tokens)', value: 'handoff'},
+    {label: '⧉ Copy HTML', value: 'copyhtml'}, {label: '⬇ Download HTML file', value: 'dl'},
+    {label: '⧉ Duplicate screen', value: 'dup'}, {label: '🗑 Delete screen', value: 'del', danger: true}]);
+  if (v === 'device') { const d = await menu('Device', [{label: `↩ Project default (${DEVICES[p.device].n})`, value: '__proj'}, ...Object.entries(DEVICES).map(([k, x]) => ({label: `${x.n} · ${x.w}×${x.h}`, value: k}))]); if (d) { sc.device = d === '__proj' ? null : d; saveScreen(); renderStage(); viewScreen(sc.id); } }
+  if (v === 'handoff') { await navigator.clipboard.writeText(screenHandoff(sc, p)); toast('Copied — paste it into Claude'); }
+  if (v === 'copyhtml') { await navigator.clipboard.writeText(screenExportHTML(sc, p)); toast('HTML copied'); }
+  if (v === 'dl') download(new Blob([screenExportHTML(sc, p)], {type: 'text/html'}), `${p.name}-${sc.name}`.replace(/[^\w-]+/g, '_') + '.html');
+  if (v === 'dup') { const c = {...JSON.parse(JSON.stringify(sc)), id: uid(), name: sc.name + ' (copy)', created: Date.now(), updated: Date.now(), order: Date.now()}; c.items.forEach(i => i.id = uid()); await gPut('screens', c); ST.screens.push(c); go('#/screen/' + c.id); }
+  if (v === 'del' && await menu(`Delete “${sc.name}”?`, [{label: 'Delete screen', value: true, danger: true}, {label: 'Cancel', value: false}])) {
+    clearTimeout(SE.saveT); await gDel('screens', sc.id); ST.screens = ST.screens.filter(x => x.id !== sc.id); SE.sc = null; go('#/p/' + p.id + '/screens');
+  }
+}
+
 async function sessionMenu(id) {
   const s = SESSIONS.find(x => x.id === id);
   const v = await menu(s.screen || 'Capture', [
     {label: '✎ Rename / change project', value: 'meta'}, {label: '⧉ Duplicate', value: 'dup'},
     ...(s.noteId ? [{label: '📓 Open in NotesDB', value: 'nb'}] : []),
     {label: '🗑 Delete capture', value: 'del', danger: true}]);
-  if (v === 'meta') { await metaSheet(s); await dPut(s); renderHome(); }
+  if (v === 'meta') { if (await metaSheet(s)) { await ensureProject(s.project); await dPut(s); } renderHome(); }
   if (v === 'dup') { const c = {...s, id: uid(), screen: s.screen + ' (copy)', shapes: JSON.parse(JSON.stringify(s.shapes)), noteId: null, savedAt: null, created: Date.now(), updated: Date.now()}; await dPut(c); renderHome(); }
   if (v === 'nb') location.href = NOTEBOOK_URL() + '#/note/' + s.noteId;
   if (v === 'del' && await menu('Delete this capture? (Anything already saved to NotesDB stays there.)', [{label: 'Delete', value: true, danger: true}, {label: 'Cancel', value: false}])) { await dDel(id); renderHome(); }
@@ -309,7 +1017,7 @@ function settings() {
 /* project + screen picker; resolves after user confirms */
 async function metaSheet(s, isNew = false) {
   const nbp = (await nbProjects()) || [];
-  const known = [...new Set([...nbp, ...SESSIONS.map(x => x.project).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+  const known = [...new Set([...ST.projects.map(p => p.name), ...nbp, ...SESSIONS.map(x => x.project).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
   const last = localStorage.getItem('dk-last-project') || '';
   const cur = s.project || last;
   return new Promise(res => {
@@ -334,8 +1042,9 @@ async function metaSheet(s, isNew = false) {
 async function newCapture(file) {
   let img;
   try { img = await normalizeImage(file); } catch { return toast('Could not read that image'); }
-  const s = {id: uid(), project: '', screen: '', created: Date.now(), updated: Date.now(), img: img.blob, w: img.w, h: img.h, shapes: [], noteId: null, savedAt: null};
+  const s = {id: uid(), project: CUR_PROJECT || '', screen: '', created: Date.now(), updated: Date.now(), img: img.blob, w: img.w, h: img.h, shapes: [], noteId: null, savedAt: null};
   if (!await metaSheet(s, true)) return;
+  await ensureProject(s.project);
   await dPut(s);
   openEditor(s);
 }
@@ -363,7 +1072,7 @@ async function openEditor(s) {
   history.pushState({editor: s.id}, '');
   buildToolbar(); updateTop(); resize(); fit(); setTool(E.tool);
 }
-function closeEditor() { saveSession(true); $('#editor').classList.add('hidden'); renderHome(); }
+function closeEditor() { saveSession(true); $('#editor').classList.add('hidden'); route(); }
 window.addEventListener('popstate', () => { if (!$('#editor').classList.contains('hidden')) closeEditor(); });
 $('#eBack').onclick = () => history.back();
 
@@ -695,15 +1404,22 @@ function handoffText() {
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 $('#eSave').onclick = async () => {
   await saveSession();
+  const d = await nbOpen(); const direct = !!d; d?.close();
   const v = await menu('Save & share', [
-    {label: '📓 Save to NotesDB' + (E.s.noteId ? ' (update)' : ''), value: 'nb'},
+    ...(direct ? [{label: '📓 Save to NotesDB' + (E.s.savedAt ? ' (update)' : ''), value: 'nb'}]
+      : [{label: '📋 Copy for NotesDB' + (E.s.savedAt ? ' (update)' : '') + '<div class="muted">Then open NotesDB and tap 📋 Paste</div>', value: 'bridge'}]),
     {label: '⇪ Share image + change list…', value: 'share'},
     {label: '⧉ Copy change list as text', value: 'copy'},
     {label: '⬇ Download marked-up image', value: 'dl'},
   ]);
   if (!v) return;
-  if (!pinsOf(E.s).length && (v === 'nb' || v === 'copy')) toast('Tip: add ① pins to turn marks into change requests');
+  if (!pinsOf(E.s).length && (v === 'nb' || v === 'bridge' || v === 'copy')) toast('Tip: add ① pins to turn marks into change requests');
   try {
+    if (v === 'bridge') {
+      await copyForNotesDB();
+      await menu('Copied ✓', [{label: '📓 Open NotesDB and tap 📋 Paste on Home', value: true}, {label: 'Keep editing', value: false}]).then(go => { if (go) location.href = NOTEBOOK_URL(); });
+      return;
+    }
     if (v === 'nb') {
       E.s.noteId = await saveToNotebook(E.s, await flatten());
       E.s.savedAt = Date.now(); E.s.updated = Math.min(E.s.updated, E.s.savedAt); await dPut(E.s); updateTop();
@@ -729,13 +1445,14 @@ document.addEventListener('paste', e => {
 });
 
 /* re-check NotesDB when coming back to DesignKit (e.g. after opening NotesDB) */
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ddb && $('#editor').classList.contains('hidden') && !document.querySelector('.sheet-bg')) renderHome(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ddb && $('#editor').classList.contains('hidden') && !document.querySelector('.sheet-bg') && !location.hash.startsWith('#/screen/') && !location.hash.startsWith('#/style/')) route(); });
 
 /* ---------- Boot ---------- */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 (async () => {
   ddb = await openDK();
-  await renderHome();
+  await loadStudio();
+  await route();
   // Image shared into DesignKit from the phone's share sheet (Android)
   if (new URLSearchParams(location.search).has('shared')) {
     history.replaceState(null, '', location.pathname);
