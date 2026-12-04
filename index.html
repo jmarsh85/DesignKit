@@ -84,6 +84,23 @@ textarea{resize:vertical;min-height:60px}
 .pinrow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;text-align:center}
 
+/* v0.7 nesting & colors */
+.pv-frame .slot{border:2px dashed #c58bff88;border-radius:10px;padding:14px;text-align:center;font-size:13px;color:#c58bff;background:#c58bff12}
+.pv-frame .it.ctr > .pad > .c-cont,.pv-frame .it.ctr > .c-cont{outline:1px dashed #c58bff55;outline-offset:2px}
+.pv-frame .it.sel.ctr{outline-style:dashed}
+.swb{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff44;flex:none}
+.bbar{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.bbar::-webkit-scrollbar{display:none}
+.bbar button{flex:none}
+/* v0.6 looks & appearance */
+.sheet-bg.see{background:transparent;pointer-events:none}
+.sheet-bg.see .sheet{pointer-events:auto;box-shadow:0 -10px 40px #000c;border-top:1px solid var(--line)}
+.sheet.half{max-height:52vh}
+.apg{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.apg-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 2px}
+.tk label input[type=checkbox]{width:18px;height:18px;vertical-align:-3px;accent-color:var(--accent);margin-right:4px}
+.lkrow{border-top:1px solid var(--line);padding:10px 0}.lkrow:first-of-type{border-top:0}
+.lk-h{font-weight:600;font-size:14px}
+.lkrow .chip{font-size:12px;padding:5px 10px}
 /* v0.4 design system */
 .fd{padding:0 12px;display:grid;gap:14px;max-width:1100px}
 .fd section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -101,7 +118,7 @@ textarea{resize:vertical;min-height:60px}
 #scStyle{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 /* v0.3 studio */
 #home.wide{max-width:none}
-.qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px}
+.qa4{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px}
 .qa4 button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .qa4 button:active{background:var(--panel2)}
 .qa4 .g{font-size:24px;color:var(--text)}
@@ -135,6 +152,7 @@ textarea{resize:vertical;min-height:60px}
 .pv-frame{border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #000a;transform-origin:top left;position:absolute;left:0;top:0}
 .pv-frame .it{cursor:pointer;position:relative}
 .pv-frame .it *{pointer-events:none}
+.pv-frame .it .it{pointer-events:auto}
 .pv-frame .it.sel{outline:3px solid #c58bff;outline-offset:-3px;z-index:2}
 .bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);display:flex;gap:2px;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);justify-content:center}
 .bbar button{min-width:46px;height:50px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);padding:0 4px}
@@ -180,7 +198,7 @@ textarea{resize:vertical;min-height:60px}
    DesignKit v0.1 — capture → markup → change requests → Notebook
    Own DB: designkit-db (sessions). Writes to notebook-db per SCHEMA.md.
    ========================================================= */
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.8.0';
 const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -400,7 +418,7 @@ const DEFAULT_TOKENS = {font: 'system', hfont: 'system', size: 16, scale: 1.25, 
   field: 'outlined', label: 'above', btn: 'rounded', btnfill: 'solid', check: 'rounded', toggle: 'pill', card: 'outlined', panel: 'card', divider: 'solid',
   list: 'inset', table: 'lined', tabs: 'icons', seg: 'segmented', chip: 'filled', appbar: 'solid', alert: 'soft'};
 const CS_KEYS = ['bg', 'field', 'label', 'btn', 'btnfill', 'check', 'toggle', 'card', 'panel', 'divider', 'list', 'table', 'tabs', 'seg', 'chip', 'appbar', 'alert'];
-const mkStyle = (id, name, desc, t) => ({id, name, desc, builtin: true, tokens: {...DEFAULT_TOKENS, ...t}});
+const mkStyle = (id, name, desc, t) => ({id, name, desc, builtin: true, tokens: {...DEFAULT_TOKENS, look: 'modern', lookBy: {}, ...t}});
 const BUILTIN_STYLES = [
   mkStyle('midnight', 'Midnight', 'Dark, calm, blue accent — matches NotesDB', {bgColor: '#14161b', surface: '#1c1f26', surface2: '#242832', border: '#2f3440', text: '#e7e9ee', muted: '#8b92a3', primary: '#5b9dff', onPrimary: '#0b0d12', secondary: '#c58bff', success: '#4fd18b', warning: '#ffb35b', danger: '#ff6b6b'}),
   mkStyle('daylight', 'Daylight', 'Clean light UI, soft shadows, filled fields', {bgColor: '#f6f7f9', surface: '#ffffff', surface2: '#eef0f4', border: '#dde1e8', text: '#1b1f27', muted: '#6b7280', primary: '#2f6fed', onPrimary: '#ffffff', secondary: '#7c4dff', success: '#16a34a', warning: '#d97706', danger: '#dc2626',
@@ -411,6 +429,16 @@ const BUILTIN_STYLES = [
   mkStyle('lane', 'Lane', 'Bold & sporty: gradients, pills, floating labels', {bgColor: '#0b1020', surface: '#131a33', surface2: '#1b2445', border: '#2a3560', text: '#f2f4ff', muted: '#9aa3c7', primary: '#ff5a36', onPrimary: '#ffffff', secondary: '#19c3ff', success: '#3ddc84', warning: '#ffc233', danger: '#ff3b6b',
     font: 'rounded', hfont: 'rounded', radius: 18, scale: 1.3, shadow: 2, weight: 800, density: 1.1, iconStroke: 2.5, bg: 'gradient',
     field: 'filled', label: 'inside', btn: 'pill', btnfill: 'gradient', check: 'circle', card: 'elevated', panel: 'inset', list: 'separated', table: 'minimal', tabs: 'pill', seg: 'pills', appbar: 'clear', alert: 'solid'}),
+  mkStyle('frost', 'Frost', 'Glass: frosted translucent panels over vivid color blobs', {bgColor: '#0b1026', surface: '#1b2350', surface2: '#26306a', border: '#3a4682', text: '#f3f5ff', muted: '#a9b1d6', primary: '#7c5cff', onPrimary: '#ffffff', secondary: '#00d4ff', success: '#35e0a1', warning: '#ffcc66', danger: '#ff5c8a',
+    radius: 18, shadow: 2, look: 'glass', bg: 'blobs', btn: 'pill', tabs: 'pill', appbar: 'clear', chip: 'filled', seg: 'segmented'}),
+  mkStyle('clay', 'Clay', 'Soft UI: objects pressed out of a calm light surface', {bgColor: '#e6e9ef', surface: '#e6e9ef', surface2: '#dde1e8', border: '#cfd5de', text: '#2d3440', muted: '#7a8494', primary: '#5b6cff', onPrimary: '#ffffff', secondary: '#ff7a90', success: '#22a06b', warning: '#d98b00', danger: '#e5484d',
+    font: 'rounded', hfont: 'rounded', radius: 18, shadow: 1, look: 'neu', btn: 'pill', appbar: 'clear', table: 'minimal'}),
+  mkStyle('bevel', 'Bevel', 'Skeuomorphic: glossy raised buttons, recessed fields, bevelled panels', {bgColor: '#2b2f36', surface: '#3a3f48', surface2: '#4a505b', border: '#22262c', text: '#f1f3f6', muted: '#aab1bd', primary: '#3d8bfd', onPrimary: '#ffffff', secondary: '#f5a524', success: '#3fb950', warning: '#f5a524', danger: '#e5534b',
+    radius: 10, shadow: 2, look: 'skeuo', bg: 'dots'}),
+  mkStyle('poster', 'Poster', 'Brutalist: hard black outlines, square corners, offset block shadows', {bgColor: '#fff8e7', surface: '#ffffff', surface2: '#ffe9b3', border: '#111111', text: '#111111', muted: '#555555', primary: '#ff4f2e', onPrimary: '#111111', secondary: '#2e6bff', success: '#1f9d55', warning: '#ffb800', danger: '#e0201b',
+    hfont: 'condensed', weight: 900, radius: 0, borderW: 2, shadow: 0, look: 'brutal', btn: 'square', check: 'square', toggle: 'square'}),
+  mkStyle('sketch', 'Sketch', 'Wireframe: grey dashed boxes for early layout drafts', {bgColor: '#f7f7f5', surface: '#ffffff', surface2: '#efefec', border: '#9aa0a6', text: '#3c4043', muted: '#80868b', primary: '#5f6368', onPrimary: '#ffffff', secondary: '#9aa0a6', success: '#5f6368', warning: '#5f6368', danger: '#5f6368',
+    font: 'mono', hfont: 'mono', radius: 6, shadow: 0, look: 'wire'}),
 ];
 const styleById = id => ST.styles.find(s => s.id === id) || ST.styles.find(s => s.id === 'midnight') || BUILTIN_STYLES[0];
 function normTokens(t) { // upgrade older styles to the full token set
@@ -418,16 +446,17 @@ function normTokens(t) { // upgrade older styles to the full token set
   if (/^#/.test(o.bg)) { o.bgColor = o.bg; o.bg = 'solid'; }
   o.bgColor ||= '#14161b';
   if (o.toggle === 'ios') o.toggle = 'pill';
+  o.look ||= 'modern'; o.lookBy = {...(t.lookBy || {})};
   return o;
 }
 function styleVars(t) {
   const fs = +t.size, sc = +t.scale;
   return `--bg:${t.bgColor};--surface:${t.surface};--surface2:${t.surface2};--border:${t.border};--text:${t.text};--muted:${t.muted};--primary:${t.primary};--onPrimary:${t.onPrimary};--secondary:${t.secondary};--success:${t.success};--warning:${t.warning};--danger:${t.danger};--font:${FONTS[t.font] || FONTS.system};--hfont:${FONTS[t.hfont] || FONTS[t.font] || FONTS.system};--fs:${fs}px;--h1:${Math.round(fs * sc ** 3)}px;--h2:${Math.round(fs * sc ** 2)}px;--h3:${Math.round(fs * sc)}px;--hw:${t.weight};--lh:${t.lh};--trk:${(t.tracking || 0) / 100}em;--r:${t.radius}px;--bw:${t.borderW}px;--sp:${t.space}px;--dn:${t.density};--shadow:${SHADOWS[t.shadow] || 'none'};--shadowE:${SHADOWS[t.shadow >= 4 ? 4 : Math.max(2, t.shadow)]};--icw:${t.iconStroke};--iccap:${t.iconCap};--icjoin:${t.iconCap === 'square' ? 'miter' : 'round'}`;
 }
-const pvData = t => CS_KEYS.map(k => `data-${k}="${esc(t[k])}"`).join(' ') + (+t.shadow >= 4 ? ' data-shadowglow="1"' : '');
-const pvOpen = (t, cls = '', extra = '', id = '') => `<div ${id ? `id="${id}"` : ''} class="pv ${cls}" ${pvData(t)} style="${esc(styleVars(t) + (extra ? ';' + extra : ''))}">`;
+const pvData = t => CS_KEYS.map(k => `data-${k}="${esc(t[k])}"`).join(' ') + (+t.shadow >= 4 ? ' data-shadowglow="1"' : '') + ` data-pagelook="${t.look || 'modern'}"`;
+const pvOpen = (t, cls = '', extra = '', id = '', look) => `<div ${id ? `id="${id}"` : ''} class="pv ${cls}" ${pvData(t)}${(look === undefined ? (t.look || 'modern') : look) ? ` data-look="${look === undefined ? (t.look || 'modern') : look}"` : ''} style="${esc(styleVars(t) + (extra ? ';' + extra : ''))}">`;
 const cssVarsBlock = t => ':root{\n  ' + styleVars(t).split(';').join(';\n  ') + ';\n}';
-const choicesBlock = t => '/* Component styles: ' + CS_KEYS.map(k => `${k}=${t[k]}`).join(', ') + ' */';
+const choicesBlock = t => `/* Design language: ${t.look || 'modern'}${Object.entries(t.lookBy || {}).filter(([, v]) => v).map(([c, v]) => `, ${c}=${v}`).join('')} · Component styles: ` + CS_KEYS.map(k => `${k}=${t[k]}`).join(', ') + ' */';
 const swatches = t => `<div class="sw5">${['bgColor', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => `<i style="background:${t[k]}"></i>`).join('')}</div>`;
 
 /* ---------- Iconography ---------- */
@@ -470,7 +499,7 @@ const PV_CSS = `
 /* typography */
 .pv .c-h{font-family:var(--hfont);font-weight:var(--hw);margin:0;line-height:1.2;letter-spacing:var(--trk)}
 .pv .c-h.l1{font-size:var(--h1)}.pv .c-h.l2{font-size:var(--h2)}.pv .c-h.l3{font-size:var(--h3)}
-.pv .c-p{margin:0}.pv .c-p.muted{color:var(--muted)}
+.pv .c-p{margin:0}.pv .c-p.muted{color:var(--muted)}.pv .c-p.strong{font-weight:700}
 .pv .c-small{font-size:.8em;color:var(--muted)}
 .pv .c-sec{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .pv .al-center{text-align:center}.pv .al-right{text-align:right}
@@ -616,6 +645,24 @@ const PV_CSS = `
 .pv[data-panel=plain] .c-panel{background:transparent;border:0;box-shadow:none;border-radius:0}
 .pv[data-panel=plain] .c-panel .ph{padding:0 0 calc(var(--sp)*.8);font-size:.75em;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .pv[data-panel=plain] .c-panel .pb{padding:calc(var(--sp)*1.5) 0 0}
+.pv .c-cont{border-radius:var(--r);background:var(--surface);border:var(--bw) solid var(--border);box-shadow:var(--shadow)}
+.pv .c-cont-h{font-family:var(--hfont);font-weight:var(--hw);margin-bottom:calc(var(--sp)*1.25);display:flex;align-items:center;gap:.5em}
+.pv .c-cont .kids{display:flex;flex-direction:column}
+.pv .c-cont .kids.row{flex-direction:row;align-items:stretch}
+.pv .c-cont .kids.row > .it{flex:1;min-width:0}
+.pv .c-cont .kids.row.spread{justify-content:space-between;align-items:center}.pv .c-cont .kids.row.spread > .it{flex:0 1 auto}
+.pv .c-cont .pad{padding:0}
+.pv .c-cont.s-brand{background:var(--primary);border-color:transparent;--text:var(--onPrimary);color:var(--onPrimary);--muted:color-mix(in srgb,var(--onPrimary) 72%,transparent);--surface:color-mix(in srgb,var(--onPrimary) 10%,transparent);--surface2:color-mix(in srgb,var(--onPrimary) 16%,transparent);--border:color-mix(in srgb,var(--onPrimary) 20%,transparent);box-shadow:var(--shadowE)}
+.pv .c-cont.s-brand .c-li .lead,.pv .c-cont.s-brand .c-tile .ti,.pv .c-cont.s-brand .c-empty .ei{background:color-mix(in srgb,var(--onPrimary) 16%,transparent);color:var(--onPrimary)}
+.pv .c-cont.s-brand .c-btn.primary,.pv .c-cont.s-brand .c-fab,.pv .c-cont.s-brand .c-chip.on,.pv .c-cont.s-brand .c-box.on,.pv .c-cont.s-brand .c-toggle.on,.pv .c-cont.s-brand .c-prog i{background:var(--onPrimary);color:var(--primary);border-color:var(--onPrimary)}
+.pv .c-cont.s-brand .c-btn.ghost,.pv .c-cont.s-brand .c-stat b,.pv .c-cont.s-brand .c-tabs span.on{color:var(--onPrimary)}
+.pv .c-cont.e-left{border-left:4px solid var(--edge,var(--primary))}.pv .c-cont.e-top{border-top:3px solid var(--edge,var(--primary))}
+.pv .c-cont.s-tinted{background:color-mix(in srgb,var(--primary) 12%,var(--surface));border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.pv .c-cont.s-inset{background:color-mix(in srgb,var(--text) 5%,var(--bg));border-color:transparent;box-shadow:none}
+.pv .c-cont.s-outline{background:transparent;box-shadow:none}
+.pv .c-cont.s-plain{background:transparent;border-color:transparent;box-shadow:none}
+.pv[data-card=elevated] .c-cont.s-card{border-color:transparent;box-shadow:var(--shadowE)}
+.pv[data-card=topline] .c-cont.s-card{border-top:3px solid var(--primary)}
 .pv .c-acc{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--surface)}
 .pv .c-acc > div{border-top:var(--bw) solid var(--border)}.pv .c-acc > div:first-child{border-top:0}
 .pv .c-acc .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sp)*1.5*var(--dn)) calc(var(--sp)*2);font-weight:600}
@@ -741,7 +788,88 @@ const PV_CSS = `
 .pv .c-skel i{display:block;height:.8em;border-radius:6px;background:linear-gradient(90deg,var(--surface2),color-mix(in srgb,var(--surface2) 60%,var(--surface)),var(--surface2))}
 .pv .c-skel .av{width:2.4em;height:2.4em;border-radius:50%;flex:none}
 `;
-document.head.insertAdjacentHTML('beforeend', `<style id="pvcss">${PV_CSS}</style>`);
+/* ---------- Design languages ("looks") ---------- */
+const LOOKS = [['modern', 'Modern'], ['flat', 'Flat'], ['skeuo', 'Skeuomorphic'], ['glass', 'Glass'], ['neu', 'Soft UI'], ['brutal', 'Brutalist'], ['wire', 'Wireframe']];
+const LOOK_TIPS = {modern: 'Clean surfaces, subtle borders and shadows — today’s default app look.', flat: 'Solid color fills. No shadows, gradients or outlines.',
+  skeuo: 'Physical, tactile controls: glossy raised buttons, recessed fields, bevelled panels.', glass: 'Frosted, translucent panels over a colorful backdrop.',
+  neu: 'Soft UI / neumorphism: objects extruded from the background with paired light & dark shadows.', brutal: 'Hard black outlines, square corners and offset block shadows.',
+  wire: 'Grey dashed wireframe for early drafts — layout only, no styling decisions.'};
+const LOOK_CAT = {buttons: ['button', 'buttons', 'iconbtns', 'fab'], fields: ['input', 'textarea', 'dropdown', 'date', 'number', 'search', 'fieldrow', 'slider'],
+  controls: ['radios', 'checkbox', 'toggle', 'chips', 'seg', 'badges', 'progress', 'avatars'],
+  surfaces: ['box', 'card', 'panel', 'accordion', 'list', 'table', 'kv', 'stats', 'bars', 'line', 'donut', 'tiles', 'empty', 'image'],
+  bars: ['appbar', 'tabbar', 'drawer', 'crumbs', 'steps', 'pages'], overlays: ['alert', 'toast', 'modal', 'sheet', 'skeleton']};
+const CAT_NAMES = {buttons: 'Buttons', fields: 'Text fields & inputs', controls: 'Toggles, checks, chips & tabs', surfaces: 'Cards, panels, lists & charts', bars: 'App bars & navigation', overlays: 'Alerts, dialogs & sheets'};
+const CAT_OF = {}; for (const [c, ts] of Object.entries(LOOK_CAT)) ts.forEach(x => CAT_OF[x] = c);
+const lookFor = (t, type, ov) => ov || (t.lookBy || {})[CAT_OF[type]] || t.look || 'modern';
+const LK = (l, sel) => sel.split(',').map(x => x.trim()).filter(Boolean).map(x => `.pv[data-look=${l}] ${x},.pv [data-look=${l}] ${x}`).join(',');
+const SURF = '.c-cont.s-card,.c-cont.s-tinted,.c-card,.c-stat,.c-tile,.c-chart,.c-panel,.c-list,.c-kv,.c-acc,.c-tablewrap,.c-sheet,.c-modal .bx,.c-drawer .pn';
+const BARS = '.c-appbar,.c-tabs';
+const BLOBS = 'radial-gradient(circle at 12% 18%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 38%),radial-gradient(circle at 88% 30%,color-mix(in srgb,var(--secondary) 50%,transparent),transparent 40%),radial-gradient(circle at 35% 88%,color-mix(in srgb,var(--primary) 35%,transparent),transparent 45%),var(--bg)';
+const LOOK_CSS = [
+  `.pv[data-bg=blobs],.pv[data-look=glass][data-bg=solid],.pv[data-pagelook=glass][data-bg=solid]{background:${BLOBS}}`,
+  `.pv .it[data-glow] > *{filter:drop-shadow(0 0 var(--gl) var(--glc))}`,
+  /* flat */
+  `${LK('flat', SURF)}{box-shadow:none;border-color:transparent;background:var(--surface)}`,
+  `${LK('flat', '.c-btn,.c-iconbtn,.c-fab,.c-chip,.c-seg span.on,.c-slider b,.c-toggle::after')}{box-shadow:none}`,
+  `.pv[data-btnfill=gradient][data-look=flat] .c-btn.primary,.pv[data-btnfill=gradient] [data-look=flat] .c-btn.primary,.pv[data-btnfill=gradient][data-look=flat] .c-fab,.pv[data-btnfill=gradient] [data-look=flat] .c-fab{background:var(--primary)}`,
+  `${LK('flat', '.c-input')}{background:var(--surface2);border-color:transparent;box-shadow:none}`,
+  `${LK('flat', BARS + ',.c-seg')}{border-color:transparent;box-shadow:none}`,
+  `${LK('flat', '.c-tabs')}{background:var(--surface2)}`,
+  /* skeuomorphic */
+  `${LK('skeuo', '.c-btn.primary,.c-fab')}{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 68%,#fff) 0%,var(--primary) 52%,color-mix(in srgb,var(--primary) 78%,#000) 100%);border:1px solid color-mix(in srgb,var(--primary) 55%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.35);text-shadow:0 -1px 0 rgba(0,0,0,.25);color:var(--onPrimary)}`,
+  `${LK('skeuo', '.c-btn.secondary,.c-iconbtn,.c-chip,.c-pages span')}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface2) 72%,#fff),var(--surface2) 60%,color-mix(in srgb,var(--surface2) 85%,#000));border:1px solid color-mix(in srgb,var(--surface2) 60%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.3)}`,
+  `${LK('skeuo', '.c-chip.on,.c-pages span.on')}{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 68%,#fff),var(--primary));border-color:color-mix(in srgb,var(--primary) 55%,#000);color:var(--onPrimary)}`,
+  `${LK('skeuo', '.c-btn.danger')}{background:linear-gradient(180deg,color-mix(in srgb,var(--danger) 68%,#fff),var(--danger) 52%,color-mix(in srgb,var(--danger) 78%,#000));border:1px solid color-mix(in srgb,var(--danger) 55%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 3px rgba(0,0,0,.35)}`,
+  `${LK('skeuo', '.c-btn.ghost')}{text-shadow:0 1px 0 rgba(255,255,255,.15)}`,
+  `${LK('skeuo', '.c-input')}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 86%,#000),var(--surface) 45%);border:1px solid color-mix(in srgb,var(--border) 70%,#000);box-shadow:inset 0 2px 4px rgba(0,0,0,.32),0 1px 0 rgba(255,255,255,.12)}`,
+  `${LK('skeuo', SURF)}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 88%,#fff),var(--surface) 45%,color-mix(in srgb,var(--surface) 94%,#000));border:1px solid color-mix(in srgb,var(--surface) 62%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px rgba(0,0,0,.35)}`,
+  `${LK('skeuo', '.c-appbar')}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 80%,#fff),color-mix(in srgb,var(--surface) 92%,#000));border-bottom:1px solid color-mix(in srgb,var(--surface) 55%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 6px rgba(0,0,0,.35)}`,
+  `${LK('skeuo', '.c-tabs')}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,#000),color-mix(in srgb,var(--surface) 78%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}`,
+  `${LK('skeuo', '.c-toggle,.c-prog,.c-seg,.c-slider::before')}{box-shadow:inset 0 2px 4px rgba(0,0,0,.38)}`,
+  `${LK('skeuo', '.c-toggle::after,.c-slider b')}{background:linear-gradient(180deg,#fff,#d4d8de);box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 -1px 0 rgba(0,0,0,.1)}`,
+  `${LK('skeuo', '.c-box,.c-radio')}{box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}`,
+  `${LK('skeuo', '.c-box.on')}{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 68%,#fff),var(--primary))}`,
+  `${LK('skeuo', '.c-prog i')}{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 62%,#fff),var(--primary) 50%,color-mix(in srgb,var(--primary) 85%,#000))}`,
+  `${LK('skeuo', '.c-seg span.on')}{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 85%,#fff),var(--surface));box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}`,
+  /* glass */
+  `${LK('glass', SURF + ',' + BARS + ',.c-input,.c-btn.secondary,.c-iconbtn,.c-chip,.c-seg,.c-toast,.c-pages span,.c-alert')}{background:color-mix(in srgb,var(--surface) 40%,transparent);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid color-mix(in srgb,var(--text) 18%,transparent);box-shadow:0 8px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}`,
+  `${LK('glass', '.c-btn.primary,.c-fab,.c-chip.on,.c-pages span.on,.c-box.on')}{background:color-mix(in srgb,var(--primary) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 20px color-mix(in srgb,var(--primary) 35%,transparent);color:#fff}`,
+  `${LK('glass', '.c-toast')}{color:var(--text)}`,
+  `${LK('glass', '.c-alert')}{border-left:3px solid var(--k)}`,
+  `${LK('glass', '.c-table,.c-table th,.c-kv')}{background:transparent}`,
+  `${LK('glass', '.c-seg span.on')}{background:rgba(255,255,255,.18);box-shadow:none}`,
+  `${LK('glass', '.c-toggle')}{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}`,
+  `${LK('glass', '.c-toggle.on')}{background:color-mix(in srgb,var(--primary) 65%,transparent)}`,
+  /* soft UI / neumorphic */
+  `.pv[data-look=neu],.pv [data-look=neu]{--nd:color-mix(in srgb,var(--bg) 62%,#000);--nl:color-mix(in srgb,var(--bg) 80%,#fff);--raise:6px 6px 14px var(--nd),-6px -6px 14px var(--nl);--press:inset 4px 4px 9px var(--nd),inset -4px -4px 9px var(--nl)}`,
+  `${LK('neu', SURF + ',' + BARS + ',.c-btn,.c-iconbtn,.c-fab,.c-chip,.c-seg span.on,.c-pages span,.c-alert,.c-toast')}{background:var(--bg);border-color:transparent;box-shadow:var(--raise)}`,
+  `${LK('neu', '.c-btn.primary,.c-fab,.c-btn.secondary')}{color:var(--primary);border:0}`,
+  `${LK('neu', '.c-btn.danger')}{color:var(--danger);border:0}`,
+  `${LK('neu', '.c-toast')}{color:var(--text)}`,
+  `${LK('neu', '.c-chip.on,.c-pages span.on,.c-input,.c-toggle,.c-prog,.c-seg,.c-box,.c-radio,.c-slider::before')}{background:var(--bg);border-color:transparent;box-shadow:var(--press);color:var(--primary)}`,
+  `${LK('neu', '.c-input')}{color:var(--text)}`,
+  `${LK('neu', '.c-toggle.on')}{background:color-mix(in srgb,var(--primary) 28%,var(--bg))}`,
+  `${LK('neu', '.c-toggle::after,.c-slider b')}{background:var(--bg);box-shadow:3px 3px 6px var(--nd),-2px -2px 5px var(--nl);border:0}`,
+  `${LK('neu', '.c-toggle.on::after,.c-box.on')}{background:var(--primary)}`,
+  `${LK('neu', '.c-table,.c-table th')}{background:transparent}`,
+  `${LK('neu', '.c-tabs')}{border:0}`,
+  /* brutalist */
+  `${LK('brutal', SURF + ',.c-input,.c-btn,.c-iconbtn,.c-fab,.c-chip,.c-seg,.c-toggle,.c-box,.c-radio,.c-alert,.c-toast,.c-prog,.c-pages span,.c-img')}{border:2.5px solid var(--text);border-radius:0;box-shadow:none}`,
+  `${LK('brutal', SURF + ',.c-btn,.c-fab,.c-iconbtn,.c-alert')}{box-shadow:4px 4px 0 var(--text)}`,
+  `${LK('brutal', '.c-btn,.c-chip,.c-seg span')}{font-weight:800;text-transform:uppercase;letter-spacing:.03em}`,
+  `${LK('brutal', '.c-appbar')}{border-bottom:3px solid var(--text);box-shadow:none;border-radius:0}`,
+  `${LK('brutal', '.c-tabs')}{border-top:3px solid var(--text)}`,
+  `${LK('brutal', '.c-toggle::after,.c-seg span,.c-prog i,.c-slider b,.c-chip,.c-tile .ti,.c-li .lead')}{border-radius:0}`,
+  `${LK('brutal', '.c-seg span.on')}{box-shadow:none;background:var(--primary);color:var(--onPrimary)}`,
+  `${LK('brutal', '.c-radio')}{border-radius:50%}`,
+  /* wireframe */
+  `.pv[data-look=wire],.pv [data-look=wire]{--primary:#8d939b;--secondary:#b4b9bf;--onPrimary:#fff;--surface:transparent;--surface2:rgba(128,128,128,.12);--border:#8d939b;--success:#8d939b;--warning:#8d939b;--danger:#8d939b;--shadow:none;--shadowE:none;--hfont:ui-monospace,Menlo,monospace;--font:ui-monospace,Menlo,monospace;font-family:ui-monospace,Menlo,monospace}`,
+  `${LK('wire', SURF + ',.c-input,.c-btn,.c-iconbtn,.c-chip,.c-img,.c-appbar,.c-tabs,.c-seg,.c-alert')}{border-style:dashed;border-color:var(--border);border-width:1.5px;box-shadow:none}`,
+  `${LK('wire', '.c-btn.primary,.c-fab')}{background:#8d939b}`,
+  `${LK('wire', '.c-tile .ti,.c-li .lead')}{background:rgba(128,128,128,.18);color:#8d939b}`,
+].join('\n');
+
+document.head.insertAdjacentHTML('beforeend', `<style id="pvcss">${PV_CSS}\n${LOOK_CSS}\n.pv .it[data-align=left] .c-fab{margin-left:calc(var(--sp)*2);margin-right:auto}.pv .it[data-align=center] .c-fab{margin:0 auto}</style>`);
 
 /* ---------- Object library ---------- */
 const L = s => String(s ?? '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
@@ -830,6 +958,10 @@ const CMP = {
   panel: {n: 'Form panel', g: 'Containers', d: {title: 'Remit-to address', icon: 'mail', fields: 'Street|1200 W Main St\nCity|Mesa\nZIP|85201'},
     props: [['title', 'Header'], ['icon', 'Header icon', 'select', ICON_OPT], ['fields', 'Fields — Label|value, one per line', 'textarea']],
     h: p => `<div class="c-panel"><div class="ph">${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</div><div class="pb">${pairs(p.fields).map(([a, b]) => fld(a, inputBox(b, '', 'none'))).join('')}</div></div>`},
+  box: {n: 'Container', g: 'Containers', container: 1, d: {title: '', style: 'card', dir: 'stack', gap: 12, pad: 16, edge: 'none', edgeColor: ''},
+    props: [['title', 'Header (optional)'], ['style', 'Background', 'select', ['card', 'brand', 'tinted', 'inset', 'outline', 'plain']], ['dir', 'Layout', 'select', ['stack', 'row']], ['gap', 'Gap between objects (px)', 'number'], ['pad', 'Inner padding (px)', 'number'],
+      ['spread', 'Row: push items to the edges', 'bool'], ['edge', 'Accent edge', 'select', ['none', 'left', 'top']], ['edgeColor', 'Edge color (hex, blank = brand color)']],
+    h: (p, kids = '') => `<div class="c-cont s-${p.style} e-${p.edge || 'none'}" style="padding:${+p.pad || 0}px${/^#[0-9a-f]{6}$/i.test(p.edgeColor || '') ? ';--edge:' + p.edgeColor : ''}">${p.title ? `<div class="c-box-h">${esc(p.title)}</div>` : ''}<div class="kids ${p.dir === 'row' ? 'row' : ''} ${p.spread ? 'spread' : ''}" style="gap:${+p.gap || 0}px">${kids}</div></div>`},
   card: {n: 'Card', g: 'Containers', d: {title: 'League night', body: 'Thursday · 3 games · Lane 12', icon: 'none', accent: false},
     props: [['title', 'Title'], ['body', 'Body', 'textarea'], ['icon', 'Icon', 'select', ICON_OPT], ['accent', 'Accent edge', 'bool']],
     h: p => `<div class="c-card ${p.accent ? 'accent' : ''}"><h4>${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`},
@@ -880,7 +1012,7 @@ const CMP = {
   heading: {n: 'Heading', g: 'Typography', d: {text: 'Open invoices', level: '2', align: 'left'}, props: [['text', 'Text'], ['level', 'Size', 'select', ['1', '2', '3']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<h2 class="c-h l${p.level} al-${p.align}">${esc(p.text)}</h2>`},
   text: {n: 'Paragraph', g: 'Typography', d: {text: 'Review flagged invoices before Friday’s payment run.', tone: 'muted', align: 'left'},
-    props: [['text', 'Text', 'textarea'], ['tone', 'Tone', 'select', ['normal', 'muted']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
+    props: [['text', 'Text', 'textarea'], ['tone', 'Tone', 'select', ['normal', 'muted', 'strong']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<p class="c-p ${p.tone} al-${p.align}">${esc(p.text)}</p>`},
   brand: {n: 'Brand wordmark', g: 'Typography', d: {text: 'BowlingDB', fill: 'gradient', split: '', accent: 'secondary', sub: 'v1.0', align: 'center'},
     props: [['text', 'Name'], ['fill', 'Fill', 'select', ['gradient', 'two-tone', 'solid']], ['split', 'Two-tone: first part (e.g. Workout)'], ['accent', 'Two-tone accent', 'select', ['secondary', 'primary']], ['sub', 'Subtitle / version'], ['align', 'Align', 'select', ['center', 'left']]],
@@ -931,13 +1063,153 @@ const COMPONENT_STYLES = [
   {k: 'appbar', n: 'App bar', tip: 'Brand color makes the app recognisable; transparent feels modern and open.', opts: [['solid', 'Surface'], ['accent', 'Brand color'], ['clear', 'Transparent']], s: () => smp('appbar', {title: 'Invoices', left: 'menu', right: 'search'})},
   {k: 'alert', n: 'Alerts & callouts', tip: 'Soft for in-page notes; solid for must-read warnings.', opts: [['soft', 'Soft'], ['bordered', 'Left border'], ['solid', 'Solid']], s: () => smp('alert')},
 ];
-const BACKDROPS = [['solid', 'Solid'], ['tint', 'Brand tint'], ['gradient', 'Gradient'], ['dots', 'Dot grid'], ['grid', 'Graph paper']];
-function itemHTML(it, editor = false) {
+const BACKDROPS = [['solid', 'Solid'], ['tint', 'Brand tint'], ['gradient', 'Gradient'], ['blobs', 'Color blobs'], ['dots', 'Dot grid'], ['grid', 'Graph paper']];
+function itemHTML(it, editor = false, t = DEFAULT_TOKENS, parentLook = '') {
   const c = CMP[it.type];
   if (!c) return '';
-  const p = {...c.d, ...it.props};
-  const inner = c.bleed ? c.h(p) : `<div class="pad">${c.h(p)}</div>`;
-  return `<div class="it ${c.bleed ? 'bleed' : ''} ${c.bottom ? 'bottom' : ''}${editor && SE.sel === it.id ? ' sel' : ''}" ${editor ? `data-it="${it.id}"` : `data-type="${it.type}"`}>${inner}</div>`;
+  const p = {...c.d, ...it.props}, a = it.ap || {};
+  const ps = c.bleed ? '' : padStyle(a), st = apStyle(a, t);
+  let kids = '';
+  if (c.container) { kids = (it.children || []).map(ch => itemHTML(ch, editor, t, a.look || parentLook)).join('');
+    if (!kids && editor) kids = `<div class="slot">Empty container — select it and tap ＋ Add to put objects inside</div>`; }
+  const body = c.container ? c.h(p, kids) : c.h(p);
+  const inner = c.bleed ? body : `<div class="pad"${ps ? ` style="${esc(ps)}"` : ''}>${body}</div>`;
+  return `<div class="it ${c.bleed ? 'bleed' : ''} ${c.bottom ? 'bottom' : ''}${c.container ? ' ctr' : ''}${editor && SE.sel === it.id ? ' sel' : ''}" data-look="${lookFor(t, it.type, a.look || parentLook)}"${+a.glow > 0 ? ' data-glow' : ''}${a.align ? ` data-align="${a.align}"` : ''} ${editor ? `data-it="${it.id}"` : `data-type="${it.type}"`}${st ? ` style="${esc(st)}"` : ''}>${inner}</div>`;
+}
+/* ---------- Per-object appearance overrides ---------- */
+const hexOK = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const contrastOn = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#111111' : '#ffffff'; };
+const has = v => v !== undefined && v !== null && v !== '';
+function apStyle(a, t) {
+  const v = [];
+  if (has(a.scale) && +a.scale !== 1) { const fs = t.size * a.scale, sc = t.scale; v.push(`--fs:${fs}px`, `font-size:${fs}px`, `--h1:${Math.round(fs * sc ** 3)}px`, `--h2:${Math.round(fs * sc ** 2)}px`, `--h3:${Math.round(fs * sc)}px`); }
+  if (hexOK(a.accent)) v.push(`--primary:${a.accent}`, `--onPrimary:${contrastOn(a.accent)}`);
+  const sh = +a.shade || 0;
+  if (hexOK(a.fill) || sh) {
+    const b = hexOK(a.fill) ? a.fill : t.surface, b2 = hexOK(a.fill) ? `color-mix(in srgb,${a.fill} 86%,${t.text})` : t.surface2;
+    const m = c => sh ? `color-mix(in srgb,${c} ${100 - Math.abs(sh)}%,${sh > 0 ? '#fff' : '#000'})` : c;
+    v.push(`--surface:${m(b)}`, `--surface2:${m(b2)}`);
+  }
+  if (hexOK(a.text)) v.push(`--text:${a.text}`, `color:${a.text}`, `--muted:color-mix(in srgb,${a.text} 62%,transparent)`);
+  if (hexOK(a.border)) v.push(`--border:${a.border}`);
+  if (has(a.radius)) v.push(`--r:${a.radius}px`);
+  if (has(a.bw)) v.push(`--bw:${a.bw}px`);
+  if (has(a.elev)) {
+    const e = +a.elev, gc = hexOK(a.accent) ? a.accent : t.primary;
+    const glow = `0 0 0 1px color-mix(in srgb,${gc} 30%,transparent),0 0 22px color-mix(in srgb,${gc} 34%,transparent)`;
+    v.push(`--shadow:${e >= 4 ? glow : SHADOWS[e]}`, `--shadowE:${e >= 4 ? glow : e === 0 ? 'none' : SHADOWS[Math.max(2, e)]}`);
+  }
+  if (+a.glow > 0) v.push(`--gl:${a.glow}px`, `--glc:${hexOK(a.glowColor) ? a.glowColor : hexOK(a.accent) ? a.accent : t.primary}`);
+  if (+a.mt) v.push(`margin-top:${a.mt}px`);
+  if (+a.mb) v.push(`margin-bottom:${a.mb}px`);
+  if (+a.x || +a.y) v.push('position:relative', `left:${+a.x || 0}px`, `top:${+a.y || 0}px`, 'z-index:3');
+  if (has(a.opacity) && +a.opacity < 100) v.push(`opacity:${a.opacity / 100}`);
+  return v.join(';');
+}
+function padStyle(a) {
+  const v = [];
+  if (has(a.width) && a.width !== '100%') v.push(`width:${a.width}`, `margin-left:${a.align === 'center' || a.align === 'right' ? 'auto' : '0'}`, `margin-right:${a.align === 'center' ? 'auto' : '0'}`);
+  if (a.align) v.push(`text-align:${a.align}`);
+  return v.join(';');
+}
+function apDesc(a = {}) {
+  const o = [];
+  if (a.look) o.push('look ' + (LOOKS.find(x => x[0] === a.look) || [, a.look])[1]);
+  if (has(a.scale) && +a.scale !== 1) o.push(`size ${a.scale}×`);
+  if (a.width) o.push('width ' + a.width); if (a.align) o.push('align ' + a.align);
+  if (+a.x || +a.y) o.push(`offset ${+a.x || 0},${+a.y || 0}px`);
+  if (+a.mt) o.push(`space above ${a.mt}px`); if (+a.mb) o.push(`space below ${a.mb}px`);
+  for (const k of ['accent', 'fill', 'text', 'border']) if (hexOK(a[k])) o.push(`${k} ${a[k]}`);
+  if (+a.shade) o.push(`shade ${a.shade > 0 ? '+' : ''}${a.shade}%`);
+  if (has(a.radius)) o.push(`corner radius ${a.radius}px`); if (has(a.bw)) o.push(`border ${a.bw}px`);
+  if (has(a.elev)) o.push('elevation ' + ['none', 'low', 'medium', 'high', 'glow'][+a.elev]);
+  if (+a.glow) o.push(`glow ${a.glow}px${hexOK(a.glowColor) ? ' ' + a.glowColor : ''}`);
+  if (has(a.opacity) && +a.opacity < 100) o.push(`opacity ${a.opacity}%`);
+  return o.length ? ` [appearance: ${o.join(', ')}]` : '';
+}
+const AP_GROUPS = [
+  ['Design language & size', [['look', 'Look', 'look'], ['scale', 'Size', 'range', 0.6, 1.8, 0.05, 1, '×']]],
+  ['Position & spacing', [['width', 'Width', 'select', [['', 'Full width'], ['90%', '90%'], ['75%', '75%'], ['66%', 'Two thirds'], ['50%', 'Half'], ['33%', 'One third']]],
+    ['align', 'Align', 'select', [['', 'Left / default'], ['center', 'Center'], ['right', 'Right']]],
+    ['x', 'Nudge left ↔ right', 'range', -80, 80, 1, 0, 'px'], ['y', 'Nudge up ↕ down', 'range', -80, 80, 1, 0, 'px'],
+    ['mt', 'Space above', 'range', -24, 80, 1, 0, 'px'], ['mb', 'Space below', 'range', -24, 80, 1, 0, 'px']]],
+  ['Color', [['accent', 'Accent / brand color', 'color'], ['fill', 'Fill / background', 'color'], ['text', 'Text color', 'color'], ['border', 'Border color', 'color'],
+    ['shade', 'Shade: darker ↔ lighter', 'range', -50, 50, 1, 0, '%']]],
+  ['Shape & depth', [['radius', 'Corner radius', 'rangeopt', 0, 40, 1, null, 'px'], ['bw', 'Border width', 'rangeopt', 0, 6, 0.5, null, 'px'],
+    ['elev', 'Elevation / shadow', 'select', [['', 'From style'], ['0', 'None (flat)'], ['1', 'Low'], ['2', 'Medium'], ['3', 'High'], ['4', 'Brand glow']]]]],
+  ['Effects', [['glow', 'Glow', 'range', 0, 40, 1, 0, 'px'], ['glowColor', 'Glow color', 'color'], ['opacity', 'Opacity', 'range', 20, 100, 1, 100, '%']]],
+];
+const AP_FIELD = Object.fromEntries(AP_GROUPS.flatMap(g => g[1]).map(f => [f[0], f]));
+let AP_CLIP = null, IP_TAB = 'content';
+function apFieldsHTML(it, t) {
+  const a = it.ap || {};
+  const colorDef = {accent: t.primary, fill: t.surface, text: t.text, border: t.border, glowColor: hexOK(a.accent) ? a.accent : t.primary};
+  const optDef = {radius: t.radius, bw: t.borderW};
+  const f = ([k, l, type, ...r]) => {
+    if (type === 'look') { const inh = lookFor(t, it.type); return `<div class="tk"><label>${l}</label><select data-ap="${k}"><option value="">From style (${(LOOKS.find(x => x[0] === inh) || [, inh])[1]})</option>${LOOKS.map(([v, n]) => `<option value="${v}" ${a.look === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`; }
+    if (type === 'select') return `<div class="tk"><label>${l}</label><select data-ap="${k}">${r[0].map(([v, n]) => `<option value="${v}" ${String(a[k] ?? '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    if (type === 'range') { const [mn, mx, st, def, u] = r, val = has(a[k]) ? a[k] : def; return `<div class="tk"><label>${l}</label><input type="range" data-ap="${k}" min="${mn}" max="${mx}" step="${st}" value="${val}"><span class="v" data-v="${k}">${val}${u}</span></div>`; }
+    if (type === 'rangeopt') { const [mn, mx, st, , u] = r, on = has(a[k]), val = on ? a[k] : optDef[k]; return `<div class="tk"><label><input type="checkbox" data-en="${k}" ${on ? 'checked' : ''}> ${l}</label><input type="range" data-ap="${k}" min="${mn}" max="${mx}" step="${st}" value="${val}" ${on ? '' : 'disabled'}><span class="v" data-v="${k}">${on ? val + u : 'style'}</span></div>`; }
+    if (type === 'color') { const on = hexOK(a[k]); return `<div class="tk"><label><input type="checkbox" data-en="${k}" ${on ? 'checked' : ''}> ${l}</label><input type="color" data-ap="${k}" value="${on ? a[k] : colorDef[k]}"></div>`; }
+  };
+  return AP_GROUPS.map(([g, fs]) => `<div class="apg"><div class="apg-h">${g}</div>${fs.map(f).join('')}</div>`).join('');
+}
+function itemProps(it, tab = IP_TAB) {
+  IP_TAB = tab;
+  const c = CMP[it.type], p = {...c.d, ...it.props};
+  const t = effTokens(SE.sc, SE.p);
+  snapS();
+  const contentHTML = c.props.length ? c.props.map(([k, l, type, opts]) => {
+    const v = p[k];
+    if (type === 'bool') return `<label class="field row" style="gap:10px"><input type="checkbox" data-pk="${k}" ${v ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"> ${l}</label>`;
+    if (type === 'select') return `<div class="field"><label>${l}</label><select data-pk="${k}">${opts.map(o => `<option ${String(v) === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+    if (type === 'textarea') return `<div class="field"><label>${l}</label><textarea data-pk="${k}" rows="4">${esc(v)}</textarea></div>`;
+    return `<div class="field"><label>${l}</label><input data-pk="${k}" ${type === 'number' ? 'type="number" inputmode="numeric"' : ''} value="${esc(v)}"></div>`;
+  }).join('') : `<div class="muted">${c.n} has no content settings — see Appearance.</div>`;
+  const sameType = allItems(SE.sc.items).filter(x => x.type === it.type).length;
+  sheet(`<h4 class="row"><span class="grow">${c.n}</span><button class="btn sm" id="ipOk">Done</button></h4>
+    <div class="seg" style="margin:0 0 12px"><button data-iptab="content" class="${tab === 'content' ? 'on' : ''}">Content</button><button data-iptab="appearance" class="${tab === 'appearance' ? 'on' : ''}">Appearance${it.ap && Object.keys(it.ap).length ? ' •' : ''}</button></div>
+    <div data-pane="content" class="${tab === 'content' ? '' : 'hidden'}">${contentHTML}</div>
+    <div data-pane="appearance" class="${tab === 'appearance' ? '' : 'hidden'}">${apFieldsHTML(it, t)}
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:12px">
+        <button class="btn ghost sm" id="apReset">↺ Reset</button><button class="btn ghost sm" id="apCopy">⧉ Copy</button>
+        <button class="btn ghost sm" id="apPaste" ${AP_CLIP ? '' : 'disabled style="opacity:.4"'}>📋 Paste</button>
+        ${sameType > 1 ? `<button class="btn ghost sm" id="apAll">Apply to all ${sameType} ${esc(c.n.toLowerCase())}s</button>` : ''}</div></div>`,
+  (el, close, bg) => {
+    bg.classList.add('see'); el.classList.add('half');
+    stageRoom(true); bg.addEventListener('closed', () => { if (!document.querySelector('.sheet-bg.see')) stageRoom(false); });
+    { const tgt = document.querySelector(`[data-it="${it.id}"]`), hdr = document.querySelector('.top'); // keep the object visible between header and panel
+      if (tgt) window.scrollBy({top: tgt.getBoundingClientRect().top - (hdr ? hdr.getBoundingClientRect().bottom : 60) - 12, behavior: 'smooth'}); }
+    const commit = () => { if (it.ap && !Object.keys(it.ap).length) delete it.ap; saveScreen(); renderStage(); };
+    el.addEventListener('click', e => {
+      const tb = e.target.closest('[data-iptab]');
+      if (tb) { IP_TAB = tb.dataset.iptab; el.querySelectorAll('[data-iptab]').forEach(b => b.classList.toggle('on', b === tb)); el.querySelectorAll('[data-pane]').forEach(pn => pn.classList.toggle('hidden', pn.dataset.pane !== tb.dataset.iptab)); }
+      if (e.target.closest('#apReset')) { delete it.ap; commit(); close(); itemProps(it, 'appearance'); }
+      if (e.target.closest('#apCopy')) { AP_CLIP = JSON.parse(JSON.stringify(it.ap || {})); toast('Appearance copied'); const pb = $('#apPaste', el); pb.disabled = false; pb.style.opacity = 1; }
+      if (e.target.closest('#apPaste') && AP_CLIP) { it.ap = JSON.parse(JSON.stringify(AP_CLIP)); commit(); close(); itemProps(it, 'appearance'); }
+      if (e.target.closest('#apAll')) { for (const x of allItems(SE.sc.items).filter(x => x.type === it.type)) x.ap = JSON.parse(JSON.stringify(it.ap || {})); commit(); toast(`Applied to ${sameType} ${c.n.toLowerCase()}s`); }
+    });
+    el.oninput = e => {
+      const f = e.target;
+      if (f.dataset.pk) { it.props[f.dataset.pk] = f.type === 'checkbox' ? f.checked : f.type === 'number' ? +f.value : f.value; return commit(); }
+      it.ap ||= {};
+      const a = it.ap;
+      if (f.dataset.en) {
+        const k = f.dataset.en, input = el.querySelector(`[data-ap="${k}"]`), spec = AP_FIELD[k];
+        if (!f.checked) { delete a[k]; if (spec[2] === 'rangeopt') { input.disabled = true; el.querySelector(`[data-v="${k}"]`).textContent = 'style'; } }
+        else { a[k] = input.type === 'range' ? +input.value : input.value; input.disabled = false; if (spec[2] === 'rangeopt') el.querySelector(`[data-v="${k}"]`).textContent = input.value + spec[7]; }
+        return commit();
+      }
+      if (!f.dataset.ap) return;
+      const k = f.dataset.ap, spec = AP_FIELD[k], type = spec[2];
+      if (type === 'range') { const val = +f.value; if (val === spec[6]) delete a[k]; else a[k] = val; el.querySelector(`[data-v="${k}"]`).textContent = val + spec[7]; }
+      else if (type === 'rangeopt') { a[k] = +f.value; el.querySelector(`[data-v="${k}"]`).textContent = f.value + spec[7]; }
+      else if (type === 'color') { a[k] = f.value; const cb = el.querySelector(`[data-en="${k}"]`); if (cb) cb.checked = true; }
+      else { if (f.value === '') delete a[k]; else a[k] = f.value; }
+      commit();
+    };
+    $('#ipOk', el).onclick = close;
+  });
 }
 function objPreview(type, t) { // gallery rendering of one object in a style
   const c = CMP[type];
@@ -949,8 +1221,9 @@ function objPreview(type, t) { // gallery rendering of one object in a style
   else if (type === 'alert') body = ['info', 'success', 'warning', 'danger'].map(k => c.h({kind: k, title: '', text: {info: 'Payment run is Friday.', success: 'Invoice approved.', warning: 'Due in 2 days.', danger: 'Bank details missing.'}[k]})).join('');
   else if (type === 'heading') body = ['1', '2', '3'].map(l => c.h({text: 'Heading ' + l, level: l, align: 'left'})).join('');
   else if (type === 'fab') body = `<div style="display:flex">${c.h(c.d)}</div>`;
+  else if (type === 'box') body = c.h({...c.d, title: 'This month', style: 'brand'}, `<div class="it">${smp('stats', {items: 'Income|$4.2k\nNet|$1.9k'})}</div><div class="it">${smp('list', {items: 'Mesa, AZ|Leased\nNorfolk, VA|Vacant', chevron: false})}</div>`);
   else body = c.h(c.d);
-  return pvOpen(t) + body + '</div>';
+  return pvOpen(t, '', '', '', lookFor(t, type)) + body + '</div>';
 }
 function gallery(t, onlyGroup) {
   return GROUPS.filter(g => !onlyGroup || onlyGroup === 'all' || g === onlyGroup).map(g => `<div class="gal-g">${g} <span class="tip">${GROUP_TIPS[g]}</span></div><div class="gal">${Object.entries(CMP).filter(([, c]) => c.g === g)
@@ -1068,7 +1341,7 @@ function captureCard(s) {
     <button class="icon-btn" data-menu="${s.id}">⋮</button></div>`;
 }
 function projCard(p) {
-  const t = styleById(p.styleId).tokens, sc = projScreens(p).length, caps = projCaptures(p), pins = caps.reduce((n, s) => n + pinsOf(s).length, 0);
+  const t = effTokens(null, p), sc = projScreens(p).length, caps = projCaptures(p), pins = caps.reduce((n, s) => n + pinsOf(s).length, 0);
   return `<div class="pcard" data-proj="${p.id}">
     <div class="row"><h3 class="grow">${esc(p.name)}</h3><span class="badge b-none">${esc(KINDS[p.kind] || 'Project')}</span></div>
     ${swatches(t)}
@@ -1091,6 +1364,7 @@ function viewHome() {
     <button id="hProj"><span class="g">＋</span>Project</button>
     <button id="hPaste"><span class="g">📋</span>Paste capture</button>
     <button id="hNew"><span class="g">🖼</span>Photos</button>
+    <button id="hImport"><span class="g">⬇</span>Import app</button>
     <button id="hStyles"><span class="g">🎨</span>Styles</button>
   </div>
   <div class="section-h">Projects</div>
@@ -1101,6 +1375,7 @@ function viewHome() {
   <div class="muted" style="text-align:center;margin-top:24px">DesignKit v${APP_VERSION}</div>`;
   $('#hSettings').onclick = settings;
   $('#hProj').onclick = newProject;
+  $('#hImport').onclick = () => importApp();
   $('#hPaste').onclick = pasteCapture;
   $('#hNew').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
   $('#hStyles').onclick = () => go('#/styles');
@@ -1162,6 +1437,10 @@ async function newStyle(base, mutate, tab = 'foundations') {
   await gPut('styles', s); ST.styles.push(s); go('#/style/' + s.id + '/' + tab); toast('Editable copy created'); return s;
 }
 const S_LIBGRP = {};
+const LOOK_SAMPLE = () => smp('card', {title: 'Remit to', body: '1200 W Main St', icon: 'mail'}) + `<div class="c-row" style="flex-wrap:nowrap">${smp('button', {label: 'Save', full: false, size: 'sm'})}${smp('button', {label: 'Cancel', variant: 'secondary', full: false, size: 'sm'})}</div>` + smp('input', {label: '', value: 'Acme Supply'}) + smp('toggle', {label: 'Auto-pay', sub: ''});
+const CAT_SAMPLE = {buttons: () => smp('buttons') + smp('iconbtns', {icons: 'edit,star,trash'}), fields: () => smp('input', {label: 'Vendor', value: 'Acme Supply'}) + smp('dropdown'),
+  controls: () => smp('toggle', {sub: ''}) + smp('checkbox') + smp('chips', {items: 'All,Open,Paid'}) + smp('seg'), surfaces: () => smp('card', {body: '3 games · Lane 12'}) + smp('stats', {items: 'Open|$12k\nPaid|$88k'}),
+  bars: () => smp('appbar', {title: 'Invoices', left: 'menu'}) + smp('tabbar'), overlays: () => smp('alert') + smp('modal')};
 function viewStyle(id, tab) {
   const s = ST.styles.find(x => x.id === id); if (!s) return go('#/styles');
   const t = s.tokens, ro = s.builtin, dis = ro ? 'disabled' : '';
@@ -1191,7 +1470,12 @@ function viewStyle(id, tab) {
         <div id="iconSpec"></div></section>
     </div>`;
   if (tab === 'components') body = `<div class="muted" style="margin:0 12px 6px">How each kind of object looks in <b>${esc(s.name)}</b>. Tap an option to choose it${ro ? ' (you’ll be asked to make a copy, since built-in styles are read-only)' : ''}.</div>
-    <div class="fd">${COMPONENT_STYLES.map(c => `<section><h3>${c.n}</h3><p class="muted">${c.tip}</p><div class="cs-opts">${c.opts.map(([v, l]) => opt(c.k, v, l, c.s())).join('')}</div></section>`).join('')}</div>`;
+    <div class="fd">
+    <section><h3>✨ Design language</h3><p class="muted">The overall rendering style for every object. ${esc(LOOK_TIPS[t.look || 'modern'])}</p>
+      <div class="cs-opts">${LOOKS.map(([v, l]) => opt('look', v, l, LOOK_SAMPLE(), t.bg === 'solid' && v === 'glass' ? '' : '')).join('')}</div></section>
+    <section><h3>🧩 Design language by object type</h3><p class="muted">Mix languages within one theme — e.g. glass cards with skeuomorphic buttons. “Inherit” uses the design language above.</p>
+      ${Object.keys(LOOK_CAT).map(c => `<div class="lkrow"><div class="lk-h">${CAT_NAMES[c]}</div><div class="chips" style="flex-wrap:wrap;padding:4px 0">${[['', `Inherit (${(LOOKS.find(x => x[0] === (t.look || 'modern')) || [, ''])[1]})`], ...LOOKS].map(([v, l]) => `<button class="chip ${((t.lookBy || {})[c] || '') === v ? 'on' : ''}" data-opt="lookBy.${c}" data-v="${v}">${l}</button>`).join('')}</div>
+        ${pvOpen(t, '', 'padding:10px;border-radius:8px;display:grid;gap:8px;pointer-events:none', '', lookFor(t, LOOK_CAT[c][0]))}${CAT_SAMPLE[c]()}</div></div>`).join('')}</section>${COMPONENT_STYLES.map(c => `<section><h3>${c.n}</h3><p class="muted">${c.tip}</p><div class="cs-opts">${c.opts.map(([v, l]) => opt(c.k, v, l, c.s())).join('')}</div></section>`).join('')}</div>`;
   if (tab === 'library') body = groupChips(S_LIBGRP[id] || 'all') + gallery(t, S_LIBGRP[id] || 'all');
   $('#home').innerHTML = `
   <div class="top"><div class="row"><button class="icon-btn" onclick="history.length > 1 ? history.back() : go('#/styles')">←</button>
@@ -1206,8 +1490,9 @@ function viewStyle(id, tab) {
   $('#stBody').addEventListener('click', async e => {
     const b = e.target.closest('[data-opt]'); if (!b) return;
     const k = b.dataset.opt, v = b.dataset.v;
-    if (ro) { if (await menu(`${s.name} is built-in. Make an editable copy with this choice?`, [{label: 'Make a copy', value: true}, {label: 'Cancel', value: false}])) newStyle(s.id, x => { x.tokens[k] = v; }, tab); return; }
-    t[k] = v; await gPut('styles', s);
+    const apply = tk => { if (k.startsWith('lookBy.')) { tk.lookBy = {...(tk.lookBy || {})}; const c = k.slice(7); if (v) tk.lookBy[c] = v; else delete tk.lookBy[c]; } else tk[k] = v; };
+    if (ro) { if (await menu(`${s.name} is built-in. Make an editable copy with this choice?`, [{label: 'Make a copy', value: true}, {label: 'Cancel', value: false}])) newStyle(s.id, x => apply(x.tokens), tab); return; }
+    apply(t); await gPut('styles', s);
     const y = window.scrollY; viewStyle(id, tab); window.scrollTo(0, y);
   });
   if (tab === 'library') $('.chips').onclick = e => { const b = e.target.closest('[data-grp]'); if (b) { S_LIBGRP[id] = b.dataset.grp; const y = window.scrollY; viewStyle(id, tab); window.scrollTo(0, Math.min(y, 120)); } };
@@ -1278,6 +1563,10 @@ function viewProject(id, tab) {
       ${browse !== p.styleId ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Previewing <b>${esc(styleById(browse).name)}</b>. ${esc(p.name)} uses ${esc(st.name)}.</span><button class="btn sm" id="applyStyle">Use for project</button></div>` : ''}
       <div class="row" style="margin:0 12px 6px"><button class="btn ghost sm" id="openStyle">Foundations ›</button><button class="btn ghost sm" id="openComp">Component styles ›</button></div>
       ${groupChips(S_PGRP[p.id] || 'all')}${gallery(styleById(browse).tokens, S_PGRP[p.id] || 'all')}`;
+  if (tab === 'original') body = p.sourceHtml ? `<div class="muted" style="margin:0 12px 8px">The real app from <b>${esc(p.sourceName || 'the imported file')}</b>, running in a sandbox. It's live: tap around to compare with your redesign. Nothing it does can touch DesignKit's data. Any data you enter here is thrown away when you leave.</div>
+      <div class="row" style="margin:0 12px 10px;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" id="oRescan">↻ Re-scan into new screens</button><button class="btn ghost sm" id="oReport">Import notes</button><button class="btn ghost sm" id="oReload">⟳ Restart app</button></div>
+      <div class="stage" style="min-height:0;padding:12px 8px 40px"><div class="stage-in" id="origIn"></div></div>`
+    : `<div class="empty">No original app attached to this project.<br><br><button class="btn" id="oImport">⬇ Import an HTML app</button></div>`;
   if (tab === 'captures') body = `<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="cPaste">📋 Paste screenshot</button><button class="btn ghost" id="cPhoto" style="border-radius:14px">🖼 From Photos</button></div>
       ${isIOS && isStandalone ? `<div class="muted" style="margin:0 12px 10px">${nbMissingMsg()}</div>` : ''}
       <div class="list" id="capList">${caps.length ? caps.map(captureCard).join('') : '<div class="empty" style="padding:20px">No captures for this project yet. Screenshot a real screen, then mark up what should change.</div>'}</div>`;
@@ -1286,11 +1575,13 @@ function viewProject(id, tab) {
     <div class="grow"><div class="title">${esc(p.name)}</div><div class="muted">${esc(KINDS[p.kind] || '')} · ${DEVICES[p.device].n}</div></div>
     <button class="icon-btn" id="pMore">⋯</button></div></div>
   ${p.desc ? `<div class="muted" style="margin:10px 12px 0">${esc(p.desc)}</div>` : ''}
-  <div class="pcard" id="pStyle" style="margin:10px 12px 0"><div class="row"><span class="grow"><span class="muted">Style</span> <b>${esc(st.name)}</b></span><span style="color:var(--accent);font-size:14px">Change ›</span></div>${swatches(st.tokens)}</div>
-  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Design system'], ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="pcard" style="margin:10px 12px 0;cursor:default"><div class="row"><span class="grow"><span class="muted">Style</span> <b>${esc(st.name)}</b>${p.over ? ' <span class="badge b-warn">custom colors</span>' : ''}</span></div>${swatches(effTokens(null, p))}
+    <div class="row"><button class="btn ghost sm grow" id="pStyle">Change style</button><button class="btn ghost sm grow" id="pColors">🎨 Colors</button></div></div>
+  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Design system'], ...(p.sourceHtml ? [['original', 'Original']] : []), ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
   ${body}`;
   $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/p/' + id + '/' + b.dataset.tab); };
   $('#pMore').onclick = () => projectMenu(p);
+  $('#pColors').onclick = () => colorSheet(p, `${p.name} colors`, st.tokens, () => { touchProject(p); route(); });
   $('#pStyle').onclick = async () => { const v = await pickStyle('Style for ' + p.name, p.styleId); if (v) { p.styleId = v; delete S_BROWSE[p.id]; await touchProject(p); route(); } };
   if (tab === 'screens') {
     document.querySelectorAll('.th').forEach(th => { const f = th.firstElementChild; f.style.transform = `scale(${th.clientWidth / +th.dataset.w})`; });
@@ -1303,6 +1594,21 @@ function viewProject(id, tab) {
     $('#openStyle').onclick = () => go('#/style/' + browse + '/foundations');
     $('#openComp').onclick = () => go('#/style/' + browse + '/components');
   }
+  if (tab === 'original') {
+    if (!p.sourceHtml) { $('#oImport').onclick = () => importApp(p); }
+    else {
+      const dev = DEVICES[p.sourceDevice || p.device] || DEVICES.phone;
+      const mount = () => { const box = $('#origIn'), avail = box.parentElement.clientWidth - 16, sc = Math.min(1, avail / dev.w);
+        box.innerHTML = ''; box.style.width = dev.w * sc + 'px'; box.style.height = dev.h * sc + 'px';
+        const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.title = 'Original app';
+        f.style.cssText = `width:${dev.w}px;height:${dev.h}px;border:0;border-radius:18px;transform:scale(${sc});transform-origin:top left;background:#000;box-shadow:0 10px 40px #000a`;
+        f.srcdoc = buildSrcdoc(p.sourceHtml, false); box.append(f); };
+      mount();
+      $('#oReload').onclick = mount;
+      $('#oReport').onclick = () => p.importReport ? showImportReport(p) : toast('No import notes saved');
+      $('#oRescan').onclick = () => rescan(p);
+    }
+  }
   if (tab === 'captures') {
     $('#cPaste').onclick = pasteCapture;
     $('#cPhoto').onclick = async () => { const f = await pickImage(); if (f) newCapture(f); };
@@ -1311,7 +1617,10 @@ function viewProject(id, tab) {
 }
 const S_BROWSE = {}, S_PGRP = {};
 async function projectMenu(p) {
-  const v = await menu(p.name, [{label: '✎ Edit details', value: 'edit'}, {label: '📋 Copy project design brief', value: 'brief'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
+  const v = await menu(p.name, [{label: '✎ Edit details', value: 'edit'}, {label: '⬇ Import screens from an HTML app', value: 'import'}, ...(p.sourceHtml ? [{label: '↻ Re-scan the original app', value: 'rescan'}] : []),
+    {label: '📋 Copy project design brief', value: 'brief'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
+  if (v === 'import') return importApp(p);
+  if (v === 'rescan') return rescan(p);
   if (v === 'edit') { if (await projectForm(p)) route(); }
   if (v === 'brief') { await navigator.clipboard.writeText(projectBrief(p)); toast('Design brief copied — paste into Claude'); }
   if (v === 'del') {
@@ -1324,9 +1633,10 @@ async function projectMenu(p) {
   }
 }
 function projectBrief(p) {
-  const st = styleById(p.styleId);
+  const st = {...styleById(p.styleId)}; st.tokens = effTokens(null, p);
   return [`# ${p.name} — design brief`, `${KINDS[p.kind] || ''} · ${DEVICES[p.device].n} (${DEVICES[p.device].w}×${DEVICES[p.device].h}) · Style: ${st.name}`, p.desc ? `\nVision: ${p.desc}` : '',
-    '\n## Screens', ...projScreens(p).map(sc => `\n### ${sc.name}\n` + sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`).join('\n')),
+    ...(p.over ? [`Project color overrides: ${overDesc(p.over)}`] : []),
+    '\n## Screens', ...projScreens(p).map(sc => `\n### ${sc.name}\n` + describeTree(sc.items).join('\n')),
     '\n## Design tokens', '```css', cssVarsBlock(st.tokens), choicesBlock(st.tokens), '```'].join('\n');
 }
 
@@ -1337,6 +1647,9 @@ const TEMPLATES = {
   detail: {n: 'Record detail', d: 'Header, status, detail rows, alert, actions', items: [['appbar', {title: 'INV-2214', left: 'back', right: 'edit', right2: 'download'}], ['heading', {text: 'Acme Supply Co', level: '2'}], ['badges', {items: 'Open,Due soon'}], ['kv', {}], ['alert', {}], ['buttons', {left: 'Hold', right: 'Approve'}]]},
   form: {n: 'Data entry form', d: 'Grouped fields on a form background', items: [['appbar', {title: 'New invoice', left: 'close', right: 'none'}], ['input', {label: 'Vendor', icon: 'user'}], ['fieldrow', {left: 'Invoice #|INV-2240', right: 'Amount|$1,250.00'}], ['date', {}], ['dropdown', {}], ['radios', {inline: true}], ['textarea', {}], ['checkbox', {}], ['buttons', {left: 'Cancel', right: 'Save invoice'}]]},
   wizard: {n: 'Step-by-step wizard', d: 'Stepper and one form panel per step', items: [['appbar', {title: 'Add vendor', left: 'close', right: 'none'}], ['steps', {}], ['panel', {title: 'Remit-to address'}], ['toggle', {}], ['buttons', {left: 'Back', right: 'Next'}]]},
+  hero: {n: 'Summary card (nested)', d: 'Brand-colored container holding stats & a list, then quick actions', items: [['appbar', {title: 'Homemade Lane', left: 'menu', right: 'bell'}], ['heading', {text: 'Good evening', level: '2'}],
+    ['box', {title: 'This month', style: 'brand'}, [['stats', {items: 'Income|$4,250\nExpenses|$1,180\nNet|$3,070'}], ['list', {items: 'Mesa, AZ|Leased · rent due 12/1\nNorfolk, VA|Vacant', lead: 'icon', icon: 'home', chevron: false}], ['buttons', {left: 'Dashboard', right: 'Finances'}]]],
+    ['section', {text: 'Quick actions'}], ['box', {style: 'plain', dir: 'row', pad: 0, gap: 10}, [['card', {title: 'Log rent', body: 'Record income', icon: 'dollar'}], ['card', {title: 'Add expense', body: 'Log a receipt', icon: 'receipt'}]]]]},
   dashboard: {n: 'Dashboard', d: 'KPIs, charts and recent activity', items: [['appbar', {title: 'Overview', big: true, left: 'none', right: 'bell'}], ['stats', {}], ['bars', {}], ['donut', {}], ['section', {text: 'Recent'}], ['list', {chevron: false}], ['tabbar', {items: 'Home,Invoices,Reports,Profile', icons: 'home,file,chart,user', active: 1}]]},
   settings: {n: 'Settings', d: 'Grouped toggles and options', items: [['appbar', {title: 'Settings', left: 'back', right: 'none'}], ['section', {text: 'Notifications'}], ['toggle', {}], ['toggle', {label: 'Due-date reminders', sub: '2 days before', on: false}], ['divider', {}], ['section', {text: 'Defaults'}], ['dropdown', {label: 'Default terms'}], ['radios', {label: 'Theme', options: 'System,Light,Dark', selected: 1}], ['button', {label: 'Sign out', variant: 'danger'}]]},
   empty: {n: 'Empty state', d: 'First-run screen with a call to action', items: [['appbar', {title: 'Invoices', left: 'menu', right: 'none'}], ['spacer', {h: 60}], ['empty', {}], ['tabbar', {items: 'Home,Invoices,Reports,Profile', icons: 'home,file,chart,user', active: 2}]]},
@@ -1346,16 +1659,491 @@ async function newScreen(p) {
   const tpl = await menu('New screen — start from a pattern', Object.entries(TEMPLATES).map(([k, t]) => ({label: `${t.n}<div class="muted">${t.d} · ${t.items.length} objects</div>`, value: k})));
   if (!tpl) return;
   const name = await promptBox('Screen name', TEMPLATES[tpl].n === 'Blank' ? '' : TEMPLATES[tpl].n, 'e.g. Score entry'); if (!name) return;
-  const sc = {id: uid(), projectId: p.id, name, device: tpl === 'record' ? 'desktop' : null, styleId: null, items: TEMPLATES[tpl].items.map(([type, props]) => ({id: uid(), type, props: {...props}})),
+  const sc = {id: uid(), projectId: p.id, name, device: tpl === 'record' ? 'desktop' : null, styleId: null, items: TEMPLATES[tpl].items.map(mkItem),
     order: Date.now(), created: Date.now(), updated: Date.now()};
   await gPut('screens', sc); ST.screens.push(sc); await touchProject(p); go('#/screen/' + sc.id);
 }
 function screenFrame(sc, p, editor) {
-  const dev = DEVICES[sc.device || p.device], t = styleById(sc.styleId || p.styleId).tokens;
-  return `${pvOpen(t, 'pv-frame', `width:${dev.w}px;min-height:${dev.h}px`)}<div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor)).join('')}</div></div>`;
+  const dev = DEVICES[sc.device || p.device], t = effTokens(sc, p);
+  return `${pvOpen(t, 'pv-frame', `width:${dev.w}px;min-height:${dev.h}px`, '', null)}<div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor, t)).join('')}</div></div>`;
 }
-const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props};
-  return `${c.n} — ` + c.props.map(([k, l]) => p[k] === '' || p[k] === undefined ? null : `${l.split(' (')[0].split(' —')[0].toLowerCase()}: ${typeof p[k] === 'boolean' ? (p[k] ? 'yes' : 'no') : JSON.stringify(String(p[k]).replace(/\n/g, ' / '))}`).filter(Boolean).join(', '); };
+const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props}; const apx = apDesc(it.ap);
+  return `${c.n} — ` + c.props.map(([k, l]) => p[k] === '' || p[k] === undefined ? null : `${l.split(' (')[0].split(' —')[0].toLowerCase()}: ${typeof p[k] === 'boolean' ? (p[k] ? 'yes' : 'no') : JSON.stringify(String(p[k]).replace(/\n/g, ' / '))}`).filter(Boolean).join(', ') + apx; };
+
+/* =========================================================
+   IMPORT — run an existing single-file app in a sandbox, capture its screens & design
+   ========================================================= */
+/* Runs inside the sandboxed frame BEFORE the app's own scripts */
+function DK_SHIM() {
+  const mem = () => { const m = new Map(); return {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(k); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; }}; };
+  for (const n of ['localStorage', 'sessionStorage']) { let ok = true; try { window[n].getItem('x'); } catch (e) { ok = false; } if (!ok) { try { Object.defineProperty(window, n, {value: mem(), configurable: true}); } catch (e) {} } }
+  const fakeReq = () => { const r = {}; setTimeout(() => { r.error = new Error('storage blocked in sandbox'); if (r.onerror) r.onerror({target: r}); }, 0); return r; };
+  try { let ok = true; try { window.indexedDB.open('__dk_probe'); } catch (e) { ok = false; } if (!ok) Object.defineProperty(window, 'indexedDB', {value: {open: fakeReq, deleteDatabase: fakeReq}, configurable: true}); } catch (e) {}
+  window.alert = () => {}; window.confirm = () => false; window.prompt = () => null;
+  window.__dkErrors = [];
+  window.addEventListener('error', e => { window.__dkErrors.push(String(e.message || e).slice(0, 160)); });
+  try { navigator.serviceWorker && (navigator.serviceWorker.register = () => Promise.reject(new Error('blocked'))); } catch (e) {}
+}
+/* Runs inside the sandboxed frame AFTER the app — captures screens and reports back */
+function DK_SCANNER(opts) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const post = m => parent.postMessage(Object.assign({dk: true}, m), '*');
+  const cs = el => getComputedStyle(el);
+  const hex2 = x => Math.round(x).toString(16).padStart(2, '0');
+  const parseC = c => { const m = String(c || '').match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {hex: '#' + hex2(p[0]) + hex2(p[1]) + hex2(p[2]), a: p.length > 3 ? p[3] : 1}; };
+  const hexOf = c => { const p = parseC(c); return p && p.a > 0.2 ? p.hex : null; };
+  const blend = (c, base) => { const p = parseC(c); if (!p) return null; if (p.a >= 0.98 || !base) return p.a > 0.2 ? p.hex : null; const a = parseInt(p.hex.slice(1), 16), b = parseInt(base.slice(1), 16), m = (x, y) => hex2(x * p.a + y * (1 - p.a));
+    return '#' + m(a >> 16 & 255, b >> 16 & 255) + m(a >> 8 & 255, b >> 8 & 255) + m(a & 255, b & 255); };
+  const sat = h => { const n = parseInt(h.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
+  const txt = el => (el.innerText || el.textContent || '').replace(/[ \t]+/g, ' ').trim();
+  const one = s => s.replace(/\s+/g, ' ').trim();
+  const clip = (s, n = 80) => { s = one(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const vis = el => { if (!(el instanceof Element)) return false; const s = cs(el); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false; const r = el.getBoundingClientRect(); return r.width > 3 && r.height > 3; };
+  const kids = el => [...el.children].filter(vis);
+  const bgHex = el => { const s = cs(el), p = parseC(s.backgroundColor); return p && p.a > 0.25 ? p.hex : null; };
+  const grad = el => /gradient/.test(cs(el).backgroundImage);
+  const effBg = el => { for (let e = el; e; e = e.parentElement) { const b = bgHex(e); if (b) return b; } return '#000000'; };
+  const fs = el => parseFloat(cs(el).fontSize) || 16;
+  const S = {surf: {}, border: {}, radius: [], btnBg: {}, btnRadius: [], btnH: [], inBg: {}, inBorder: 0, inUnder: 0, text: {}, glow: 0, grad: 0, skipped: 0, captured: 0, truncated: 0};
+  const bump = (o, k, n = 1) => { if (k) o[k] = (o[k] || 0) + n; };
+  const consumed = new WeakSet();
+  let BODY_FS = 16, ROOT_W = 390, COUNT = 0;
+  const MAX_ITEMS = opts.maxItems || 70;
+  const ownPointer = el => cs(el).cursor === 'pointer' && (!el.parentElement || cs(el.parentElement).cursor !== 'pointer');
+  const isBtn = el => { if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button' || (el.tagName === 'A' && el.hasAttribute('href'))) return el.getBoundingClientRect().height < 90;
+    if (!ownPointer(el)) return false;
+    const r = el.getBoundingClientRect(), t = txt(el), deco = bgHex(el) || parseFloat(cs(el).borderTopWidth) > 0.5;
+    return !!deco && r.height < 56 && t.length > 0 && t.length < 32 && el.querySelectorAll('*').length < 6; };
+  const isBadge = el => { const r = el.getBoundingClientRect(), s = cs(el), t = txt(el);
+    return t.length > 0 && t.length < 26 && r.height < 30 && r.width < 200 && (bgHex(el) || parseFloat(s.borderTopWidth) > 0.5) && (parseFloat(s.borderTopLeftRadius) || 0) >= r.height / 3 && fs(el) <= BODY_FS && el.querySelectorAll('*').length < 3; };
+  const isGridTable = ch => { if (ch.length < 3) return false; const counts = ch.map(c => kids(c).length); const srt = [...counts].sort((a, b) => a - b), n = srt[Math.floor(srt.length / 2)];
+    return n >= 3 && counts.filter(x => x === n).length >= ch.length * 0.7 && ch.every(c => !c.querySelector('input,select,textarea,table') && txt(c).length < 220 && c.getBoundingClientRect().height < 90); };
+  const surfaceLike = el => { const s = cs(el), b = bgHex(el), pb = el.parentElement ? effBg(el.parentElement) : null, r = el.getBoundingClientRect();
+    const bw = (parseFloat(s.borderTopWidth) || 0) + (parseFloat(s.borderLeftWidth) || 0), sh = s.boxShadow && s.boxShadow !== 'none';
+    return r.height > 28 && r.width > 60 && ((b && b !== pb) || bw > 0.5 || sh || grad(el)) && !isBtn(el); };
+  const inlineish = c => { const d = cs(c).display; return (d.startsWith('inline') && !isBtn(c) && !/^(INPUT|SELECT|TEXTAREA|BUTTON|IMG|CANVAS|TABLE)$/.test(c.tagName)) || c.tagName === 'BR' || c.tagName === 'svg' && c.getBoundingClientRect().width < 40; };
+  const labelFor = el => {
+    let l = el.labels && el.labels[0];
+    if (l) { consumed.add(l); return clip(txt(l), 50); }
+    const al = el.getAttribute('aria-label'); if (al) return clip(al, 50);
+    const labelish = p => p && vis(p) && txt(p).length < 40 && fs(p) <= BODY_FS * 1.05 && !/^H[1-6]$/.test(p.tagName) && !p.querySelector('input,select,textarea,button,[role=button],h1,h2,h3');
+    let p = el.previousElementSibling; if (labelish(p)) { consumed.add(p); return clip(txt(p), 50); }
+    const par = el.parentElement; p = par && par.previousElementSibling;
+    if (labelish(p) && par.querySelectorAll('input,select,textarea').length === 1) { consumed.add(p); return clip(txt(p), 50); }
+    return '';
+  };
+  const ICON_WORDS = [['home', 'home'], ['team', 'user'], ['bowler', 'user'], ['profile', 'user'], ['score', 'list'], ['stat', 'chart'], ['ledger', 'receipt'], ['create', 'plus'], ['add', 'plus'], ['setting', 'sliders'],
+    ['calendar', 'calendar'], ['week', 'calendar'], ['history', 'clock'], ['ball', 'ball'], ['search', 'search'], ['export', 'upload'], ['import', 'download'], ['data', 'download'], ['report', 'chart'], ['invoice', 'file'], ['money', 'dollar'], ['pay', 'dollar']];
+  const iconFor = s => { s = String(s).toLowerCase(); const m = ICON_WORDS.find(([w]) => s.includes(w)); return m ? m[1] : 'grid'; };
+  const lines = el => (el.innerText || '').split('\n').map(one).filter(Boolean);
+  const numeric = s => /^[\s$€£+\-−–—]*[\d.,]+[%kKmM]?\s*$|^—$|^-+$/.test(s) || /^\$?[\d,.]+[kKmM%]?$/.test(s.replace(/\s/g, ''));
+  const isStat = c => { const L = lines(c); return L.length >= 2 && L.length <= 3 && txt(c).length < 48 && L.some(numeric) && !c.querySelector('input,select,textarea,table'); };
+  const sig = c => c.tagName + '.' + ([...c.classList][0] || '');
+  const similar = ch => { const m = {}; ch.forEach(c => bump(m, sig(c))); return Math.max(...Object.values(m)) >= Math.ceil(ch.length * 0.7); };
+  const activeIdx = ch => {
+    let i = ch.findIndex(c => /\b(on|active|selected|current|is-active|sel|is-on|chosen)\b/.test(String(c.className)) || c.getAttribute('aria-selected') === 'true' || c.getAttribute('aria-current') || c.getAttribute('aria-pressed') === 'true');
+    if (i < 0) { const sg = ch.map(c => [bgHex(c), hexOf(cs(c).color), hexOf(cs(c).borderTopColor)].join('|')), n = {}; sg.forEach(x => n[x] = (n[x] || 0) + 1);
+      i = ch.length > 2 ? sg.findIndex(x => n[x] === 1) : (sg[0] !== sg[1] ? (bgHex(ch[0]) ? 0 : 1) : -1); }
+    return i < 0 ? 0 : i; };
+  function btnItem(el) {
+    const s = cs(el), b = bgHex(el), r = el.getBoundingClientRect(), label = clip(txt(el), 40);
+    let variant = 'secondary', ap = null;
+    if (grad(el)) { variant = 'primary'; S.grad++; }
+    else if (!b || b === effBg(el.parentElement || el)) variant = 'ghost';
+    else if (sat(b) > 0.35) { variant = /^#(e|f|d|c)[0-9a-f][0-6]/i.test(b) && parseInt(b.slice(3, 5), 16) < 110 ? 'danger' : 'primary'; bump(S.btnBg, b); ap = {_bg: b}; }
+    if (el.tagName === 'BUTTON') { S.btnRadius.push(parseFloat(s.borderTopLeftRadius) || 0); S.btnH.push(r.height); }
+    if (/\d+px \d+px (1[2-9]|[2-9]\d)px/.test(s.boxShadow) && s.boxShadow.includes('rgb')) S.glow++;
+    return ['button', {label, variant, size: r.height < 32 ? 'sm' : r.height > 52 ? 'lg' : 'md', full: r.width > ROOT_W * 0.7}, null, ap];
+  }
+  function textItem(el, t) {
+    const f = fs(el), w = +cs(el).fontWeight || 400, s = cs(el);
+    bump(S.text, hexOf(s.color));
+    if (f >= BODY_FS * 1.2 || (w >= 700 && f >= BODY_FS * 1.05 && t.length < 50)) return ['heading', {text: clip(t, 70), level: f >= BODY_FS * 1.9 ? '1' : f >= BODY_FS * 1.4 ? '2' : '3', align: s.textAlign === 'center' ? 'center' : 'left'}];
+    if (s.textTransform === 'uppercase' && t.length < 40 && f <= BODY_FS) return ['section', {text: clip(t, 40)}];
+    if (w >= 600 && t.length < 70) return ['text', {text: clip(t, 70), tone: 'strong', align: s.textAlign === 'center' ? 'center' : 'left'}];
+    const muted = (() => { const c = hexOf(s.color), body = hexOf(cs(document.body).color); return c && body && c !== body; })();
+    return ['text', {text: clip(t, 240), tone: muted ? 'muted' : 'normal', align: s.textAlign === 'center' ? 'center' : 'left'}];
+  }
+  function boxItem(el, sub, row) {
+    const s = cs(el), b = bgHex(el);
+    S.radius.push(parseFloat(s.borderTopLeftRadius) || 0);
+    if (b) bump(S.surf, b);
+    const bc = blend(s.borderTopColor, effBg(el)); if (parseFloat(s.borderTopWidth) > 0 && bc) bump(S.border, bc);
+    const edgeL = parseFloat(s.borderLeftWidth) >= 3 && parseFloat(s.borderLeftWidth) > (parseFloat(s.borderTopWidth) || 0) + 1, edgeT = parseFloat(s.borderTopWidth) >= 3 && parseFloat(s.borderTopWidth) > (parseFloat(s.borderLeftWidth) || 0) + 1;
+    if (/\d+px \d+px (1[4-9]|[2-9]\d)px/.test(s.boxShadow)) S.glow++;
+    let title = '';
+    if (sub[0] && (sub[0][0] === 'section' || (sub[0][0] === 'heading' && sub[0][1].level === '3'))) title = sub.shift()[1].text;
+    const pad = Math.max(0, Math.min(32, Math.round(parseFloat(s.paddingLeft) || 12)));
+    return ['box', {title, style: b ? 'card' : 'outline', dir: row ? 'row' : 'stack', gap: Math.round(parseFloat(s.rowGap) || parseFloat(s.gap) || 10) || 10, pad, edge: edgeL ? 'left' : edgeT ? 'top' : 'none', edgeColor: edgeL ? hexOf(s.borderLeftColor) || '' : edgeT ? hexOf(s.borderTopColor) || '' : ''}, sub, b ? {_bg: b} : null];
+  }
+  const radioSeen = new Set();
+  function conv(el, depth = 0, root = null) {
+    if (COUNT >= MAX_ITEMS) { S.truncated++; return []; }
+    if (!vis(el) || consumed.has(el) || depth > 16) return [];
+    const tag = el.tagName, s = cs(el);
+    if (/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT|LINK|META)$/.test(tag)) return [];
+    if (el !== root && (s.position === 'fixed')) return [];
+    const r = el.getBoundingClientRect();
+    const out = it => { COUNT++; S.captured++; return [it]; };
+    if (tag === 'INPUT') {
+      const ty = (el.type || 'text').toLowerCase();
+      if (ty === 'hidden') return [];
+      if (ty === 'checkbox') { const l = labelFor(el) || clip(txt(el.parentElement), 40) || 'Option'; if (el.parentElement && txt(el.parentElement).length < 60) consumed.add(el.parentElement);
+        return out(/switch|toggle/.test((el.className || '') + (el.getAttribute('role') || '') + (el.parentElement?.className || '')) ? ['toggle', {label: l, on: el.checked, sub: ''}] : ['checkbox', {label: l, checked: el.checked}]); }
+      if (ty === 'radio') { if (radioSeen.has(el.name)) return []; radioSeen.add(el.name); const group = [...document.querySelectorAll(`input[type=radio][name="${CSS.escape(el.name)}"]`)].filter(vis);
+        return out(['radios', {label: '', options: group.map(g => labelFor(g) || g.value).join(','), selected: Math.max(1, group.findIndex(g => g.checked) + 1), inline: true}]); }
+      if (ty === 'range') return out(['slider', {label: labelFor(el), value: Math.round(100 * ((+el.value - (+el.min || 0)) / (((+el.max || 100) - (+el.min || 0)) || 1)))}]);
+      if (/date|time|month|week/.test(ty)) return out(['date', {label: labelFor(el), value: el.value || ty}]);
+      if (ty === 'search') return out(['search', {placeholder: el.placeholder || 'Search'}]);
+      if (/button|submit|reset/.test(ty)) return out(['button', {label: el.value || 'Submit', variant: 'primary', full: r.width > ROOT_W * 0.7}]);
+      const ib = bgHex(el); if (ib) bump(S.inBg, ib);
+      if (parseFloat(cs(el).borderTopWidth) > 0.5) S.inBorder++; else if (parseFloat(cs(el).borderBottomWidth) > 0.5) S.inUnder++;
+      return out(['input', {label: labelFor(el), placeholder: el.placeholder || '', value: el.value || ''}]);
+    }
+    if (tag === 'SELECT') return out(['dropdown', {label: labelFor(el), value: (el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].text : '') || '—'}]);
+    if (tag === 'TEXTAREA') return out(['textarea', {label: labelFor(el), value: el.value || el.placeholder || ''}]);
+    if (tag === 'TABLE') { const rws = [...el.rows].filter(vis).slice(0, 12).map(tr => [...tr.cells].map(c => clip(txt(c), 24).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','));
+      if (el.rows.length > 12) S.truncated++; return out(['table', {csv: rws.join('\n')}]); }
+    if (/^(IMG|CANVAS|VIDEO|IFRAME)$/.test(tag) || (tag === 'svg' && r.width > 90 && r.height > 40)) return out(['image', {label: el.getAttribute('alt') || (tag === 'CANVAS' || tag === 'svg' ? 'Chart / graphic' : 'Image'), height: Math.round(Math.min(r.height, 360))}]);
+    if (tag === 'PROGRESS' || tag === 'METER') return out(['progress', {label: labelFor(el), value: Math.round(100 * (el.value / (el.max || 1)))}]);
+    if (/^H[1-6]$/.test(tag)) return out(textItem(el, txt(el)));
+    if (isBadge(el) && !(el.tagName === 'BUTTON' && cs(el).cursor === 'pointer' && txt(el).length > 12)) return out(['badges', {items: clip(txt(el), 24).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')}]);
+    if (isBtn(el)) { if (!txt(el)) return []; return out(btnItem(el)); }
+    const ch = kids(el).filter(c => !consumed.has(c));
+    const horizontal = cc => cc.length > 1 && cc.every(c => Math.abs(c.getBoundingClientRect().top - cc[0].getBoundingClientRect().top) < 6);
+    for (let i = 0; i < ch.length - 1; i++) { // a header row followed by a block of matching rows = one table
+      const hc = kids(ch[i]);
+      const headOk = hc.length >= 3 && horizontal(hc) && hc.every(c => txt(c).length < 20 && kids(c).length <= 1 && !surfaceLike(c));
+      if (!headOk) continue;
+      let j = i + 1; while (j < ch.length && Math.abs(kids(ch[j]).length - hc.length) <= 1 && kids(ch[j]).length >= 3 && horizontal(kids(ch[j]))) j++;
+      if (j - i - 1 >= 2) { // header + sibling rows
+        const rows = ch.slice(i + 1, j);
+        COUNT++; S.captured++; if (rows.length > 12) S.truncated++;
+        const tb = ['table', {csv: [hc.map(c => clip(txt(c), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), ...rows.slice(0, 12).map(r => kids(r).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','))].join('\n')}];
+        rows.concat(ch[i]).forEach(x => consumed.add(x)); ch.splice(i, j - i, Object.assign(document.createElement('i'), {__dkItem: tb})); continue;
+      }
+      const rows = kids(ch[i + 1]);
+      if (isGridTable(rows) && kids(rows[0]).length === hc.length) {
+        COUNT++; S.captured++; if (rows.length > 12) S.truncated++;
+        const tb = ['table', {csv: [hc.map(c => clip(txt(c), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), ...rows.slice(0, 12).map(r => kids(r).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','))].join('\n')}];
+        consumed.add(ch[i]); consumed.add(ch[i + 1]); ch.splice(i, 2, Object.assign(document.createElement('i'), {__dkItem: tb}));
+      }
+    }
+    if (isGridTable(ch)) {
+      COUNT++; S.captured++; if (ch.length > 13) S.truncated++;
+      const item = ['table', {csv: ch.slice(0, 13).map(c => kids(c).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(',')).join('\n')}];
+      return el !== root && surfaceLike(el) ? [boxItem(el, [item], false)] : [item];
+    }
+    if (!ch.length || ch.every(inlineish)) { const t = txt(el); if (t) return out(textItem(el, t)); if (surfaceLike(el) && r.height > 40) return out(['image', {label: 'Graphic', height: Math.round(Math.min(r.height, 300))}]); return []; }
+    const surf = el !== root && surfaceLike(el);
+    const flexRow = /flex/.test(s.display) && !/column/.test(s.flexDirection);
+    const gridRow = /grid/.test(s.display) && (s.gridTemplateColumns || '').split(' ').length > 1;
+    // patterns
+    if (ch.length >= 2 && ch.every(isStat)) {
+      const L0 = lines(ch[0]); const vf = numeric(L0[0]);
+      const item = ['stats', {items: ch.map(c => { const L = lines(c); const v = L.find(numeric) || L[0]; const lab = L.filter(x => x !== v).join(' '); return `${clip(lab, 24)}|${clip(v, 14)}`; }).join('\n'), layout: vf ? 'value first' : 'label first'}];
+      ch.forEach(c => { if (surfaceLike(c)) { bump(S.surf, bgHex(c)); S.radius.push(parseFloat(cs(c).borderTopLeftRadius) || 0); if (/\d+px \d+px (1[4-9]|[2-9]\d)px/.test(cs(c).boxShadow)) S.glow++; } });
+      COUNT++; S.captured++;
+      return surf ? [boxItem(el, [item], false)] : [item];
+    }
+    if (ch.length >= 2 && ch.length <= 12 && ch.every(c => isBtn(c) && txt(c).length < 32)) {
+      COUNT++; S.captured++;
+      const pill = ch.every(c => (parseFloat(cs(c).borderTopLeftRadius) || 0) >= c.getBoundingClientRect().height / 2 - 2);
+      if (ch.length === 2 && !pill) return [['buttons', {left: clip(txt(ch[0]), 24), right: clip(txt(ch[1]), 24)}]];
+      if (pill || ch.length > 3) return [['chips', {items: ch.map(c => clip(txt(c), 18).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), active: activeIdx(ch) + 1}]];
+      return [['seg', {items: ch.map(c => clip(txt(c), 18).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), active: activeIdx(ch) + 1}]];
+    }
+    if (ch.length >= 3 && !horizontal(ch) && similar(ch) && ch.every(c => txt(c).length < 160 && !c.querySelector('input,select,textarea,table,button'))) {
+      COUNT++; S.captured++;
+      const lead = ch.filter(c => c.querySelector('img,svg') || /avatar|icon|av\b/.test(c.innerHTML.slice(0, 300))).length > ch.length / 2 ? 'icon' : 'none';
+      const chev = ch.some(c => /›|❯|chevron/.test(c.innerHTML.slice(-400)));
+      const item = ['list', {items: ch.slice(0, 12).map(c => { const L = lines(c); return clip(L[0] || '', 40) + (L.length > 1 ? '|' + clip(L.slice(1).join(' · '), 60) : ''); }).join('\n'), lead, icon: 'file', chevron: chev}];
+      if (ch.length > 12) S.truncated++;
+      if (ch.every(surfaceLike)) { bump(S.surf, bgHex(ch[0])); S.radius.push(parseFloat(cs(ch[0]).borderTopLeftRadius) || 0); }
+      return surf ? [boxItem(el, [item], false)] : [item];
+    }
+    let sub = ch.flatMap(c => c.__dkItem ? [c.__dkItem] : conv(c, depth + 1, root));
+    if (!sub.length) return [];
+    sub = sub.reduce((acc, it) => { const last = acc[acc.length - 1]; if (it[0] === 'badges' && last && last[0] === 'badges') { last[1] = {items: last[1].items + ',' + it[1].items}; COUNT--; } else acc.push(it); return acc; }, []);
+    const row = (flexRow || gridRow) && ch.length >= 2 && ch.length <= 4 && ch.every(c => c.getBoundingClientRect().width < r.width * 0.85) && sub.length >= 2 && sub.length <= 6;
+    if (surf) { const bx = boxItem(el, sub, row); if (row && /space-between/.test(s.justifyContent)) bx[1].spread = true; return [bx]; }
+    if (row) return [['box', {style: 'plain', dir: 'row', pad: 0, gap: Math.round(parseFloat(s.columnGap) || parseFloat(s.gap) || 10) || 10, spread: /space-between/.test(s.justifyContent)}, sub]];
+    return sub;
+  }
+  /* page chrome: header & bottom navigation */
+  function findRoot() {
+    let best = null, bestA = 0;
+    for (const el of document.querySelectorAll('body *')) { if (!vis(el)) continue; const s = cs(el); if (!/(auto|scroll)/.test(s.overflowY)) continue; const r = el.getBoundingClientRect(), a = r.width * r.height; if (a > bestA && el.scrollHeight > el.clientHeight - 2) { best = el; bestA = a; } }
+    return best || document.querySelector('main,#main,#app') || document.body;
+  }
+  function findNav(root) {
+    const vh = innerHeight, cands = [...document.querySelectorAll('nav,[role=tablist],footer,body *')].filter(el => vis(el) && !root.contains(el) && !el.contains(root));
+    for (const el of cands) { const r = el.getBoundingClientRect(); const ch = kids(el); if (r.top > vh * 0.75 && ch.length >= 3 && ch.length <= 7 && ch.every(c => txt(c).length > 0 && txt(c).length < 20)) return el; }
+    return null;
+  }
+  function findHeader(root, nav) {
+    const cands = [...document.querySelectorAll('header,body *')].filter(el => vis(el) && !root.contains(el) && !el.contains(root) && (!nav || !nav.contains(el)));
+    return cands.find(el => { const r = el.getBoundingClientRect(); return r.top < 60 && r.height > 30 && r.height < 120 && r.width > innerWidth * 0.8 && txt(el); }) || null;
+  }
+  function headerItem(h) {
+    if (!h) return null;
+    const btns = [...h.querySelectorAll('button,[role=button],a')].filter(vis);
+    const titleEl = [...h.querySelectorAll('*')].filter(e => vis(e) && !btns.some(b => b.contains(e) || e.contains(b)) && txt(e)).sort((a, b) => txt(b).length - txt(a).length)[0] || h;
+    const right = btns.map(b => clip(txt(b) || b.getAttribute('aria-label') || '', 10)).filter(Boolean);
+    return ['appbar', {title: clip(txt(titleEl), 30), left: 'none', right: right[right.length - 1] || 'none', right2: right[right.length - 2] || 'none'}, null, {_bg: bgHex(h)}];
+  }
+  function navItem(nav, activeI) {
+    const ch = kids(nav); const labels = ch.map(c => clip(txt(c), 14));
+    return ['tabbar', {items: labels.join(','), icons: labels.map(iconFor).join(','), active: (activeI ?? activeIdx(ch)) + 1}];
+  }
+  function cssVars() {
+    const out = {}, root = getComputedStyle(document.documentElement);
+    for (const ss of document.styleSheets) { let rules; try { rules = ss.cssRules; } catch (e) { continue; }
+      for (const r of rules) { if (r.selectorText && /(^|,)\s*:root\b/.test(r.selectorText)) for (const p of r.style) if (p.startsWith('--')) { const v = root.getPropertyValue(p).trim(); const probe = document.createElement('i'); probe.style.color = v; document.body.appendChild(probe); const h = blend(cs(probe).color, effBg(document.body)); probe.remove(); if (h && /^(#|rgb|hsl|color-mix|var)/.test(v)) out[p] = h; } } }
+    return out;
+  }
+  async function capture(name, root, header, nav, navI) {
+    COUNT = 0; 
+    root.scrollTop = 0; await sleep(60);
+    for (const ctl of root.querySelectorAll('input,select,textarea')) if (vis(ctl)) labelFor(ctl);
+    const body = conv(root, 0, root);
+    const items = [];
+    const hi = headerItem(header); if (hi) items.push(hi);
+    items.push(...body);
+    if (nav) items.push(navItem(nav, navI));
+    return {name, items, count: COUNT};
+  }
+  (async () => {
+    try {
+      await sleep(opts.settle || 900);
+      BODY_FS = parseFloat(cs(document.body).fontSize) || 16;
+      const root = findRoot(); ROOT_W = root.getBoundingClientRect().width || innerWidth;
+      const nav = findNav(root), header = findHeader(root, nav);
+      const tabs = nav ? kids(nav) : [];
+      const screens = [];
+      if (tabs.length) {
+        for (let i = 0; i < tabs.length; i++) {
+          const label = clip(txt(tabs[i]), 20) || 'Screen ' + (i + 1);
+          post({type: 'progress', text: `Capturing “${label}” (${i + 1}/${tabs.length})`});
+          tabs[i].click(); await sleep(opts.wait || 650);
+          screens.push(await capture(label, findRoot(), header, nav, i));
+        }
+        tabs[0].click();
+      } else {
+        post({type: 'progress', text: 'Capturing the screen'});
+        screens.push(await capture(document.title || 'Screen', root, header, null));
+      }
+      const b = cs(document.body);
+      post({type: 'done', data: {title: document.title, screens, vars: cssVars(), stats: S, errors: window.__dkErrors || [],
+        computed: {bg: effBg(root), text: hexOf(b.color), font: b.fontFamily, size: BODY_FS, width: Math.round(ROOT_W), hasNav: !!nav, hasHeader: !!header,
+          navActive: nav ? hexOf(cs(kids(nav)[0]).color) : null, headWeight: (() => { const h = document.querySelector('h1,h2,h3,.brand'); return h ? +cs(h).fontWeight : 700; })()}}});
+    } catch (e) { post({type: 'error', text: String(e && e.message || e)}); }
+  })();
+}
+function buildSrcdoc(html, scan, opts = {}) {
+  const shim = '<script>(' + DK_SHIM.toString() + ')();<\/script>';
+  let out = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + shim) : shim + html;
+  if (scan) out += '<script>(' + DK_SCANNER.toString() + ')(' + JSON.stringify(opts) + ');<\/script>';
+  return out;
+}
+/* ---------- turn a scan into a style ---------- */
+const cdist = (a, b) => { if (!hexOK(a) || !hexOK(b)) return 999; const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16); return Math.hypot((x >> 16 & 255) - (y >> 16 & 255), (x >> 8 & 255) - (y >> 8 & 255), (x & 255) - (y & 255)); };
+const topK = (o, n = 1) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+const median = a => { const b = [...a].filter(x => !isNaN(x)).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : null; };
+const satOf = h => { const n = parseInt(h.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; };
+function tokensFromScan(scan) {
+  const v = scan.vars || {}, c = scan.computed || {}, S = scan.stats || {};
+  const byName = re => { const k = Object.keys(v).find(n => re.test(n)); return k ? v[k] : null; };
+  const vivid = Object.values(v).filter(h => satOf(h) > 0.45);
+  const t = {...DEFAULT_TOKENS, look: 'modern', lookBy: {}};
+  t.bgColor = byName(/^--(bg0|bg|background|page)$/) || c.bg || '#111111';
+  t.text = byName(/^--(t1|text|fg|ink|text-?1)$/) || c.text || '#eeeeee';
+  t.muted = byName(/^--(t2|muted|text-?2|sub|subtle|text-dim)$/) || topK(S.text, 2).find(x => x !== t.text) || '#888888';
+  const surfs = topK(S.surf, 3).filter(x => cdist(x, t.bgColor) > 4);
+  t.surface = byName(/^--(bg2|surface|card|panel)$/) || surfs[0] || t.bgColor;
+  t.surface2 = byName(/^--(bg3|surface-?2|card-?2|raised)$/) || surfs[1] || t.surface;
+  t.border = topK(S.border, 1)[0] || byName(/^--(border2|border|line|stroke)$/) || t.surface2;
+  t.primary = byName(/^--(primary|accent|brand|teal|main)$/) || topK(S.btnBg, 1)[0] || c.navActive || vivid[0] || '#5b9dff';
+  t.secondary = byName(/^--(secondary|purple|violet|accent-?2)$/) || vivid.find(h => cdist(h, t.primary) > 80) || t.primary;
+  t.success = byName(/^--(success|green|ok)$/) || '#3ddc84';
+  t.warning = byName(/^--(warning|gold|amber|yellow|orange)$/) || '#ffb020';
+  t.danger = byName(/^--(danger|red|error)$/) || '#ef4444';
+  t.onPrimary = contrastOn(t.primary);
+  const r = median(S.radius); if (r !== null) t.radius = Math.round(Math.min(28, r));
+  const br = median(S.btnRadius), bh = median(S.btnH);
+  t.btn = br !== null && bh && br >= bh / 2 - 2 ? 'pill' : br !== null && br < 4 ? 'square' : 'rounded';
+  t.btnfill = S.grad >= 2 ? 'gradient' : 'solid';
+  t.shadow = S.glow >= 3 ? 4 : 1;
+  t.size = Math.round(Math.min(19, Math.max(13, c.size || 16)));
+  t.weight = Math.min(900, Math.max(400, Math.round((c.headWeight || 700) / 100) * 100));
+  const f = String(c.font || '').toLowerCase();
+  t.font = /jetbrains/.test(f) ? 'jetbrains' : /dm sans/.test(f) ? 'dmsans' : /playfair/.test(f) ? 'playfair' : /crimson/.test(f) ? 'crimson' : /mono/.test(f) ? 'mono' : /georgia|serif/.test(f) && !/sans/.test(f) ? 'serif' : 'system';
+  t.hfont = t.font;
+  const inBg = topK(S.inBg, 1)[0];
+  t.field = S.inUnder > S.inBorder ? 'underline' : inBg && cdist(inBg, t.surface2) < 12 && S.inBorder === 0 ? 'filled' : 'outlined';
+  t.tabs = 'icons'; t.appbar = 'clear'; t.card = 'outlined'; t.chip = 'soft';
+  return normTokens(t);
+}
+/* resolve scanner hints (_bg) into real appearance overrides */
+function finishItems(items, t) {
+  return items.map(([type, props, kids, ap]) => {
+    const it = {id: uid(), type, props: {...props}};
+    const a = {};
+    if (ap && ap._bg) {
+      if (type === 'box') {
+        if (cdist(ap._bg, t.primary) < 40) it.props.style = 'brand';
+        else if (cdist(ap._bg, t.surface) > 10 && cdist(ap._bg, t.bgColor) > 6) a.fill = ap._bg;
+        if (ap._accentEdge) { a.border = ap._accentEdge; }
+      } else if (type === 'button' && cdist(ap._bg, t.primary) > 40 && props.variant === 'primary') a.accent = ap._bg;
+    }
+    if (Object.keys(a).length) it.ap = a;
+    if (kids) it.children = finishItems(kids, t);
+    if (type === 'box' && it.children && !it.children.length) delete it.children;
+    return it;
+  });
+}
+/* ---------- run the scan ---------- */
+function runScan(html, device = 'phone', onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    const dev = DEVICES[device] || DEVICES.phone;
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.style.cssText = `position:fixed;left:-20000px;top:0;width:${dev.w}px;height:${dev.h}px;border:0;visibility:visible`;
+    const timer = setTimeout(() => { cleanup(); reject(new Error('The app took too long to render (30s). It may need network access or user interaction to start.')); }, 30000);
+    const onMsg = e => {
+      if (e.source !== f.contentWindow || !e.data || !e.data.dk) return;
+      if (e.data.type === 'progress') onProgress(e.data.text);
+      if (e.data.type === 'done') { cleanup(); resolve(e.data.data); }
+      if (e.data.type === 'error') { cleanup(); reject(new Error('Scanner error: ' + e.data.text)); }
+    };
+    const cleanup = () => { clearTimeout(timer); window.removeEventListener('message', onMsg); f.remove(); };
+    window.addEventListener('message', onMsg);
+    f.srcdoc = buildSrcdoc(html, true, {maxItems: 70, wait: 700, settle: 1000});
+    document.body.appendChild(f);
+  });
+}
+async function importApp(project = null) {
+  const file = await new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm,.txt,text/html,text/plain'; i.onchange = () => res(i.files[0] || null); i.click(); });
+  if (!file) return;
+  const html = await file.text();
+  if (!/<(html|body|div|script)/i.test(html)) return toast('That file doesn’t look like an HTML app', 3500);
+  const guess = (html.match(/<title>([^<]*)/i) || [, ''])[1].trim() || file.name.replace(/\.(html?|txt)$/i, '');
+  const device = await menu(`Import “${guess}” — screen size to run it at`, [{label: '📱 Phone (390 wide)', value: 'phone'}, {label: '📟 Tablet (820 wide)', value: 'tablet'}, {label: '🖥 Desktop / form (1200 wide)', value: 'desktop'}]);
+  if (!device) return;
+  const prog = document.createElement('div'); prog.className = 'toast'; prog.style.bottom = '50%'; prog.textContent = 'Starting the app in a sandbox…'; document.body.append(prog);
+  let scan;
+  try { scan = await runScan(html, device, t => prog.textContent = t); }
+  catch (e) { prog.remove(); return menu('Import failed', [{label: esc(e.message), value: null}]); }
+  prog.remove();
+  const t = tokensFromScan(scan);
+  // style
+  const style = {id: uid(), name: `${guess} (imported)`, desc: `Read from ${file.name} on ${new Date().toLocaleDateString()}`, builtin: false, source: file.name, tokens: t};
+  await gPut('styles', style); ST.styles.push(style);
+  // project
+  let p = project;
+  if (!p) {
+    const existing = ST.projects.find(x => x.name.toLowerCase() === guess.toLowerCase());
+    if (existing) { const ch = await menu(`A project named “${existing.name}” exists`, [{label: '➕ Add these screens to it', value: 'add'}, {label: '🆕 Create a separate project', value: 'new'}]); if (ch === 'add') p = existing; else if (!ch) return; }
+    if (!p) { p = {id: uid(), name: existing ? `${guess} (import ${new Date().toLocaleDateString()})` : guess, kind: 'pwa', device, styleId: style.id, desc: `Imported from ${file.name}.`, created: Date.now(), updated: Date.now()}; ST.projects.push(p); }
+  }
+  const keepStyle = !!ST.screens.find(x => x.projectId === p.id) || (project && project.styleId !== 'midnight');
+  if (!keepStyle) p.styleId = style.id;
+  p.sourceHtml = html; p.sourceName = file.name; p.sourceDevice = device; p.importedAt = Date.now(); p.updated = Date.now();
+  await gPut('projects', p);
+  // screens
+  const made = [];
+  for (const [i, s] of scan.screens.entries()) {
+    const sc = {id: uid(), projectId: p.id, name: s.name + ' (imported)', device: device === p.device ? null : device, styleId: keepStyle ? style.id : null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true};
+    await gPut('screens', sc); ST.screens.push(sc); made.push({sc, count: s.count});
+  }
+  p.importReport = importReport(scan, made.map(m => ({name: m.sc.name, count: allItems(m.sc.items).length, containers: allItems(m.sc.items).filter(x => x.type === 'box').length})));
+  await gPut('projects', p);
+  showImportReport(p);
+}
+async function rescan(p) {
+  if (!p.sourceHtml) return;
+  const prog = document.createElement('div'); prog.className = 'toast'; prog.style.bottom = '50%'; prog.textContent = 'Re-running the original…'; document.body.append(prog);
+  let scan; try { scan = await runScan(p.sourceHtml, p.sourceDevice || p.device, t => prog.textContent = t); } catch (e) { prog.remove(); return toast(e.message, 4000); }
+  prog.remove();
+  const t = effTokens(null, p);
+  const stamp = new Date().toLocaleDateString([], {month: 'short', day: 'numeric'});
+  const made = [];
+  for (const [i, s] of scan.screens.entries()) { const sc = {id: uid(), projectId: p.id, name: `${s.name} (scan ${stamp})`, device: null, styleId: null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true}; await gPut('screens', sc); ST.screens.push(sc); made.push(sc); }
+  p.importReport = importReport(scan, made.map(sc => ({name: sc.name, count: allItems(sc.items).length, containers: allItems(sc.items).filter(x => x.type === 'box').length}))); await touchProject(p);
+  showImportReport(p);
+}
+function importReport(scan, screens) {
+  const S = scan.stats || {};
+  const warn = [];
+  warn.push('Screens were captured by running the app in a sandbox with empty storage — they show its demo / first-run data, not your saved data.');
+  if (S.truncated) warn.push(`${S.truncated} long section${S.truncated === 1 ? ' was' : 's were'} shortened (lists/tables keep 12 rows; each screen keeps up to 70 objects).`);
+  if (scan.errors?.length) warn.push(`The app reported ${scan.errors.length} error${scan.errors.length === 1 ? '' : 's'} while running in the sandbox: ${scan.errors.slice(0, 2).map(esc).join(' · ')}`);
+  if (!scan.computed?.hasNav) warn.push('No bottom navigation was found, so only the first screen was captured.');
+  warn.push('Only the main tabs are captured. Sheets, dialogs, menus and states reached by tapping inside a screen are not.');
+  warn.push('Charts, canvases and custom graphics come in as labelled placeholders; custom SVG icons are swapped for the nearest DesignKit icon.');
+  warn.push('App logic, data and interactions are not imported — this is the visual layout to redesign. Use the Original tab to compare against the real thing.');
+  return {at: Date.now(), screens, warn, vars: Object.keys(scan.vars || {}).length, width: scan.computed?.width};
+}
+function showImportReport(p) {
+  const r = p.importReport; if (!r) return;
+  sheet(`<h4>✅ Imported ${esc(p.name)}</h4>
+    <div class="muted" style="margin-bottom:8px">${r.screens.length} screen${r.screens.length === 1 ? '' : 's'} · style “${esc(styleById(p.styleId).name)}” built from ${r.vars} CSS color variables and the rendered page.</div>
+    ${r.screens.map(s => `<div class="tk"><label>${esc(s.name)}</label><span class="muted">${s.count} objects · ${s.containers} containers</span></div>`).join('')}
+    <div class="apg-h" style="margin-top:12px">What to know</div>
+    <ul class="muted" style="margin:4px 0 12px;padding-left:18px;display:grid;gap:6px">${r.warn.map(w => `<li>${w}</li>`).join('')}</ul>
+    <div class="row"><button class="btn grow" id="irOpen">Open project</button><button class="btn ghost" id="irOrig">View original</button></div>`, (el, close) => {
+    $('#irOpen', el).onclick = () => { close(); go('#/p/' + p.id + '/screens'); };
+    $('#irOrig', el).onclick = () => { close(); go('#/p/' + p.id + '/original'); };
+  });
+}
+
+/* item tree helpers (containers can hold objects) */
+const walkItems = (items, fn, parent = null) => { for (const it of items) { fn(it, items, parent); if (it.children) walkItems(it.children, fn, it); } };
+const allItems = items => { const o = []; walkItems(items, it => o.push(it)); return o; };
+function findLoc(items, id, parent = null) { for (let i = 0; i < items.length; i++) { const it = items[i]; if (it.id === id) return {list: items, i, it, parent}; if (it.children) { const r = findLoc(it.children, id, it); if (r) return r; } } return null; }
+const isContainer = it => !!(it && CMP[it.type]?.container);
+const reId = it => { it.id = uid(); (it.children || []).forEach(reId); return it; };
+const mkItem = ([type, props, kids, ap]) => ({id: uid(), type, props: {...props}, ...(kids ? {children: kids.map(mkItem)} : {}), ...(ap ? {ap: {...ap}} : {})});
+function describeTree(items, depth = 0) {
+  return items.flatMap((it, i) => [`${'   '.repeat(depth)}${i + 1}. ${describeItem(it)}`, ...(it.children?.length ? describeTree(it.children, depth + 1) : isContainer(it) ? [`${'   '.repeat(depth + 1)}(empty)`] : [])]);
+}
+/* effective tokens: style + project color overrides + screen color overrides */
+function effTokens(sc, p) {
+  const base = styleById((sc && sc.styleId) || p.styleId).tokens;
+  const o = {...(p.over || {}), ...((sc && sc.over) || {})};
+  const t = {...base, ...o};
+  if (o.primary && !o.onPrimary) t.onPrimary = contrastOn(o.primary);
+  return t;
+}
+const OVER_KEYS = [['primary', 'Dominant / brand color', 'Buttons, active tabs, highlights, charts'], ['secondary', 'Secondary accent', 'Gradients, second chart color'],
+  ['bgColor', 'Page background', 'Behind everything'], ['surface', 'Cards & fields', 'Surfaces'], ['surface2', 'Surface alt', 'Headers, filled fields'], ['text', 'Text', 'Main text color']];
+const BRAND_PRESETS = ['#5b9dff', '#2f6fed', '#7c5cff', '#9D4EDD', '#00D9D9', '#00e5cc', '#22c55e', '#f59e0b', '#F0A500', '#ef4444', '#ff4f2e', '#ec4899', '#c9a84c', '#1B2B4B', '#111111'];
+const overDesc = o => Object.entries(o || {}).filter(([, v]) => hexOK(v)).map(([k, v]) => `${(OVER_KEYS.find(x => x[0] === k) || [, k])[1].toLowerCase()} ${v}`).join(', ');
+function colorSheet(target, title, baseTokens, onChange) {
+  target.over ||= {};
+  const o = target.over;
+  sheet(`<h4 class="row"><span class="grow">${esc(title)}</span><button class="btn sm" id="coOk">Done</button></h4>
+    <div class="muted" style="margin-bottom:8px">Overrides the style's colors here only. Untick to go back to the style.</div>
+    <div class="apg-h">Quick brand colors</div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin:6px 0 10px">${BRAND_PRESETS.map(c => `<button class="swb" data-preset="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
+    ${OVER_KEYS.map(([k, l, d]) => `<div class="tk"><label><input type="checkbox" data-en="${k}" ${hexOK(o[k]) ? 'checked' : ''}> ${l}<small>${d}</small></label><input type="color" data-co="${k}" value="${hexOK(o[k]) ? o[k] : baseTokens[k]}"><input class="hex" data-cohex="${k}" value="${hexOK(o[k]) ? o[k] : baseTokens[k]}"></div>`).join('')}
+    <button class="btn ghost sm" id="coReset" style="margin-top:12px">↺ Reset to style colors</button>`, (el, close, bg) => {
+    bg.classList.add('see'); el.classList.add('half');
+    const set = (k, v) => { if (v === null) delete o[k]; else o[k] = v; if (!Object.keys(o).length) delete target.over; onChange(); };
+    el.oninput = e => {
+      const f = e.target;
+      if (f.dataset.co) { set(f.dataset.co, f.value); el.querySelector(`[data-cohex="${f.dataset.co}"]`).value = f.value; el.querySelector(`[data-en="${f.dataset.co}"]`).checked = true; }
+      if (f.dataset.cohex && hexOK(f.value)) { set(f.dataset.cohex, f.value); el.querySelector(`[data-co="${f.dataset.cohex}"]`).value = f.value; el.querySelector(`[data-en="${f.dataset.cohex}"]`).checked = true; }
+      if (f.dataset.en) set(f.dataset.en, f.checked ? el.querySelector(`[data-co="${f.dataset.en}"]`).value : null);
+    };
+    el.onclick = e => {
+      const pr = e.target.closest('[data-preset]');
+      if (pr) { const v = pr.dataset.preset; set('primary', v); el.querySelector('[data-co="primary"]').value = v; el.querySelector('[data-cohex="primary"]').value = v; el.querySelector('[data-en="primary"]').checked = true; }
+      if (e.target.closest('#coReset')) { for (const k of Object.keys(o)) delete o[k]; delete target.over; onChange(); el.querySelectorAll('[data-en]').forEach(c => c.checked = false); el.querySelectorAll('[data-co],[data-cohex]').forEach(c => c.value = baseTokens[c.dataset.co || c.dataset.cohex]); }
+      if (e.target.closest('#coOk')) close();
+    };
+  });
+}
 
 /* screen editor state */
 const SE = {sc: null, p: null, sel: null, undo: [], saveT: null};
@@ -1373,35 +2161,45 @@ function viewScreen(id) {
     <button class="icon-btn" id="scMore">⋯</button></div></div>
   <div class="stage" id="stage"><div class="stage-in" id="stageIn"></div></div>`;
   const bar = document.createElement('div'); bar.className = 'bbar';
-  bar.innerHTML = `<button class="add" id="bAdd"><span class="g">＋</span>Add</button><button id="bUp"><span class="g">↑</span>Up</button><button id="bDown"><span class="g">↓</span>Down</button>
-    <button id="bEdit"><span class="g">✎</span>Edit</button><button id="bDup"><span class="g">⧉</span>Copy</button><button id="bDel"><span class="g">🗑</span>Delete</button><button id="bUndo"><span class="g">↶</span>Undo</button>`;
+  bar.innerHTML = `<button class="add" id="bAdd"><span class="g">＋</span>Add</button><button id="bEdit"><span class="g">✎</span>Edit</button><button id="bLook"><span class="g">🎨</span>Style</button>
+    <button id="bUp"><span class="g">↑</span>Up</button><button id="bDown"><span class="g">↓</span>Down</button><button id="bIn"><span class="g">⤵</span>Into</button><button id="bOut"><span class="g">⤴</span>Out</button>
+    <button id="bDup"><span class="g">⧉</span>Copy</button><button id="bDel"><span class="g">🗑</span>Delete</button><button id="bUndo"><span class="g">↶</span>Undo</button>`;
   document.body.append(bar);
   $('#scBack').onclick = () => go('#/p/' + p.id + '/screens');
   $('#scName').onclick = async () => { const n = await promptBox('Screen name', sc.name); if (n) { sc.name = n; saveScreen(); viewScreen(id); } };
   $('#scStyle').onclick = async () => {
-    const v = await pickStyle('Style for this screen', sc.styleId || p.styleId, `↩ Use project style (${esc(styleById(p.styleId).name)})`);
-    if (!v) return; sc.styleId = v === '__proj' ? null : v; saveScreen(); viewScreen(id);
+    const m = await menu('Style & colors', [{label: '🎨 Change style for this screen', value: 'style'}, {label: `🖌 Project colors${p.over ? ' (customized)' : ''}<div class="muted">Dominant color etc. for every screen in ${esc(p.name)}</div>`, value: 'pcol'},
+      {label: `🖌 This screen's colors${sc.over ? ' (customized)' : ''}<div class="muted">Override just this screen</div>`, value: 'scol'}]);
+    if (m === 'style') { const v = await pickStyle('Style for this screen', sc.styleId || p.styleId, `↩ Use project style (${esc(styleById(p.styleId).name)})`); if (!v) return; sc.styleId = v === '__proj' ? null : v; saveScreen(); viewScreen(id); }
+    if (m === 'pcol') colorSheet(p, `${p.name} colors (all screens)`, styleById(sc.styleId || p.styleId).tokens, () => { touchProject(p); renderStage(); });
+    if (m === 'scol') colorSheet(sc, `${sc.name} colors`, effTokens(null, p), () => { saveScreen(); renderStage(); });
   };
   $('#scMore').onclick = screenMenu;
   bar.onclick = e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    const i = sc.items.findIndex(x => x.id === SE.sel);
     if (b.id === 'bAdd') return addObject();
     if (b.id === 'bUndo') { if (SE.undo.length) { sc.items = JSON.parse(SE.undo.pop()); SE.sel = null; saveScreen(); renderStage(); } return; }
-    if (i < 0) return;
-    if (b.id === 'bEdit') return itemProps(sc.items[i]);
+    const loc = SE.sel && findLoc(sc.items, SE.sel); if (!loc) return;
+    const {list, i, it, parent} = loc;
+    if (b.id === 'bEdit') return itemProps(it, 'content');
+    if (b.id === 'bLook') return itemProps(it, 'appearance');
     snapS();
-    if (b.id === 'bUp' && i > 0) [sc.items[i - 1], sc.items[i]] = [sc.items[i], sc.items[i - 1]];
-    if (b.id === 'bDown' && i < sc.items.length - 1) [sc.items[i + 1], sc.items[i]] = [sc.items[i], sc.items[i + 1]];
-    if (b.id === 'bDup') { const c = JSON.parse(JSON.stringify(sc.items[i])); c.id = uid(); sc.items.splice(i + 1, 0, c); SE.sel = c.id; }
-    if (b.id === 'bDel') { sc.items.splice(i, 1); SE.sel = null; }
+    if (b.id === 'bUp' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    if (b.id === 'bDown' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+    if (b.id === 'bIn' && isContainer(list[i - 1])) { list.splice(i, 1); (list[i - 1].children ||= []).push(it); toast('Moved into ' + (list[i - 1].props?.title || 'container')); }
+    if (b.id === 'bOut' && parent) { list.splice(i, 1); const pl = findLoc(sc.items, parent.id); pl.list.splice(pl.i + 1, 0, it); toast('Moved out of container'); }
+    if (b.id === 'bDup') { const c = reId(JSON.parse(JSON.stringify(it))); list.splice(i + 1, 0, c); SE.sel = c.id; }
+    if (b.id === 'bDel') { list.splice(i, 1); SE.sel = null; }
     saveScreen(); renderStage();
   };
   $('#stage').onclick = e => {
     const it = e.target.closest('[data-it]');
+    const open = document.querySelector('.sheet-bg.see');
+    if (open) { open.remove(); stageRoom(false); }
     if (!it) { SE.sel = null; return renderStage(); }
-    if (SE.sel === it.dataset.it) return itemProps(sc.items.find(x => x.id === SE.sel));
+    if (SE.sel === it.dataset.it && !open) return itemProps(findLoc(sc.items, SE.sel).it, IP_TAB);
     SE.sel = it.dataset.it; renderStage();
+    if (open && open.querySelector('[data-iptab]')) itemProps(findLoc(sc.items, SE.sel).it, IP_TAB); // panel follows the tapped object
   };
   renderStage();
 }
@@ -1412,48 +2210,38 @@ function renderStage() {
   const f = $('#stageIn').firstElementChild;
   f.style.transform = `scale(${s})`;
   $('#stageIn').style.width = dev.w * s + 'px'; $('#stageIn').style.height = f.offsetHeight * s + 'px';
-  const has = !!SE.sel;
-  ['bUp', 'bDown', 'bEdit', 'bDup', 'bDel'].forEach(k => { const b = document.getElementById(k); if (b) b.disabled = !has; });
+  const loc = SE.sel && findLoc(sc.items, SE.sel), has = !!loc;
+  ['bUp', 'bDown', 'bEdit', 'bLook', 'bDup', 'bDel'].forEach(k => { const b = document.getElementById(k); if (b) b.disabled = !has; });
+  const bi = document.getElementById('bIn'), bo = document.getElementById('bOut');
+  if (bi) bi.disabled = !(loc && isContainer(loc.list[loc.i - 1]));
+  if (bo) bo.disabled = !(loc && loc.parent);
   const u = document.getElementById('bUndo'); if (u) u.disabled = !SE.undo.length;
 }
 window.addEventListener('resize', () => { if (location.hash.startsWith('#/screen/') && SE.sc) renderStage(); });
+function stageRoom(on) { const st = document.getElementById('stage'); if (st) st.style.paddingBottom = on ? '62vh' : ''; }
 const snapS = () => { SE.undo.push(JSON.stringify(SE.sc.items)); if (SE.undo.length > 60) SE.undo.shift(); };
 function saveScreen() { SE.sc.updated = Date.now(); clearTimeout(SE.saveT); SE.saveT = setTimeout(async () => { await gPut('screens', SE.sc); await touchProject(SE.p); }, 400); }
 function addObject() {
-  const t = styleById(SE.sc.styleId || SE.p.styleId).tokens;
-  sheet(`<h4>Add object</h4><div class="addlist">${GROUPS.map(g => `<div class="grp">${g}</div>${Object.entries(CMP).filter(([, c]) => c.g === g).map(([k, c]) =>
+  const t = effTokens(SE.sc, SE.p);
+  const into = SE.sel && findLoc(SE.sc.items, SE.sel);
+  sheet(`<h4>Add object</h4>${into ? `<div class="muted" style="margin:-6px 0 8px">${isContainer(into.it) ? `Goes <b>inside</b> the selected container` : `Goes right after the selected ${esc(CMP[into.it.type].n.toLowerCase())}`}${into.parent ? ' (inside its container)' : ''}. Tap empty space on the screen first to add at the end instead.</div>` : ''}<div class="addlist">${GROUPS.map(g => `<div class="grp">${g}</div>${Object.entries(CMP).filter(([, c]) => c.g === g).map(([k, c]) =>
     `<div class="addrow" data-add="${k}"><div class="mini">${pvOpen(t)}${c.h(c.d)}</div></div><b>${c.n}</b></div>`).join('')}`).join('')}</div>`,
   (el, close) => {
     el.onclick = e => {
       const r = e.target.closest('[data-add]'); if (!r) return;
       close(); snapS();
       const type = r.dataset.add, it = {id: uid(), type, props: {}};
-      const items = SE.sc.items, sel = items.findIndex(x => x.id === SE.sel);
-      let at = sel >= 0 ? sel + 1 : items.length;
-      if (sel < 0 && !CMP[type].bottom) { const b = items.findIndex(x => CMP[x.type]?.bottom || x.type === 'fab'); if (b >= 0) at = b; }
-      items.splice(at, 0, it); SE.sel = it.id; saveScreen(); renderStage();
-      setTimeout(() => document.querySelector(`[data-it="${it.id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'}), 50);
-      itemProps(it);
+      const loc = SE.sel && findLoc(SE.sc.items, SE.sel);
+      if (loc && isContainer(loc.it) && !CMP[type].bottom) (loc.it.children ||= []).push(it);
+      else if (loc) loc.list.splice(loc.i + 1, 0, it);
+      else { const items = SE.sc.items; let at = items.length; if (!CMP[type].bottom) { const b = items.findIndex(x => CMP[x.type]?.bottom || x.type === 'fab'); if (b >= 0) at = b; } items.splice(at, 0, it); }
+      SE.sel = it.id; saveScreen(); renderStage();
+      itemProps(it, CMP[type].props.length ? 'content' : 'appearance');
     };
   });
 }
-function itemProps(it) {
-  const c = CMP[it.type], p = {...c.d, ...it.props};
-  if (!c.props.length) return toast(c.n + ' has no settings');
-  snapS();
-  sheet(`<h4>${c.n}</h4>${c.props.map(([k, l, type, opts]) => {
-    const v = p[k];
-    if (type === 'bool') return `<label class="field row" style="gap:10px"><input type="checkbox" data-pk="${k}" ${v ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--accent)"> ${l}</label>`;
-    if (type === 'select') return `<div class="field"><label>${l}</label><select data-pk="${k}">${opts.map(o => `<option ${String(v) === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
-    if (type === 'textarea') return `<div class="field"><label>${l}</label><textarea data-pk="${k}" rows="4">${esc(v)}</textarea></div>`;
-    return `<div class="field"><label>${l}</label><input data-pk="${k}" ${type === 'number' ? 'type="number" inputmode="numeric"' : ''} value="${esc(v)}"></div>`;
-  }).join('')}<button class="btn" id="ipOk" style="width:100%">Done</button>`, (el, close) => {
-    el.oninput = e => { const f = e.target; if (!f.dataset.pk) return; it.props[f.dataset.pk] = f.type === 'checkbox' ? f.checked : f.type === 'number' ? +f.value : f.value; saveScreen(); renderStage(); };
-    $('#ipOk', el).onclick = close;
-  });
-}
 function screenExportHTML(sc, p) {
-  const st = styleById(sc.styleId || p.styleId);
+  const st = {...styleById(sc.styleId || p.styleId)}; st.tokens = effTokens(sc, p);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1466,20 +2254,23 @@ ${cssVarsBlock(st.tokens)}
 ${choicesBlock(st.tokens)}
 html,body{margin:0;min-height:100%}
 ${PV_CSS.trim()}
+${LOOK_CSS}
+.pv .it[data-align=left] .c-fab{margin-left:calc(var(--sp)*2);margin-right:auto}.pv .it[data-align=center] .c-fab{margin:0 auto}
 .pv-screen{min-height:100vh;max-width:${DEVICES[sc.device || p.device].w}px;margin:0 auto}
 </style>
 </head>
 <body class="pv" ${pvData(st.tokens)}>
 <div class="pv-screen">
-${sc.items.map(it => '  ' + itemHTML(it, false)).join('\n')}
+${sc.items.map(it => '  ' + itemHTML(it, false, st.tokens)).join('\n')}
 </div>
 </body>
 </html>`;
 }
 function screenHandoff(sc, p) {
-  const st = styleById(sc.styleId || p.styleId), dev = DEVICES[sc.device || p.device];
-  return [`# Screen mockup: ${sc.name} — ${p.name}`, `Style: ${st.name} · ${dev.n} (${dev.w}×${dev.h})`, '', 'Objects, top to bottom:',
-    ...sc.items.map((it, i) => `${i + 1}. ${describeItem(it)}`), '', 'Design tokens:', '```css', cssVarsBlock(st.tokens), choicesBlock(st.tokens), '```'].join('\n');
+  const st = {...styleById(sc.styleId || p.styleId)}, dev = DEVICES[sc.device || p.device]; st.tokens = effTokens(sc, p);
+  const ov = overDesc({...(p.over || {}), ...(sc.over || {})});
+  return [`# Screen mockup: ${sc.name} — ${p.name}`, `Style: ${st.name} · Design language: ${(LOOKS.find(x => x[0] === (st.tokens.look || 'modern')) || [, 'Modern'])[1]}${Object.entries(st.tokens.lookBy || {}).filter(([, v]) => v).map(([c, v]) => ` · ${CAT_NAMES[c]}: ${(LOOKS.find(x => x[0] === v) || [, v])[1]}`).join('')} · ${dev.n} (${dev.w}×${dev.h})`, ...(ov ? [`Color overrides: ${ov}`] : []), '', 'Objects, top to bottom (indented = inside a container):',
+    ...describeTree(sc.items), '', 'Design tokens:', '```css', cssVarsBlock(st.tokens), choicesBlock(st.tokens), '```'].join('\n');
 }
 async function screenMenu() {
   const {sc, p} = SE;
@@ -1492,7 +2283,7 @@ async function screenMenu() {
   if (v === 'handoff') { await navigator.clipboard.writeText(screenHandoff(sc, p)); toast('Copied — paste it into Claude'); }
   if (v === 'copyhtml') { await navigator.clipboard.writeText(screenExportHTML(sc, p)); toast('HTML copied'); }
   if (v === 'dl') download(new Blob([screenExportHTML(sc, p)], {type: 'text/html'}), `${p.name}-${sc.name}`.replace(/[^\w-]+/g, '_') + '.html');
-  if (v === 'dup') { const c = {...JSON.parse(JSON.stringify(sc)), id: uid(), name: sc.name + ' (copy)', created: Date.now(), updated: Date.now(), order: Date.now()}; c.items.forEach(i => i.id = uid()); await gPut('screens', c); ST.screens.push(c); go('#/screen/' + c.id); }
+  if (v === 'dup') { const c = {...JSON.parse(JSON.stringify(sc)), id: uid(), name: sc.name + ' (copy)', created: Date.now(), updated: Date.now(), order: Date.now()}; c.items.forEach(reId); await gPut('screens', c); ST.screens.push(c); go('#/screen/' + c.id); }
   if (v === 'del' && await menu(`Delete “${sc.name}”?`, [{label: 'Delete screen', value: true, danger: true}, {label: 'Cancel', value: false}])) {
     clearTimeout(SE.saveT); await gDel('screens', sc.id); ST.screens = ST.screens.filter(x => x.id !== sc.id); SE.sc = null; go('#/p/' + p.id + '/screens');
   }
