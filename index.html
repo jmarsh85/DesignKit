@@ -86,7 +86,7 @@ textarea{resize:vertical;min-height:60px}
 
 /* v0.7 nesting & colors */
 .pv-frame .slot{border:2px dashed #c58bff88;border-radius:10px;padding:14px;text-align:center;font-size:13px;color:#c58bff;background:#c58bff12}
-.pv-frame .it.ctr > .pad > .c-cont,.pv-frame .it.ctr > .c-cont{outline:1px dashed #c58bff55;outline-offset:2px}
+.pv-frame.edit .it.ctr > .pad > .c-cont,.pv-frame.edit .it.ctr > .c-cont{outline:1px dashed #c58bff55;outline-offset:2px}
 .pv-frame .it.sel.ctr{outline-style:dashed}
 .swb{width:34px;height:34px;border-radius:50%;border:2px solid #ffffff44;flex:none}
 .bbar{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.bbar::-webkit-scrollbar{display:none}
@@ -130,6 +130,21 @@ textarea{resize:vertical;min-height:60px}
 .hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 .scard{flex:none;width:170px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;cursor:pointer;display:grid;gap:8px;align-content:start}
+.oshots{display:flex;gap:10px;overflow-x:auto;padding:0 12px 30px}.oshots figure{margin:0;flex:0 0 46%}.oshots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}.oshots figcaption{font-size:12px;color:var(--muted);margin-top:4px;text-align:center}
+.dirs{display:grid;gap:12px;padding:0 12px 30px}
+.dcard{display:grid;grid-template-columns:42% 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;overflow:hidden}
+.dcard.cur{border-color:var(--accent)}
+.dprev{border-radius:10px;overflow:hidden;max-height:300px;background:#000;align-self:start}.dprev .th,.ccol .th{overflow:hidden;position:relative}.dprev .th > .pv-frame,.ccol .th > .pv-frame{transform-origin:top left;pointer-events:none;border-radius:0;box-shadow:none}
+.dinfo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.drank{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:12px;font-weight:700;flex:none}
+.dstars{display:inline-flex;gap:2px;font-size:18px;color:#ffffff30;cursor:pointer}.dstars b.on{color:#ffc94a}
+.dnote{font-size:13px;color:var(--muted);white-space:pre-wrap;max-height:4.5em;overflow:hidden}
+.icon-btn.sm{width:32px;height:32px;font-size:15px}.icon-btn:disabled,.btn:disabled{opacity:.35}
+.cmp{display:flex;gap:10px;padding:0 12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.ccol{flex:0 0 calc(50% - 5px);scroll-snap-align:start;min-width:0}.ccol .th{border-radius:10px;max-height:72vh;background:#000}
+.kopt{display:flex !important;gap:8px;align-items:flex-start;font-size:14px !important;color:var(--text) !important;padding:6px 0}.kopt input{margin-top:2px;flex:none;width:18px;height:18px;accent-color:var(--accent)}
+.kpre{white-space:pre-wrap;font-size:11px;max-height:60vh;overflow:auto;background:#0006;padding:10px;border-radius:10px}
+.field textarea{width:100%;box-sizing:border-box}
 .chip{flex:none;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#120b18;font-weight:600}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin:10px 12px}
@@ -198,7 +213,7 @@ textarea{resize:vertical;min-height:60px}
    DesignKit v0.1 — capture → markup → change requests → Notebook
    Own DB: designkit-db (sessions). Writes to notebook-db per SCHEMA.md.
    ========================================================= */
-const APP_VERSION = '0.8.0';
+const APP_VERSION = '0.10.0';
 const $ = (s, r = document) => r.querySelector(s);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -457,7 +472,7 @@ const pvData = t => CS_KEYS.map(k => `data-${k}="${esc(t[k])}"`).join(' ') + (+t
 const pvOpen = (t, cls = '', extra = '', id = '', look) => `<div ${id ? `id="${id}"` : ''} class="pv ${cls}" ${pvData(t)}${(look === undefined ? (t.look || 'modern') : look) ? ` data-look="${look === undefined ? (t.look || 'modern') : look}"` : ''} style="${esc(styleVars(t) + (extra ? ';' + extra : ''))}">`;
 const cssVarsBlock = t => ':root{\n  ' + styleVars(t).split(';').join(';\n  ') + ';\n}';
 const choicesBlock = t => `/* Design language: ${t.look || 'modern'}${Object.entries(t.lookBy || {}).filter(([, v]) => v).map(([c, v]) => `, ${c}=${v}`).join('')} · Component styles: ` + CS_KEYS.map(k => `${k}=${t[k]}`).join(', ') + ' */';
-const swatches = t => `<div class="sw5">${['bgColor', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => `<i style="background:${t[k]}"></i>`).join('')}</div>`;
+const swatches = t => `<div class="sw5">${[...new Set(['bgColor', 'surface', 'primary', 'secondary', 'success', 'warning', 'danger'].map(k => String(t[k]).toLowerCase()))].map(c => `<i style="background:${c}"></i>`).join('')}</div>`;
 
 /* ---------- Iconography ---------- */
 const ICONS = {
@@ -650,6 +665,7 @@ const PV_CSS = `
 .pv .c-cont .kids{display:flex;flex-direction:column}
 .pv .c-cont .kids.row{flex-direction:row;align-items:stretch}
 .pv .c-cont .kids.row > .it{flex:1;min-width:0}
+.pv .c-cont .kids.row.fit{align-items:center}.pv .c-cont .kids.row.fit > .it{flex:0 0 auto;min-width:0}.pv .c-cont .kids.row.f1 > .it:nth-child(1){flex:1 1 0}.pv .c-cont .kids.row.f2 > .it:nth-child(2){flex:1 1 0}.pv .c-cont .kids.row.f3 > .it:nth-child(3){flex:1 1 0}.pv .c-cont .kids.row.f4 > .it:nth-child(4){flex:1 1 0}.pv .c-cont .kids.row.f5 > .it:nth-child(5){flex:1 1 0}.pv .c-cont .kids.row.f6 > .it:nth-child(6){flex:1 1 0}
 .pv .c-cont .kids.row.spread{justify-content:space-between;align-items:center}.pv .c-cont .kids.row.spread > .it{flex:0 1 auto}
 .pv .c-cont .pad{padding:0}
 .pv .c-cont.s-brand{background:var(--primary);border-color:transparent;--text:var(--onPrimary);color:var(--onPrimary);--muted:color-mix(in srgb,var(--onPrimary) 72%,transparent);--surface:color-mix(in srgb,var(--onPrimary) 10%,transparent);--surface2:color-mix(in srgb,var(--onPrimary) 16%,transparent);--border:color-mix(in srgb,var(--onPrimary) 20%,transparent);box-shadow:var(--shadowE)}
@@ -696,7 +712,7 @@ const PV_CSS = `
 .pv .c-brand .wm{font-family:var(--hfont);font-weight:900;font-size:calc(var(--h1)*1.2);line-height:1.05;letter-spacing:-.02em}
 .pv .c-brand.f-gradient .wm{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pv .c-brand .acc{color:var(--secondary)}.pv .c-brand .acc.p{color:var(--primary)}
-.pv .c-brand .sb{font-size:.7em;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.pv .c-brand.z-header .wm{font-size:calc(var(--h3)*.95);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv .c-brand.z-header .sb{margin-top:1px;letter-spacing:.05em;font-size:.65em}.pv .c-brand.f-solid .wm{color:var(--primary)}.pv .c-brand .sb{font-size:.7em;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-top:6px}
 .pv .c-stat{min-width:0}
 .pv .c-stats.vf .c-stat{text-align:center;padding:calc(var(--sp)*2) var(--sp) calc(var(--sp)*1.5)}
 .pv .c-stats.vf .c-stat b{display:block;color:var(--primary);font-size:calc(var(--h2)*1.1);line-height:1.1}
@@ -713,7 +729,7 @@ const PV_CSS = `
 .pv[data-list=full] .c-list{margin:0 calc(var(--sp)*-2);border-radius:0;border-left:0;border-right:0}
 .pv[data-list=separated] .c-list{background:none;border:0;display:grid;gap:var(--sp);overflow:visible}
 .pv[data-list=separated] .c-li{background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
-.pv .c-tablewrap{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden}
+.pv .c-tablewrap{border:var(--bw) solid var(--border);border-radius:var(--r);overflow:hidden;overflow-x:auto}.pv .c-table.dense{font-size:.78em}.pv .c-table.dense th,.pv .c-table.dense td{padding-left:5px;padding-right:5px}
 .pv .c-table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.9em}
 .pv .c-table th{text-align:left;background:var(--surface2);color:var(--muted);font-weight:600;font-size:.85em}
 .pv .c-table th,.pv .c-table td{padding:calc(var(--sp)*1.1*var(--dn)) calc(var(--sp)*1.4);border-bottom:var(--bw) solid var(--border)}
@@ -787,6 +803,62 @@ const PV_CSS = `
 .pv .c-skel div{display:flex;gap:12px;align-items:center}
 .pv .c-skel i{display:block;height:.8em;border-radius:6px;background:linear-gradient(90deg,var(--surface2),color-mix(in srgb,var(--surface2) 60%,var(--surface)),var(--surface2))}
 .pv .c-skel .av{width:2.4em;height:2.4em;border-radius:50%;flex:none}
+/* v0.9 objects */
+.pv .c-upload{display:grid;gap:8px}
+.pv .c-upload .dz{display:flex;flex-direction:column;align-items:center;gap:4px;padding:calc(var(--sp)*2.5);border:2px dashed color-mix(in srgb,var(--primary) 45%,var(--border));border-radius:var(--r);background:color-mix(in srgb,var(--primary) 6%,transparent);text-align:center}
+.pv .c-upload .dz .ic{width:1.8em;height:1.8em;color:var(--primary)}.pv .c-upload small{color:var(--muted);font-size:.8em}
+.pv .c-upload .fl{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.75);font-size:.9em}
+.pv .c-upload .fl .ic:last-child{color:var(--muted)}.pv .grow{flex:1;min-width:0}
+.pv .c-otp{display:flex;gap:8px}
+.pv .c-otp span{flex:1;max-width:3em;aspect-ratio:.85;display:grid;place-items:center;font-size:1.4em;font-weight:700;background:var(--surface);border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.6)}
+.pv .c-otp span.on{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.pv .c-tags{flex-wrap:wrap;padding-top:6px;padding-bottom:6px;gap:6px}
+.pv .c-tags .tg{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--primary) 18%,transparent);color:var(--primary);font-size:.85em;font-weight:600}
+.pv .c-tags .tg i{font-style:normal;opacity:.7}.pv .c-tags .v{flex:1 0 4em}
+.pv .c-set .c-li{min-height:calc(var(--fs)*3*var(--dn))}.pv .c-set .c-li .ic{color:var(--muted)}
+.pv .c-kpi{display:flex;align-items:center;gap:12px}
+.pv .c-kpi .tx{display:grid;gap:2px;min-width:0}.pv .c-kpi small{color:var(--muted);font-size:.8em}.pv .c-kpi b{font-size:1.7em;font-weight:var(--hw);line-height:1.1}
+.pv .c-kpi em{font-style:normal;font-size:.78em;color:var(--muted)}.pv .c-kpi em.up{color:var(--success)}.pv .c-kpi em.down{color:var(--danger)}
+.pv .spk{flex:1;height:44px;min-width:60px;overflow:visible}.pv .spk polyline{fill:none;stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.pv .c-ring{display:flex;align-items:center;gap:14px;position:relative}
+.pv .c-ring svg{width:84px;height:84px;transform:rotate(-90deg);flex:none}.pv .c-ring circle{fill:none;stroke-width:10}
+.pv .c-ring .tr{stroke:var(--surface2)}.pv .c-ring .fg{stroke:var(--primary);stroke-linecap:round}
+.pv .c-ring .mid{position:absolute;left:0;width:84px;text-align:center;font-size:1.1em}.pv .c-ring .tx{display:grid;gap:2px}.pv .c-ring small{color:var(--muted);font-size:.8em}
+.pv .c-rate{display:flex;align-items:center;gap:8px}.pv .c-rate .st{display:flex;gap:2px;color:var(--warning)}
+.pv .c-rate .ic.on{fill:currentColor}.pv .c-rate .ic.off{color:var(--border)}.pv .c-rate small{color:var(--muted);font-size:.8em}
+.pv .c-tl > div{position:relative;padding:0 0 calc(var(--sp)*1.8) 26px;display:grid;gap:1px}
+.pv .c-tl > div::before{content:"";position:absolute;left:4px;top:.35em;width:12px;height:12px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);z-index:1}
+.pv .c-tl > div::after{content:"";position:absolute;left:10px;top:1.1em;bottom:-.2em;width:2px;background:var(--border)}
+.pv .c-tl > div:last-child::after{display:none}.pv .c-tl > div:last-child{padding-bottom:0}
+.pv .c-tl .done::before,.pv .c-tl .on::before{background:var(--primary);border-color:var(--primary)}.pv .c-tl .done::after{background:var(--primary)}
+.pv .c-tl .on::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 25%,transparent)}
+.pv .c-tl small{color:var(--muted);font-size:.8em}.pv .c-tl > div:not(.done):not(.on) b{color:var(--muted);font-weight:500}
+.pv .c-cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pv .c-cal .hd span{color:var(--muted);padding:0 8px}
+.pv .c-cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.88em}
+.pv .c-cal .g i{font-style:normal;color:var(--muted);font-size:.75em;padding-bottom:4px}
+.pv .c-cal .g span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;position:relative}
+.pv .c-cal .g span.on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.pv .c-cal .g span.mk::after{content:"";position:absolute;bottom:12%;width:4px;height:4px;border-radius:50%;background:var(--secondary)}
+.pv .c-media{padding:0;overflow:hidden}.pv .c-media .c-img{border-radius:0;border:0;position:relative;align-items:flex-start;justify-content:flex-start;padding:10px}
+.pv .c-media .bd{padding:calc(var(--sp)*1.5) calc(var(--sp)*2)}.pv .c-media h4{margin:0 0 2px}.pv .c-media p{margin:0;color:var(--muted);font-size:.9em}.pv .c-media small{display:block;margin-top:6px;font-size:.8em;color:var(--primary);font-weight:600}
+.pv .c-chat{display:grid;gap:10px}.pv .c-chat > div{display:flex;gap:8px;align-items:flex-end}
+.pv .c-chat p{margin:0;max-width:78%;padding:9px 13px;border-radius:calc(var(--r)*1.2) calc(var(--r)*1.2) calc(var(--r)*1.2) 4px;background:var(--surface2);font-size:.92em}
+.pv .c-chat p small{display:block;font-size:.75em;color:var(--muted);font-weight:600}
+.pv .c-chat .me{justify-content:flex-end}.pv .c-chat .me p{background:var(--primary);color:var(--onPrimary);border-radius:calc(var(--r)*1.2) calc(var(--r)*1.2) 4px calc(var(--r)*1.2)}
+.pv .c-chat .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:var(--bw) solid var(--border);font-size:.65em;font-weight:700;flex:none}
+.pv .c-frames{padding:calc(var(--sp)*1.25)}.pv .c-frames .nm{display:flex;justify-content:space-between;margin:0 2px 6px}.pv .c-frames .nm span{color:var(--primary);font-weight:800}
+.pv .c-frames .fr{display:grid;grid-template-columns:repeat(9,1fr) 1.4fr;border:var(--bw) solid var(--border);border-radius:calc(var(--r)*.5);overflow:hidden}
+.pv .c-frames .fr > div{display:grid;grid-template-rows:auto auto auto;text-align:center;border-left:var(--bw) solid var(--border);font-variant-numeric:tabular-nums}
+.pv .c-frames .fr > div:first-child{border-left:0}
+.pv .c-frames i{font-style:normal;font-size:.6em;color:var(--muted);background:var(--surface2);padding:1px 0}
+.pv .c-frames .mk{font-size:.72em;min-height:1.5em;padding-top:2px;color:var(--muted);white-space:nowrap}.pv .c-frames b{font-size:.85em;min-height:1.6em}
+.pv .c-menu{padding:6px;display:grid;max-width:240px;box-shadow:var(--shadowE)}
+.pv .c-menu > div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:calc(var(--r)*.6)}
+.pv .c-menu > div:first-child{background:var(--surface2)}.pv .c-menu .ic{color:var(--muted)}.pv .c-menu .dg,.pv .c-menu .dg .ic{color:var(--danger)}
+.pv .c-banner{display:flex;align-items:center;gap:10px;padding:calc(var(--sp)*1.25) calc(var(--sp)*1.75);border-radius:var(--r);background:var(--kc);color:#fff;font-size:.92em}
+.pv .c-banner b{padding:4px 12px;border-radius:999px;background:#ffffff2e;font-size:.9em}
+.pv .c-banner.k-brand{--kc:var(--primary);color:var(--onPrimary)}.pv .c-banner.k-info{--kc:color-mix(in srgb,var(--primary) 70%,#2563eb)}
+.pv .c-banner.k-success{--kc:var(--success);color:#062}.pv .c-banner.k-warning{--kc:var(--warning);color:#3a2600}.pv .c-banner.k-danger{--kc:var(--danger)}
 `;
 /* ---------- Design languages ("looks") ---------- */
 const LOOKS = [['modern', 'Modern'], ['flat', 'Flat'], ['skeuo', 'Skeuomorphic'], ['glass', 'Glass'], ['neu', 'Soft UI'], ['brutal', 'Brutalist'], ['wire', 'Wireframe']];
@@ -794,10 +866,10 @@ const LOOK_TIPS = {modern: 'Clean surfaces, subtle borders and shadows — today
   skeuo: 'Physical, tactile controls: glossy raised buttons, recessed fields, bevelled panels.', glass: 'Frosted, translucent panels over a colorful backdrop.',
   neu: 'Soft UI / neumorphism: objects extruded from the background with paired light & dark shadows.', brutal: 'Hard black outlines, square corners and offset block shadows.',
   wire: 'Grey dashed wireframe for early drafts — layout only, no styling decisions.'};
-const LOOK_CAT = {buttons: ['button', 'buttons', 'iconbtns', 'fab'], fields: ['input', 'textarea', 'dropdown', 'date', 'number', 'search', 'fieldrow', 'slider'],
-  controls: ['radios', 'checkbox', 'toggle', 'chips', 'seg', 'badges', 'progress', 'avatars'],
-  surfaces: ['box', 'card', 'panel', 'accordion', 'list', 'table', 'kv', 'stats', 'bars', 'line', 'donut', 'tiles', 'empty', 'image'],
-  bars: ['appbar', 'tabbar', 'drawer', 'crumbs', 'steps', 'pages'], overlays: ['alert', 'toast', 'modal', 'sheet', 'skeleton']};
+const LOOK_CAT = {buttons: ['button', 'buttons', 'iconbtns', 'fab'], fields: ['input', 'textarea', 'dropdown', 'date', 'number', 'search', 'fieldrow', 'slider', 'upload', 'otp', 'tags'],
+  controls: ['radios', 'checkbox', 'toggle', 'chips', 'seg', 'badges', 'progress', 'avatars', 'rating', 'ring'],
+  surfaces: ['box', 'card', 'panel', 'accordion', 'list', 'table', 'kv', 'stats', 'bars', 'line', 'donut', 'tiles', 'empty', 'image', 'settings', 'kpi', 'timeline', 'calendar', 'media', 'comment', 'frames'],
+  bars: ['appbar', 'tabbar', 'drawer', 'crumbs', 'steps', 'pages'], overlays: ['alert', 'toast', 'modal', 'sheet', 'skeleton', 'menu', 'banner']};
 const CAT_NAMES = {buttons: 'Buttons', fields: 'Text fields & inputs', controls: 'Toggles, checks, chips & tabs', surfaces: 'Cards, panels, lists & charts', bars: 'App bars & navigation', overlays: 'Alerts, dialogs & sheets'};
 const CAT_OF = {}; for (const [c, ts] of Object.entries(LOOK_CAT)) ts.forEach(x => CAT_OF[x] = c);
 const lookFor = (t, type, ov) => ov || (t.lookBy || {})[CAT_OF[type]] || t.look || 'modern';
@@ -896,6 +968,16 @@ function donut(items) {
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--surface2)" stroke-width="14"/>${items.map((x, i) => { const len = x.v / tot * C; const s = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${CHART_COLORS[i % 5]}" stroke-width="14" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"/>`; off += len; return s; }).join('')}
     <text x="50" y="54" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--text)">${Math.round(items[0]?.v / tot * 100) || 0}%</text></svg>`;
 }
+function spark(v) { const n = v.map(Number).filter(x => !isNaN(x)); if (n.length < 2) return ''; const lo = Math.min(...n), hi = Math.max(...n), r = hi - lo || 1;
+  const pts = n.map((x, i) => `${(i / (n.length - 1) * 100).toFixed(1)},${(36 - (x - lo) / r * 32).toFixed(1)}`).join(' ');
+  return `<svg class="spk" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`; }
+function bowlCum(frames) { // frames like X, 9/, 81, 7-, XX9 → running totals (null where not yet scorable)
+  const rolls = [], start = [];
+  frames.forEach(f => { start.push(rolls.length); let prev = 0; for (const ch of String(f).toUpperCase()) { let v = ch === 'X' ? 10 : ch === '/' ? 10 - prev : ch === '-' ? 0 : /\d/.test(ch) ? +ch : null; if (v === null) continue; rolls.push(v); prev = ch === 'X' || ch === '/' ? 0 : v; } });
+  let tot = 0; return frames.map((f, i) => { const k = start[i], a = rolls[k], b = rolls[k + 1], c = rolls[k + 2]; if (a === undefined) return null;
+    if (i === 9) { const t = rolls.slice(k).reduce((x, y) => x + y, 0); return tot += t; }
+    if (a === 10) { if (b === undefined || c === undefined) return null; return tot += 10 + b + c; }
+    if (b === undefined) return null; if (a + b === 10) { if (c === undefined) return null; return tot += 10 + c; } return tot += a + b; }); }
 const pairs = s => rows(s).map(r => { const [a, ...b] = r.split('|'); return [a.trim(), b.join('|').trim()]; });
 const CMP = {
   /* Navigation */
@@ -960,8 +1042,8 @@ const CMP = {
     h: p => `<div class="c-panel"><div class="ph">${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</div><div class="pb">${pairs(p.fields).map(([a, b]) => fld(a, inputBox(b, '', 'none'))).join('')}</div></div>`},
   box: {n: 'Container', g: 'Containers', container: 1, d: {title: '', style: 'card', dir: 'stack', gap: 12, pad: 16, edge: 'none', edgeColor: ''},
     props: [['title', 'Header (optional)'], ['style', 'Background', 'select', ['card', 'brand', 'tinted', 'inset', 'outline', 'plain']], ['dir', 'Layout', 'select', ['stack', 'row']], ['gap', 'Gap between objects (px)', 'number'], ['pad', 'Inner padding (px)', 'number'],
-      ['spread', 'Row: push items to the edges', 'bool'], ['edge', 'Accent edge', 'select', ['none', 'left', 'top']], ['edgeColor', 'Edge color (hex, blank = brand color)']],
-    h: (p, kids = '') => `<div class="c-cont s-${p.style} e-${p.edge || 'none'}" style="padding:${+p.pad || 0}px${/^#[0-9a-f]{6}$/i.test(p.edgeColor || '') ? ';--edge:' + p.edgeColor : ''}">${p.title ? `<div class="c-box-h">${esc(p.title)}</div>` : ''}<div class="kids ${p.dir === 'row' ? 'row' : ''} ${p.spread ? 'spread' : ''}" style="gap:${+p.gap || 0}px">${kids}</div></div>`},
+      ['spread', 'Row: push items to the edges', 'bool'], ['fill', 'Row: which object takes the spare width', 'select', ['equal', 'none', '1', '2', '3', '4', '5', '6']], ['edge', 'Accent edge', 'select', ['none', 'left', 'top']], ['edgeColor', 'Edge color — blank = brand color, or a hex, or: secondary, success, warning, danger']],
+    h: (p, kids = '') => `<div class="c-cont s-${p.style} e-${p.edge || 'none'}" style="padding:${+p.pad || 0}px${colOK(p.edgeColor) ? ';--edge:' + colV(p.edgeColor) : ''}">${p.title ? `<div class="c-box-h">${esc(p.title)}</div>` : ''}<div class="kids ${p.dir === 'row' ? 'row' : ''} ${p.spread ? 'spread' : ''} ${p.dir === 'row' && /^([1-6]|none)$/.test(p.fill || '') ? 'fit f' + p.fill : ''}" style="gap:${+p.gap || 0}px">${kids}</div></div>`},
   card: {n: 'Card', g: 'Containers', d: {title: 'League night', body: 'Thursday · 3 games · Lane 12', icon: 'none', accent: false},
     props: [['title', 'Title'], ['body', 'Body', 'textarea'], ['icon', 'Icon', 'select', ICON_OPT], ['accent', 'Accent edge', 'bool']],
     h: p => `<div class="c-card ${p.accent ? 'accent' : ''}"><h4>${p.icon !== 'none' ? ic(p.icon) : ''}${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`},
@@ -973,7 +1055,7 @@ const CMP = {
     props: [['items', 'Rows — Title|subtitle, one per line', 'textarea'], ['lead', 'Leading', 'select', ['icon', 'avatar', 'none']], ['icon', 'Row icon', 'select', ICON_OPT], ['chevron', 'Chevron', 'bool']],
     h: p => `<div class="c-list">${pairs(p.items).map(([a, b]) => `<div class="c-li">${p.lead === 'icon' ? `<span class="lead">${ic(p.icon)}</span>` : p.lead === 'avatar' ? `<span class="lead av">${esc(a.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span>` : ''}<div class="tx"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div>${p.chevron ? `<span class="ch">${ic('chevron')}</span>` : ''}</div>`).join('')}</div>`},
   table: {n: 'Table', g: 'Data display', d: {csv: 'Invoice,Date,Amount\nINV-2201,11/02,$1,240\nINV-2214,11/18,$865\nINV-2230,11/25,$2,410'}, props: [['csv', 'Rows — CSV, first row is the header', 'textarea']],
-    h: p => { const r = rows(p.csv).map(x => x.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)); return `<div class="c-tablewrap"><table class="c-table"><thead><tr>${(r[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }},
+    h: p => { const r = rows(p.csv).map(x => x.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/)); return `<div class="c-tablewrap"><table class="c-table ${(r[0] || []).length > 5 ? 'dense' : ''}"><thead><tr>${(r[0] || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }},
   kv: {n: 'Detail rows', g: 'Data display', d: {items: 'Vendor|Acme Supply Co\nInvoice|INV-2214\nAmount|$865.50\nStatus|Open'}, props: [['items', 'Rows — Label|value, one per line', 'textarea']],
     h: p => `<dl class="c-kv">${pairs(p.items).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`},
   stats: {n: 'Stat tiles', g: 'Data display', d: {items: 'Open|$12.4k|+4%\nPaid MTD|$88k\nOverdue|7', layout: 'label first'},
@@ -1008,6 +1090,45 @@ const CMP = {
     h: p => `<div class="c-sheet"><div class="hdl"></div><h4 class="c-h l3" style="margin-bottom:4px">${esc(p.title)}</h4><p class="c-p muted" style="margin-bottom:12px">${esc(p.body)}</p>${p.button ? `<button class="c-btn primary full">${esc(p.button)}</button>` : ''}</div>`},
   skeleton: {n: 'Loading skeleton', g: 'Feedback', d: {rows: 3}, props: [['rows', 'Rows', 'number']],
     h: p => `<div class="c-skel">${Array.from({length: Math.min(+p.rows || 1, 8)}, (_, i) => `<div><i class="av"></i><div style="flex:1;display:grid;gap:6px"><i style="width:${70 - i * 12}%"></i><i style="width:${45 + i * 8}%"></i></div></div>`).join('')}</div>`},
+  /* v0.9 objects */
+  upload: {n: 'File upload / dropzone', g: 'Form controls', d: {title: 'Drop a receipt here', sub: 'PDF or photo, up to 10 MB', icon: 'upload', files: 'receipt-1102.pdf|240 KB\nlane-photo.jpg|1.2 MB'},
+    props: [['title', 'Prompt'], ['sub', 'Hint'], ['icon', 'Icon', 'select', ICON_OPT], ['files', 'Attached files — name|size, one per line', 'textarea']],
+    h: p => `<div class="c-upload"><div class="dz">${ic(p.icon)}<b>${esc(p.title)}</b><small>${esc(p.sub)}</small></div>${pairs(p.files).map(([a, b]) => `<div class="fl">${ic('file')}<span class="grow">${esc(a)}</span><small>${esc(b)}</small>${ic('close')}</div>`).join('')}</div>`},
+  otp: {n: 'Code / PIN entry', g: 'Form controls', d: {label: 'Verification code', length: 6, value: '482'}, props: [['label', 'Label'], ['length', 'Digits', 'number'], ['value', 'Entered so far']],
+    h: p => { const n = Math.max(3, Math.min(8, +p.length || 6)), v = String(p.value || ''); return fld(p.label, `<div class="c-otp">${Array.from({length: n}, (_, i) => `<span class="${i === v.length ? 'on' : ''}">${esc(v[i] || '')}</span>`).join('')}</div>`); }},
+  tags: {n: 'Tag input / multi-select', g: 'Form controls', d: {label: 'Assigned to', items: 'James,Ana,AP team', placeholder: 'Add…'}, props: [['label', 'Label'], ['items', 'Selected (comma separated)'], ['placeholder', 'Placeholder']],
+    h: p => fld(p.label, `<div class="c-input c-tags">${L(p.items).map(t => `<span class="tg">${esc(t)}<i>×</i></span>`).join('')}<span class="v ph">${esc(p.placeholder)}</span></div>`)},
+  settings: {n: 'Settings group', g: 'Containers', d: {title: 'Notifications', items: 'Push alerts|on\nWeekly summary|off\nReminder time|7:00 PM\nSound|›'},
+    props: [['title', 'Group title (optional)'], ['items', 'Rows — Label|on / off / value / ›, one per line', 'textarea']],
+    h: p => `<div>${p.title ? `<div class="c-sec" style="margin:0 0 6px 4px">${esc(p.title)}</div>` : ''}<div class="c-list c-set">${pairs(p.items).map(([a, b]) => `<div class="c-li"><span class="grow">${esc(a)}</span>${b === 'on' || b === 'off' ? `<span class="c-toggle ${b === 'on' ? 'on' : ''}"></span>` : b === '›' || b === '>' ? ic('chevron') : `<span class="c-small">${esc(b)}</span>${ic('chevron')}`}</div>`).join('')}</div></div>`},
+  kpi: {n: 'KPI with sparkline', g: 'Data display', d: {label: 'Series average', value: '198', change: '+6 vs last month', trend: 'up', values: '181,186,184,190,193,191,198'},
+    props: [['label', 'Label'], ['value', 'Value'], ['change', 'Change text'], ['trend', 'Trend', 'select', ['up', 'down', 'flat']], ['values', 'Sparkline values (comma separated)']],
+    h: p => `<div class="c-card c-kpi"><div class="tx"><small>${esc(p.label)}</small><b>${esc(p.value)}</b><em class="${p.trend}">${p.trend === 'up' ? '▲ ' : p.trend === 'down' ? '▼ ' : ''}${esc(p.change)}</em></div>${spark(L(p.values))}</div>`},
+  ring: {n: 'Progress ring / gauge', g: 'Data display', d: {label: 'Strike rate', value: 42, sub: '21 of 50 frames'}, props: [['label', 'Label'], ['value', 'Percent', 'number'], ['sub', 'Detail']],
+    h: p => { const v = Math.max(0, Math.min(100, +p.value || 0)), C = 2 * Math.PI * 42; return `<div class="c-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" stroke-dasharray="${C * v / 100} ${C}"/></svg><div class="mid"><b>${v}%</b></div><div class="tx"><b>${esc(p.label)}</b><small>${esc(p.sub)}</small></div></div>`; }},
+  rating: {n: 'Star rating', g: 'Data display', d: {label: 'Lane conditions', value: 4, max: 5, count: '128 ratings'}, props: [['label', 'Label'], ['value', 'Stars', 'number'], ['max', 'Out of', 'number'], ['count', 'Detail']],
+    h: p => `<div class="c-rate">${p.label ? `<span class="grow">${esc(p.label)}</span>` : ''}<span class="st">${Array.from({length: Math.min(+p.max || 5, 10)}, (_, i) => ic('star', i < +p.value ? 'on' : 'off')).join('')}</span>${p.count ? `<small>${esc(p.count)}</small>` : ''}</div>`},
+  timeline: {n: 'Timeline / activity', g: 'Data display', d: {items: 'Invoice received|Nov 18 · 9:12 AM\nMatched to PO 45512|Nov 18 · 9:40 AM\nApproved by J. Marsh|Nov 19\nScheduled for payment|Nov 22', active: 3},
+    props: [['items', 'Events — Title|time, one per line', 'textarea'], ['active', 'Latest event #', 'number']],
+    h: p => `<div class="c-tl">${pairs(p.items).map(([a, b], i) => `<div class="${i + 1 < p.active ? 'done' : i + 1 == p.active ? 'on' : ''}"><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join('')}</div>`},
+  calendar: {n: 'Calendar month', g: 'Data display', d: {title: 'December 2026', start: 2, days: 31, selected: 16, marks: '2,9,23,30'},
+    props: [['title', 'Month title'], ['start', 'Weekday of the 1st (0 = Sun … 6 = Sat)', 'number'], ['days', 'Days in month', 'number'], ['selected', 'Selected day', 'number'], ['marks', 'Days with events (comma separated)']],
+    h: p => { const m = new Set(L(p.marks).map(Number)), st = Math.max(0, Math.min(6, +p.start || 0)), n = Math.max(28, Math.min(31, +p.days || 30));
+      return `<div class="c-card c-cal"><div class="hd"><span>‹</span><b>${esc(p.title)}</b><span>›</span></div><div class="g">${'SMTWTFS'.split('').map(d => `<i>${d}</i>`).join('')}${'<span></span>'.repeat(st)}${Array.from({length: n}, (_, i) => `<span class="${i + 1 == p.selected ? 'on' : ''} ${m.has(i + 1) ? 'mk' : ''}">${i + 1}</span>`).join('')}</div></div>`; }},
+  media: {n: 'Media card', g: 'Data display', d: {title: 'Storm Phaze II', sub: '15 lb · Pearl reactive', meta: 'Avg 204 · 38 games', badge: 'Main ball', height: 120},
+    props: [['title', 'Title'], ['sub', 'Subtitle'], ['meta', 'Footer detail'], ['badge', 'Badge (optional)'], ['height', 'Image height (px)', 'number']],
+    h: p => `<div class="c-card c-media"><div class="c-img" style="height:${+p.height || 120}px">${p.badge ? `<span class="c-badge k1">${esc(p.badge)}</span>` : 'Image'}</div><div class="bd"><h4>${esc(p.title)}</h4><p>${esc(p.sub)}</p>${p.meta ? `<small>${esc(p.meta)}</small>` : ''}</div></div>`},
+  comment: {n: 'Comments / chat', g: 'Data display', d: {items: 'Ana|Can you check the freight charge on INV-2214?\nme|Looks like a duplicate — I’ll request a credit memo.\nAna|Thanks!'},
+    props: [['items', 'Messages — Name|text, one per line (name “me” = your side)', 'textarea']],
+    h: p => `<div class="c-chat">${pairs(p.items).map(([a, b]) => a.toLowerCase() === 'me' ? `<div class="me"><p>${esc(b)}</p></div>` : `<div><span class="av">${esc(a.slice(0, 2).toUpperCase())}</span><p><small>${esc(a)}</small>${esc(b)}</p></div>`).join('')}</div>`},
+  frames: {n: 'Bowling scorecard', g: 'Data display', d: {name: 'One Punch', frames: 'X,9/,81,X,X,72,9/,X,8/,XX9'},
+    props: [['name', 'Bowler / team'], ['frames', 'Frames (comma separated: X, 9/, 81, 7-, 10th e.g. XX9)']],
+    h: p => { const fr = L(p.frames).slice(0, 10), cum = bowlCum(fr); return `<div class="c-card c-frames">${p.name ? `<div class="nm"><b>${esc(p.name)}</b><span>${cum.filter(x => x != null).pop() ?? ''}</span></div>` : ''}<div class="fr">${Array.from({length: 10}, (_, i) => `<div class="${i === 9 ? 'x10' : ''}"><i>${i + 1}</i><span class="mk">${esc((fr[i] || '').split('').join(' '))}</span><b>${cum[i] ?? ''}</b></div>`).join('')}</div></div>`; }},
+  menu: {n: 'Action menu / popover', g: 'Feedback', d: {items: 'Edit|edit\nDuplicate|grid\nShare|link\nDelete|trash'}, props: [['items', 'Actions — Label|icon, one per line', 'textarea']],
+    h: p => `<div class="c-card c-menu">${pairs(p.items).map(([a, b]) => `<div class="${/delete|remove/i.test(a) ? 'dg' : ''}">${ic(b || 'none')}<span>${esc(a)}</span></div>`).join('')}</div>`},
+  banner: {n: 'Banner / announcement', g: 'Feedback', d: {text: 'Week 12 scores are posted', action: 'View', kind: 'brand', icon: 'bell'},
+    props: [['text', 'Message'], ['action', 'Action label (optional)'], ['kind', 'Color', 'select', ['brand', 'info', 'success', 'warning', 'danger']], ['icon', 'Icon', 'select', ICON_OPT]],
+    h: p => `<div class="c-banner k-${p.kind}">${ic(p.icon)}<span class="grow">${esc(p.text)}</span>${p.action ? `<b>${esc(p.action)}</b>` : ''}</div>`},
   /* Typography */
   heading: {n: 'Heading', g: 'Typography', d: {text: 'Open invoices', level: '2', align: 'left'}, props: [['text', 'Text'], ['level', 'Size', 'select', ['1', '2', '3']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<h2 class="c-h l${p.level} al-${p.align}">${esc(p.text)}</h2>`},
@@ -1015,9 +1136,9 @@ const CMP = {
     props: [['text', 'Text', 'textarea'], ['tone', 'Tone', 'select', ['normal', 'muted', 'strong']], ['align', 'Align', 'select', ['left', 'center', 'right']]],
     h: p => `<p class="c-p ${p.tone} al-${p.align}">${esc(p.text)}</p>`},
   brand: {n: 'Brand wordmark', g: 'Typography', d: {text: 'BowlingDB', fill: 'gradient', split: '', accent: 'secondary', sub: 'v1.0', align: 'center'},
-    props: [['text', 'Name'], ['fill', 'Fill', 'select', ['gradient', 'two-tone', 'solid']], ['split', 'Two-tone: first part (e.g. Workout)'], ['accent', 'Two-tone accent', 'select', ['secondary', 'primary']], ['sub', 'Subtitle / version'], ['align', 'Align', 'select', ['center', 'left']]],
-    h: p => { const t = String(p.text || ''); const inner = p.fill === 'two-tone' && p.split && t.startsWith(p.split) ? `${esc(p.split)}<span class="acc ${p.accent === 'primary' ? 'p' : ''}">${esc(t.slice(p.split.length))}</span>` : esc(t);
-      return `<div class="c-brand al-${p.align} f-${p.fill}"><div class="wm">${inner}</div>${p.sub ? `<div class="sb">${esc(p.sub)}</div>` : ''}</div>`; }},
+    props: [['text', 'Name'], ['fill', 'Fill', 'select', ['gradient', 'two-tone', 'solid']], ['split', 'Two-tone: first part (e.g. Workout)'], ['accent', 'Two-tone accent', 'select', ['secondary', 'primary']], ['lead', 'Two-tone: accent on', 'select', ['second part', 'first part']], ['size', 'Size', 'select', ['display', 'header']], ['sub', 'Subtitle / version'], ['align', 'Align', 'select', ['center', 'left']]],
+    h: p => { const t = String(p.text || ''); const inner = p.fill === 'two-tone' && p.split && t.startsWith(p.split) ? (p.lead === 'first part' ? `<span class="acc ${p.accent === 'primary' ? 'p' : ''}">${esc(p.split)}</span>${esc(t.slice(p.split.length))}` : `${esc(p.split)}<span class="acc ${p.accent === 'primary' ? 'p' : ''}">${esc(t.slice(p.split.length))}</span>`) : esc(t);
+      return `<div class="c-brand al-${p.align} f-${p.fill} z-${p.size || 'display'}"><div class="wm">${inner}</div>${p.sub ? `<div class="sb">${esc(p.sub)}</div>` : ''}</div>`; }},
   section: {n: 'Section label', g: 'Typography', d: {text: 'This week'}, props: [['text', 'Text']], h: p => `<div class="c-sec">${esc(p.text)}</div>`},
   /* Iconography */
   icons: {n: 'Icon set', g: 'Iconography', d: {size: 'md'}, props: [['size', 'Size', 'select', ['sm', 'md', 'lg']]],
@@ -1080,26 +1201,30 @@ function itemHTML(it, editor = false, t = DEFAULT_TOKENS, parentLook = '') {
 const hexOK = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const contrastOn = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 160 ? '#111111' : '#ffffff'; };
 const has = v => v !== undefined && v !== null && v !== '';
+const TK_KEYS = ['primary', 'secondary', 'success', 'warning', 'danger', 'surface', 'surface2', 'border', 'text', 'muted', 'bgColor'];
+const TK_LABEL = {primary: 'brand color', secondary: 'secondary color', success: 'success color', warning: 'warning color', danger: 'danger color', surface: 'surface', surface2: 'raised surface', border: 'border color', text: 'text color', muted: 'muted text', bgColor: 'page background'};
+const colOK = x => hexOK(x) || TK_KEYS.includes(x);
+const colV = x => hexOK(x) ? x : TK_KEYS.includes(x) ? (x === 'bgColor' ? 'var(--bg)' : `var(--${x})`) : null;
 function apStyle(a, t) {
   const v = [];
   if (has(a.scale) && +a.scale !== 1) { const fs = t.size * a.scale, sc = t.scale; v.push(`--fs:${fs}px`, `font-size:${fs}px`, `--h1:${Math.round(fs * sc ** 3)}px`, `--h2:${Math.round(fs * sc ** 2)}px`, `--h3:${Math.round(fs * sc)}px`); }
-  if (hexOK(a.accent)) v.push(`--primary:${a.accent}`, `--onPrimary:${contrastOn(a.accent)}`);
+  if (colOK(a.accent)) v.push(`--primary:${colV(a.accent)}`, `--onPrimary:${contrastOn(hexOK(a.accent) ? a.accent : t[a.accent] || '#888888')}`);
   const sh = +a.shade || 0;
-  if (hexOK(a.fill) || sh) {
-    const b = hexOK(a.fill) ? a.fill : t.surface, b2 = hexOK(a.fill) ? `color-mix(in srgb,${a.fill} 86%,${t.text})` : t.surface2;
+  if (colOK(a.fill) || sh) {
+    const b = colOK(a.fill) ? colV(a.fill) : t.surface, b2 = colOK(a.fill) ? `color-mix(in srgb,${colV(a.fill)} 86%,${t.text})` : t.surface2;
     const m = c => sh ? `color-mix(in srgb,${c} ${100 - Math.abs(sh)}%,${sh > 0 ? '#fff' : '#000'})` : c;
     v.push(`--surface:${m(b)}`, `--surface2:${m(b2)}`);
   }
-  if (hexOK(a.text)) v.push(`--text:${a.text}`, `color:${a.text}`, `--muted:color-mix(in srgb,${a.text} 62%,transparent)`);
-  if (hexOK(a.border)) v.push(`--border:${a.border}`);
+  if (colOK(a.text)) v.push(`--text:${colV(a.text)}`, `color:${colV(a.text)}`, `--muted:color-mix(in srgb,${colV(a.text)} 62%,transparent)`);
+  if (colOK(a.border)) v.push(`--border:${colV(a.border)}`);
   if (has(a.radius)) v.push(`--r:${a.radius}px`);
   if (has(a.bw)) v.push(`--bw:${a.bw}px`);
   if (has(a.elev)) {
-    const e = +a.elev, gc = hexOK(a.accent) ? a.accent : t.primary;
+    const e = +a.elev, gc = colOK(a.accent) ? a.accent : t.primary;
     const glow = `0 0 0 1px color-mix(in srgb,${gc} 30%,transparent),0 0 22px color-mix(in srgb,${gc} 34%,transparent)`;
     v.push(`--shadow:${e >= 4 ? glow : SHADOWS[e]}`, `--shadowE:${e >= 4 ? glow : e === 0 ? 'none' : SHADOWS[Math.max(2, e)]}`);
   }
-  if (+a.glow > 0) v.push(`--gl:${a.glow}px`, `--glc:${hexOK(a.glowColor) ? a.glowColor : hexOK(a.accent) ? a.accent : t.primary}`);
+  if (+a.glow > 0) v.push(`--gl:${a.glow}px`, `--glc:${hexOK(a.glowColor) ? a.glowColor : colOK(a.accent) ? a.accent : t.primary}`);
   if (+a.mt) v.push(`margin-top:${a.mt}px`);
   if (+a.mb) v.push(`margin-bottom:${a.mb}px`);
   if (+a.x || +a.y) v.push('position:relative', `left:${+a.x || 0}px`, `top:${+a.y || 0}px`, 'z-index:3');
@@ -1328,6 +1453,7 @@ async function route() {
   if (a === 'style') return viewStyle(b, c || 'objects');
   if (a === 'p') return viewProject(b, c || 'screens');
   if (a === 'screen') return viewScreen(b);
+  if (a === 'compare') return viewCompare(b);
   return viewHome();
 }
 window.addEventListener('hashchange', () => { if ($('#editor').classList.contains('hidden')) route(); });
@@ -1364,7 +1490,7 @@ function viewHome() {
     <button id="hProj"><span class="g">＋</span>Project</button>
     <button id="hPaste"><span class="g">📋</span>Paste capture</button>
     <button id="hNew"><span class="g">🖼</span>Photos</button>
-    <button id="hImport"><span class="g">⬇</span>Import app</button>
+    <button id="hImport"><span class="g">⬇</span>Import</button>
     <button id="hStyles"><span class="g">🎨</span>Styles</button>
   </div>
   <div class="section-h">Projects</div>
@@ -1555,17 +1681,21 @@ function viewProject(id, tab) {
   const st = styleById(p.styleId), screens = projScreens(p), caps = projCaptures(p);
   const browse = S_BROWSE[p.id] || p.styleId;
   let body = '';
-  if (tab === 'screens') body = `<div class="shots" id="shots">${screens.map(sc => `<div class="shot" data-screen="${sc.id}"><div class="th" data-w="${DEVICES[sc.device || p.device].w}">${screenFrame(sc, p, false)}</div>
-      <div class="nm"><b>${esc(sc.name)}</b><div class="muted">${DEVICES[sc.device || p.device].n}${sc.styleId ? ' · ' + esc(styleById(sc.styleId).name) : ''}</div></div></div>`).join('')}
+  const sortP = !!S_SORT[p.id], shown = sortP ? byPriority(screens) : screens;
+  if (tab === 'screens') body = `${dupBanner(p)}<div class="row" style="margin:0 12px 8px;gap:6px"><span class="muted grow" style="font-size:13px">Order:</span><button class="chip ${sortP ? '' : 'on'}" data-sort="0">As built</button><button class="chip ${sortP ? 'on' : ''}" data-sort="1">By priority</button><button class="chip" id="bPack">🚀 Build pack</button></div>
+      <div class="shots" id="shots">${shown.map(sc => `<div class="shot" data-screen="${sc.id}"><div class="th" data-w="${DEVICES[sc.device || p.device].w}">${screenFrame(sc, p, false)}</div>
+      <div class="nm"><b>${esc(sc.name)}</b><div class="muted">${DEVICES[sc.device || p.device].n}${sc.styleId ? ' · ' + esc(styleById(sc.styleId).name) : ''}</div><div>${scBadges(sc)}<button class="badge b-none" data-prio="${sc.id}" style="border:0">${sc.priority || sc.notes ? '✎' : '+ priority'}</button></div></div></div>`).join('')}
       <div class="shot add" id="newScreen">＋ New screen</div></div>`;
+  if (tab === 'directions') body = directionsBody(p);
   if (tab === 'objects') body = `<div class="muted" style="margin:0 12px 8px">Browse every object in each style, by category. When one fits the vision, apply it to the project.</div>
       <div class="chips hscroll" id="browse" style="padding:0 12px 8px">${ST.styles.map(s => `<button class="chip ${browse === s.id ? 'on' : ''}" data-b="${s.id}">${esc(s.name)}${s.id === p.styleId ? ' ✓' : ''}</button>`).join('')}</div>
       ${browse !== p.styleId ? `<div class="banner" style="display:flex;gap:10px;align-items:center"><span class="grow">Previewing <b>${esc(styleById(browse).name)}</b>. ${esc(p.name)} uses ${esc(st.name)}.</span><button class="btn sm" id="applyStyle">Use for project</button></div>` : ''}
       <div class="row" style="margin:0 12px 6px"><button class="btn ghost sm" id="openStyle">Foundations ›</button><button class="btn ghost sm" id="openComp">Component styles ›</button></div>
       ${groupChips(S_PGRP[p.id] || 'all')}${gallery(styleById(browse).tokens, S_PGRP[p.id] || 'all')}`;
   if (tab === 'original') body = p.sourceHtml ? `<div class="muted" style="margin:0 12px 8px">The real app from <b>${esc(p.sourceName || 'the imported file')}</b>, running in a sandbox. It's live: tap around to compare with your redesign. Nothing it does can touch DesignKit's data. Any data you enter here is thrown away when you leave.</div>
-      <div class="row" style="margin:0 12px 10px;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" id="oRescan">↻ Re-scan into new screens</button><button class="btn ghost sm" id="oReport">Import notes</button><button class="btn ghost sm" id="oReload">⟳ Restart app</button></div>
-      <div class="stage" style="min-height:0;padding:12px 8px 40px"><div class="stage-in" id="origIn"></div></div>`
+      <div class="row" style="margin:0 12px 10px;gap:6px;flex-wrap:wrap"><button class="btn ghost sm" id="oRescan">↻ Rescan</button><button class="btn ghost sm" id="oReport">Import notes</button><button class="btn ghost sm" id="oReload">⟳ Restart app</button></div>
+      <div class="stage" style="min-height:0;padding:12px 8px 20px"><div class="stage-in" id="origIn"></div></div>
+      ${(p.sourceShots || []).length ? `<div class="muted" style="margin:4px 12px 6px">Screenshots taken at import (${p.sourceShots.length}). These can go into a Build pack so Claude sees the original next to your redesign.</div><div class="oshots hscroll">${p.sourceShots.map(sh => `<figure><img src="${sh.png}" alt=""><figcaption>${esc(sh.name)}</figcaption></figure>`).join('')}</div>` : `<div class="muted" style="margin:4px 12px 30px">No screenshots of the original yet. Rescan to take them.</div>`}`
     : `<div class="empty">No original app attached to this project.<br><br><button class="btn" id="oImport">⬇ Import an HTML app</button></div>`;
   if (tab === 'captures') body = `<div class="hero" style="grid-template-columns:1fr 1fr;margin-top:0"><button class="btn" id="cPaste">📋 Paste screenshot</button><button class="btn ghost" id="cPhoto" style="border-radius:14px">🖼 From Photos</button></div>
       ${isIOS && isStandalone ? `<div class="muted" style="margin:0 12px 10px">${nbMissingMsg()}</div>` : ''}
@@ -1577,7 +1707,7 @@ function viewProject(id, tab) {
   ${p.desc ? `<div class="muted" style="margin:10px 12px 0">${esc(p.desc)}</div>` : ''}
   <div class="pcard" style="margin:10px 12px 0;cursor:default"><div class="row"><span class="grow"><span class="muted">Style</span> <b>${esc(st.name)}</b>${p.over ? ' <span class="badge b-warn">custom colors</span>' : ''}</span></div>${swatches(effTokens(null, p))}
     <div class="row"><button class="btn ghost sm grow" id="pStyle">Change style</button><button class="btn ghost sm grow" id="pColors">🎨 Colors</button></div></div>
-  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['objects', 'Design system'], ...(p.sourceHtml ? [['original', 'Original']] : []), ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="seg">${[['screens', `Screens · ${screens.length}`], ['directions', 'Schemas'], ['objects', 'Design system'], ...(p.sourceHtml ? [['original', 'Original']] : []), ['captures', `Captures · ${caps.length}`]].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
   ${body}`;
   $('.seg').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) location.replace('#/p/' + id + '/' + b.dataset.tab); };
   $('#pMore').onclick = () => projectMenu(p);
@@ -1585,8 +1715,12 @@ function viewProject(id, tab) {
   $('#pStyle').onclick = async () => { const v = await pickStyle('Style for ' + p.name, p.styleId); if (v) { p.styleId = v; delete S_BROWSE[p.id]; await touchProject(p); route(); } };
   if (tab === 'screens') {
     document.querySelectorAll('.th').forEach(th => { const f = th.firstElementChild; f.style.transform = `scale(${th.clientWidth / +th.dataset.w})`; });
-    $('#shots').onclick = e => { if (e.target.closest('#newScreen')) return newScreen(p); const c = e.target.closest('[data-screen]'); if (c) go('#/screen/' + c.dataset.screen); };
+    document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { S_SORT[p.id] = b.dataset.sort === '1'; route(); });
+    $('#bPack').onclick = () => buildPackSheet(p);
+    document.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => keepSet(p, b.dataset.keep));
+    $('#shots').onclick = e => { const pr = e.target.closest('[data-prio]'); if (pr) return screenBuildSheet(ST.screens.find(x => x.id === pr.dataset.prio), p, () => { const y = scrollY; route().then(() => scrollTo(0, y)); }); if (e.target.closest('#newScreen')) return newScreen(p); const c = e.target.closest('[data-screen]'); if (c) go('#/screen/' + c.dataset.screen); };
   }
+  if (tab === 'directions') wireDirections(p);
   if (tab === 'objects') {
     $('#browse').onclick = e => { const b = e.target.closest('[data-b]'); if (b) { S_BROWSE[p.id] = b.dataset.b; const y = scrollY; route().then(() => scrollTo(0, y)); } };
     document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { S_PGRP[p.id] = b.dataset.grp; const y = scrollY; route().then(() => scrollTo(0, y)); });
@@ -1615,11 +1749,14 @@ function viewProject(id, tab) {
     wireCaptures($('#capList'));
   }
 }
-const S_BROWSE = {}, S_PGRP = {};
+const S_BROWSE = {}, S_PGRP = {}, S_SORT = {};
 async function projectMenu(p) {
   const v = await menu(p.name, [{label: '✎ Edit details', value: 'edit'}, {label: '⬇ Import screens from an HTML app', value: 'import'}, ...(p.sourceHtml ? [{label: '↻ Re-scan the original app', value: 'rescan'}] : []),
-    {label: '📋 Copy project design brief', value: 'brief'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
+    {label: '🚀 Build pack for Claude<div class="muted">Everything needed to turn the mockups into code</div>', value: 'pack'}, {label: '📋 Copy short design brief', value: 'brief'},
+    {label: '💾 Save project file<div class="muted">Back up, or open it on another device</div>', value: 'file'}, {label: '🗑 Delete project', value: 'del', danger: true}]);
   if (v === 'import') return importApp(p);
+  if (v === 'pack') return buildPackSheet(p);
+  if (v === 'file') return saveProjectFile(p);
   if (v === 'rescan') return rescan(p);
   if (v === 'edit') { if (await projectForm(p)) route(); }
   if (v === 'brief') { await navigator.clipboard.writeText(projectBrief(p)); toast('Design brief copied — paste into Claude'); }
@@ -1665,9 +1802,9 @@ async function newScreen(p) {
 }
 function screenFrame(sc, p, editor) {
   const dev = DEVICES[sc.device || p.device], t = effTokens(sc, p);
-  return `${pvOpen(t, 'pv-frame', `width:${dev.w}px;min-height:${dev.h}px`, '', null)}<div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor, t)).join('')}</div></div>`;
+  return `${pvOpen(t, editor ? 'pv-frame edit' : 'pv-frame', `width:${dev.w}px;min-height:${dev.h}px`, '', null)}<div class="pv-screen" style="min-height:${dev.h}px">${sc.items.map(it => itemHTML(it, editor, t)).join('')}</div></div>`;
 }
-const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props}; const apx = apDesc(it.ap);
+const describeItem = it => { const c = CMP[it.type]; const p = {...c.d, ...it.props}; if (TK_KEYS.includes(p.edgeColor)) p.edgeColor = TK_LABEL[p.edgeColor]; const apx = apDesc(it.ap);
   return `${c.n} — ` + c.props.map(([k, l]) => p[k] === '' || p[k] === undefined ? null : `${l.split(' (')[0].split(' —')[0].toLowerCase()}: ${typeof p[k] === 'boolean' ? (p[k] ? 'yes' : 'no') : JSON.stringify(String(p[k]).replace(/\n/g, ' / '))}`).filter(Boolean).join(', ') + apx; };
 
 /* =========================================================
@@ -1774,7 +1911,7 @@ function DK_SCANNER(opts) {
     let title = '';
     if (sub[0] && (sub[0][0] === 'section' || (sub[0][0] === 'heading' && sub[0][1].level === '3'))) title = sub.shift()[1].text;
     const pad = Math.max(0, Math.min(32, Math.round(parseFloat(s.paddingLeft) || 12)));
-    return ['box', {title, style: b ? 'card' : 'outline', dir: row ? 'row' : 'stack', gap: Math.round(parseFloat(s.rowGap) || parseFloat(s.gap) || 10) || 10, pad, edge: edgeL ? 'left' : edgeT ? 'top' : 'none', edgeColor: edgeL ? hexOf(s.borderLeftColor) || '' : edgeT ? hexOf(s.borderTopColor) || '' : ''}, sub, b ? {_bg: b} : null];
+    return ['box', {title, style: b ? 'card' : 'outline', dir: row ? 'row' : 'stack', gap: Math.max(row ? 8 : 4, Math.round(parseFloat(row ? s.columnGap : s.rowGap) || parseFloat(s.gap) || 10) || 10), pad, edge: edgeL ? 'left' : edgeT ? 'top' : 'none', edgeColor: edgeL ? hexOf(s.borderLeftColor) || '' : edgeT ? hexOf(s.borderTopColor) || '' : ''}, sub, b ? {_bg: b} : null];
   }
   const radioSeen = new Set();
   function conv(el, depth = 0, root = null) {
@@ -1810,16 +1947,17 @@ function DK_SCANNER(opts) {
     if (isBadge(el) && !(el.tagName === 'BUTTON' && cs(el).cursor === 'pointer' && txt(el).length > 12)) return out(['badges', {items: clip(txt(el), 24).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')}]);
     if (isBtn(el)) { if (!txt(el)) return []; return out(btnItem(el)); }
     const ch = kids(el).filter(c => !consumed.has(c));
-    const horizontal = cc => cc.length > 1 && cc.every(c => Math.abs(c.getBoundingClientRect().top - cc[0].getBoundingClientRect().top) < 6);
+    const horizontal = cc => cc.length > 1 && cc.every(c => { const a = cc[0].getBoundingClientRect(), b = c.getBoundingClientRect(); return Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) * 0.5; });
     for (let i = 0; i < ch.length - 1; i++) { // a header row followed by a block of matching rows = one table
       const hc = kids(ch[i]);
-      const headOk = hc.length >= 3 && horizontal(hc) && hc.every(c => txt(c).length < 20 && kids(c).length <= 1 && !surfaceLike(c));
+      const headOk = hc.length >= 3 && horizontal(hc) && hc.every(c => txt(c).length < 20 && kids(c).length <= 1 && !surfaceLike(c)) && hc.filter(c => /\d/.test(txt(c))).length <= 1
+        && (() => { const nx = kids(ch[i + 1] || ch[i]); if (!nx.length) return false; const hit = hc.filter(h => { const a = h.getBoundingClientRect(); return nx.some(c => { const b = c.getBoundingClientRect(); return Math.abs(a.left - b.left) < 12 || Math.abs(a.right - b.right) < 12; }); }).length; return hit >= hc.length * 0.6; })();
       if (!headOk) continue;
-      let j = i + 1; while (j < ch.length && Math.abs(kids(ch[j]).length - hc.length) <= 1 && kids(ch[j]).length >= 3 && horizontal(kids(ch[j]))) j++;
+      let j = i + 1; while (j < ch.length && kids(ch[j]).length >= Math.max(3, hc.length - 3) && kids(ch[j]).length <= hc.length + 1 && horizontal(kids(ch[j]))) j++;
       if (j - i - 1 >= 2) { // header + sibling rows
         const rows = ch.slice(i + 1, j);
         COUNT++; S.captured++; if (rows.length > 12) S.truncated++;
-        const tb = ['table', {csv: [hc.map(c => clip(txt(c), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), ...rows.slice(0, 12).map(r => kids(r).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','))].join('\n')}];
+        const tb = ['table', {csv: [hc.map(c => clip(txt(c), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), ...rows.slice(0, 12).map(r => { const v = kids(r).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')); while (v.length < hc.length) v.push(''); return v.join(','); })].join('\n')}];
         rows.concat(ch[i]).forEach(x => consumed.add(x)); ch.splice(i, j - i, Object.assign(document.createElement('i'), {__dkItem: tb})); continue;
       }
       const rows = kids(ch[i + 1]);
@@ -1830,9 +1968,19 @@ function DK_SCANNER(opts) {
       }
     }
     if (isGridTable(ch)) {
-      COUNT++; S.captured++; if (ch.length > 13) S.truncated++;
-      const item = ['table', {csv: ch.slice(0, 13).map(c => kids(c).map(x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(',')).join('\n')}];
-      return el !== root && surfaceLike(el) ? [boxItem(el, [item], false)] : [item];
+      const cnt = ch.map(c => kids(c).length), mode = cnt.slice().sort((a, b) => cnt.filter(x => x === b).length - cnt.filter(x => x === a).length)[0];
+      let lead = 0; while (lead < ch.length && cnt[lead] !== mode) lead++;
+      const body = ch.slice(lead).filter(c => kids(c).length >= mode - 3 && kids(c).length <= mode && kids(c).length >= 2);
+      const multiLine = body.some(rw => kids(rw).some(c => lines(c).length > 1));
+      if (!multiLine && body.length >= 2) {
+        const cell = x => clip(txt(x), 22).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ');
+        const headLike = kids(body[0]).filter(c => /\d/.test(txt(c))).length <= 1;
+        const pre = ch.slice(0, lead).flatMap(c => conv(c, depth + 1, root));
+        COUNT++; S.captured++; if (body.length > 13) S.truncated++;
+        const item = ['table', {csv: [...(headLike ? [] : [Array(mode).fill('').join(',')]), ...body.slice(0, 13).map(c => { const v = kids(c).map(cell); while (v.length < mode) v.push(''); return v.join(','); })].join('\n')}];
+        const all = [...pre, item];
+        return el !== root && surfaceLike(el) ? [boxItem(el, all, false)] : all;
+      }
     }
     if (!ch.length || ch.every(inlineish)) { const t = txt(el); if (t) return out(textItem(el, t)); if (surfaceLike(el) && r.height > 40) return out(['image', {label: 'Graphic', height: Math.round(Math.min(r.height, 300))}]); return []; }
     const surf = el !== root && surfaceLike(el);
@@ -1853,7 +2001,7 @@ function DK_SCANNER(opts) {
       if (pill || ch.length > 3) return [['chips', {items: ch.map(c => clip(txt(c), 18).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), active: activeIdx(ch) + 1}]];
       return [['seg', {items: ch.map(c => clip(txt(c), 18).replace(/(\d),(\d)/g, '$1\u202F$2').replace(/,/g, ' ')).join(','), active: activeIdx(ch) + 1}]];
     }
-    if (ch.length >= 3 && !horizontal(ch) && similar(ch) && ch.every(c => txt(c).length < 160 && !c.querySelector('input,select,textarea,table,button'))) {
+    if (ch.length >= 3 && !horizontal(ch) && similar(ch) && ch.every(c => txt(c).length < 160 && !c.querySelector('input,select,textarea,table,button')) && ch.filter(c => kids(c).length >= 3 && horizontal(kids(c))).length <= ch.length / 2) {
       COUNT++; S.captured++;
       const lead = ch.filter(c => c.querySelector('img,svg') || /avatar|icon|av\b/.test(c.innerHTML.slice(0, 300))).length > ch.length / 2 ? 'icon' : 'none';
       const chev = ch.some(c => /›|❯|chevron/.test(c.innerHTML.slice(-400)));
@@ -1862,12 +2010,29 @@ function DK_SCANNER(opts) {
       if (ch.every(surfaceLike)) { bump(S.surf, bgHex(ch[0])); S.radius.push(parseFloat(cs(ch[0]).borderTopLeftRadius) || 0); }
       return surf ? [boxItem(el, [item], false)] : [item];
     }
-    let sub = ch.flatMap(c => c.__dkItem ? [c.__dkItem] : conv(c, depth + 1, root));
+    const rowish = (flexRow || gridRow || horizontal(ch)) && ch.length >= 2 && ch.length <= 6 && horizontal(ch) && ch.every(c => c.getBoundingClientRect().width < r.width * 0.85);
+    const merge = a => a.reduce((acc, it) => { const last = acc[acc.length - 1]; if (it[0] === 'badges' && last && last[0] === 'badges') { last[1] = {items: last[1].items + ',' + it[1].items}; COUNT--; } else acc.push(it); return acc; }, []);
+    let sub;
+    const gridCols = gridRow ? (s.gridTemplateColumns || '').trim().split(/\s+/).length : 0;
+    if (gridCols >= 2 && !rowish && ch.length <= 24) {
+      const vr = []; ch.forEach(c => { const t = c.getBoundingClientRect().top, g = vr.find(x => Math.abs(x.t - t) < 6); g ? g.c.push(c) : vr.push({t, c: [c]}); });
+      if (vr.some(g => g.c.length > 1)) {
+        sub = vr.sort((a, b) => a.t - b.t).flatMap(g => { const parts = g.c.map(c => merge(conv(c, depth + 1, root))).filter(k => k.length);
+          if (parts.length < 2) return parts.flat();
+          return [['box', {style: 'plain', dir: 'row', pad: 0, gap: Math.round(parseFloat(s.columnGap) || 10) || 10, spread: true}, parts.map(k => k.length === 1 ? k[0] : ['box', {style: 'plain', dir: 'stack', pad: 0, gap: 2}, k])]]; });
+        if (!sub.length) return [];
+        return surf ? [boxItem(el, sub, false)] : sub;
+      }
+    }
+    if (rowish) { // keep each column together so side-by-side layouts survive
+      sub = ch.map(c => { const k = c.__dkItem ? [c.__dkItem] : merge(conv(c, depth + 1, root)); if (k.length <= 1) return k[0];
+        const cs2 = cs(c); return ['box', {style: 'plain', dir: 'stack', pad: 0, gap: Math.round(parseFloat(cs2.rowGap) || 4) || 4, align: /center/.test(cs2.textAlign + cs2.alignItems) ? 'center' : ''}, k]; }).filter(Boolean);
+    } else sub = merge(ch.flatMap(c => c.__dkItem ? [c.__dkItem] : conv(c, depth + 1, root)));
     if (!sub.length) return [];
-    sub = sub.reduce((acc, it) => { const last = acc[acc.length - 1]; if (it[0] === 'badges' && last && last[0] === 'badges') { last[1] = {items: last[1].items + ',' + it[1].items}; COUNT--; } else acc.push(it); return acc; }, []);
-    const row = (flexRow || gridRow) && ch.length >= 2 && ch.length <= 4 && ch.every(c => c.getBoundingClientRect().width < r.width * 0.85) && sub.length >= 2 && sub.length <= 6;
-    if (surf) { const bx = boxItem(el, sub, row); if (row && /space-between/.test(s.justifyContent)) bx[1].spread = true; return [bx]; }
-    if (row) return [['box', {style: 'plain', dir: 'row', pad: 0, gap: Math.round(parseFloat(s.columnGap) || parseFloat(s.gap) || 10) || 10, spread: /space-between/.test(s.justifyContent)}, sub]];
+    const row = rowish && sub.length >= 2;
+    const fillIdx = (() => { if (!row || sub.length !== ch.length) return ''; const w = ch.map(c => c.getBoundingClientRect().width), mx = Math.max(...w), mn = Math.min(...w); if (mx < 80 && ch.length >= 3) return 'none'; if (mx / Math.max(mn, 1) <= 1.6) return ''; const letters = ch.map(c => (txt(c).match(/[A-Za-z]/g) || []).length), lm = Math.max(...letters); return String((lm > 2 ? letters.indexOf(lm) : w.indexOf(mx)) + 1); })();
+    if (surf) { const bx = boxItem(el, sub, row); if (row && /space-between/.test(s.justifyContent)) bx[1].spread = true; else if (fillIdx) bx[1].fill = fillIdx; return [bx]; }
+    if (row) return [['box', {style: 'plain', dir: 'row', pad: 0, gap: Math.max(8, Math.round(parseFloat(s.columnGap) || parseFloat(s.gap) || 10) || 10), spread: /space-between/.test(s.justifyContent), ...(fillIdx && !/space-between/.test(s.justifyContent) ? {fill: fillIdx} : {})}, sub]];
     return sub;
   }
   /* page chrome: header & bottom navigation */
@@ -1890,6 +2055,19 @@ function DK_SCANNER(opts) {
     const btns = [...h.querySelectorAll('button,[role=button],a')].filter(vis);
     const titleEl = [...h.querySelectorAll('*')].filter(e => vis(e) && !btns.some(b => b.contains(e) || e.contains(b)) && txt(e)).sort((a, b) => txt(b).length - txt(a).length)[0] || h;
     const right = btns.map(b => clip(txt(b) || b.getAttribute('aria-label') || '', 10)).filter(Boolean);
+    const brandEl = [...h.querySelectorAll('*')].find(e => vis(e) && !btns.some(b => b.contains(e)) && !e.children.length && txt(e).length > 1 && txt(e).length <= 16
+      && (/brand|logo|wordmark/i.test(e.className + ' ' + e.id) || ((c => { if (!c) return 0; const n = parseInt(c.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx ? (mx - mn) / mx : 0; })(hexOf(cs(e).color)) > 0.45 && e.parentElement && hexOf(cs(e.parentElement).color) !== hexOf(cs(e).color))));
+    if (brandEl || right.length > 2) {
+      const kidsH = [];
+      const tWrap = brandEl ? brandEl.parentElement : null;
+      const rest = brandEl ? txt(tWrap).replace(txt(brandEl), '').trim() : titleEl ? txt(titleEl) : '';
+      const isTwo = brandEl && rest && rest.length <= 28 && hexOf(cs(tWrap).color) !== hexOf(cs(brandEl).color);
+      if (brandEl) kidsH.push(isTwo ? ['brand', {text: txt(brandEl) + ' ' + rest, fill: 'two-tone', split: txt(brandEl), lead: 'first part', accent: 'primary', size: 'header', sub: '', align: 'left'}] : ['brand', {text: txt(brandEl), fill: 'solid', size: 'header', sub: rest, align: 'left'}]);
+      else if (rest) kidsH.push(['text', {text: clip(rest, 40), tone: 'strong', align: 'left'}]);
+      const bx = btns.filter(b => txt(b) || b.getAttribute('aria-label')).map(b => btnItem(b));
+      if (bx.length) kidsH.push(bx.length === 1 ? bx[0] : ['box', {style: 'plain', dir: 'row', pad: 0, gap: 6}, bx]);
+      return ['box', {style: 'plain', dir: kidsH.length > 1 ? 'row' : 'stack', spread: true, pad: 12, gap: 8}, kidsH, {_bg: bgHex(h)}];
+    }
     return ['appbar', {title: clip(txt(titleEl), 30), left: 'none', right: right[right.length - 1] || 'none', right2: right[right.length - 2] || 'none'}, null, {_bg: bgHex(h)}];
   }
   function navItem(nav, activeI) {
@@ -1913,6 +2091,26 @@ function DK_SCANNER(opts) {
     if (nav) items.push(navItem(nav, navI));
     return {name, items, count: COUNT};
   }
+  function snapshot(root) {
+    try {
+      const de = document.documentElement, bd = document.body, saved = [];
+      const chain = []; for (let e = root; e && e !== de; e = e.parentElement) chain.push(e); chain.push(de);
+      chain.forEach(e => { saved.push([e, e.getAttribute('style')]); e.style.setProperty('height', 'auto', 'important'); e.style.setProperty('max-height', 'none', 'important'); e.style.setProperty('overflow', 'visible', 'important'); });
+      const W = innerWidth, H = Math.min(4000, Math.max(innerHeight, de.scrollHeight, bd.scrollHeight, Math.ceil(root.getBoundingClientRect().bottom) + 90));
+      const clone = bd.cloneNode(true);
+      const liveF = bd.querySelectorAll('input,textarea,select'), cloneF = clone.querySelectorAll('input,textarea,select');
+      liveF.forEach((f, k) => { const c = cloneF[k]; if (!c) return; if (f.tagName === 'TEXTAREA') c.textContent = f.value; else if (f.tagName === 'SELECT') [...c.options].forEach((o, n) => o.selected = n === f.selectedIndex) || c.options[f.selectedIndex]?.setAttribute('selected', ''); else { c.setAttribute('value', f.value); if (f.checked) c.setAttribute('checked', ''); } });
+      saved.forEach(([e, st]) => st === null ? e.removeAttribute('style') : e.setAttribute('style', st));
+      clone.querySelectorAll('script,noscript,iframe,template').forEach(n => n.remove());
+      let css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+      css = css.replace(/:root\b/g, '.dk-root').replace(/(^|[\s,}>(])html(?=[\s.,:{\[>#)])/g, '$1.dk-root').replace(/(^|[\s,}>(])body(?=[\s.,:{\[>#)])/g, '$1.dk-body').replace(/\]\]>/g, '');
+      const ser = new XMLSerializer(), ea = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const attrs = e => [...e.attributes].filter(a => a.name !== 'class' && a.name !== 'style' && /^[a-z][\w:-]*$/i.test(a.name)).map(a => ` ${a.name}="${ea(a.value)}"`).join('');
+      const inner = [...clone.childNodes].map(n => ser.serializeToString(n)).join('');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" class="dk-root ${ea(de.className || '')}" style="${ea((de.getAttribute('style') || '') + ';width:' + W + 'px;height:' + H + 'px;overflow:hidden;position:relative')}"${attrs(de)}><style><![CDATA[${css}]]></style><div class="dk-body ${ea(bd.className || '')}" style="${ea((bd.getAttribute('style') || '') + ';margin:0;min-height:' + H + 'px')}"${attrs(bd)}>${inner}</div></div></foreignObject></svg>`;
+      return svg.length < 6e6 ? {svg, w: W, h: H} : null;
+    } catch (e) { return null; }
+  }
   (async () => {
     try {
       await sleep(opts.settle || 900);
@@ -1926,12 +2124,12 @@ function DK_SCANNER(opts) {
           const label = clip(txt(tabs[i]), 20) || 'Screen ' + (i + 1);
           post({type: 'progress', text: `Capturing “${label}” (${i + 1}/${tabs.length})`});
           tabs[i].click(); await sleep(opts.wait || 650);
-          screens.push(await capture(label, findRoot(), header, nav, i));
+          const scr = await capture(label, findRoot(), header, nav, i); if (opts.shots !== false) scr.shot = snapshot(findRoot()); screens.push(scr);
         }
         tabs[0].click();
       } else {
         post({type: 'progress', text: 'Capturing the screen'});
-        screens.push(await capture(document.title || 'Screen', root, header, null));
+        const scr = await capture(document.title || 'Screen', root, header, null); if (opts.shots !== false) scr.shot = snapshot(root); screens.push(scr);
       }
       const b = cs(document.body);
       post({type: 'done', data: {title: document.title, screens, vars: cssVars(), stats: S, errors: window.__dkErrors || [],
@@ -1985,16 +2183,23 @@ function tokensFromScan(scan) {
   return normTokens(t);
 }
 /* resolve scanner hints (_bg) into real appearance overrides */
+function tokenRef(hex, t, keys = ['primary', 'secondary', 'success', 'warning', 'danger']) {
+  if (!hexOK(hex)) return hex; let best = null, bd = 1e9;
+  for (const k of keys) { if (!hexOK(t[k])) continue; const d = cdist(hex, t[k]); if (d < bd) { bd = d; best = k; } }
+  return bd < 12 ? best : hex;
+}
 function finishItems(items, t) {
   return items.map(([type, props, kids, ap]) => {
     const it = {id: uid(), type, props: {...props}};
     const a = {};
+    if (type === 'box' && hexOK(it.props.edgeColor)) { const r = tokenRef(it.props.edgeColor, t); it.props.edgeColor = r === 'primary' ? '' : r; }
     if (ap && ap._bg) {
       if (type === 'box') {
         if (cdist(ap._bg, t.primary) < 40) it.props.style = 'brand';
-        else if (cdist(ap._bg, t.surface) > 10 && cdist(ap._bg, t.bgColor) > 6) a.fill = ap._bg;
-        if (ap._accentEdge) { a.border = ap._accentEdge; }
-      } else if (type === 'button' && cdist(ap._bg, t.primary) > 40 && props.variant === 'primary') a.accent = ap._bg;
+        else { const r = tokenRef(ap._bg, t, ['surface', 'bgColor', 'surface2', 'secondary', 'success', 'warning', 'danger']);
+          if (r === 'surface' || r === 'bgColor') {} else if (TK_KEYS.includes(r)) a.fill = r; else if (cdist(ap._bg, t.surface) > 10 && cdist(ap._bg, t.bgColor) > 6) a.fill = ap._bg; }
+        if (ap._accentEdge) { a.border = tokenRef(ap._accentEdge, t, ['primary', 'secondary', 'success', 'warning', 'danger', 'border']); }
+      } else if (type === 'button' && cdist(ap._bg, t.primary) > 40 && props.variant === 'primary') a.accent = tokenRef(ap._bg, t);
     }
     if (Object.keys(a).length) it.ap = a;
     if (kids) it.children = finishItems(kids, t);
@@ -2023,9 +2228,11 @@ function runScan(html, device = 'phone', onProgress = () => {}) {
   });
 }
 async function importApp(project = null) {
-  const file = await new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm,.txt,text/html,text/plain'; i.onchange = () => res(i.files[0] || null); i.click(); });
+  const file = await new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.htm,.txt,.json,.md,text/html,text/plain,application/json,text/markdown'; i.onchange = () => res(i.files[0] || null); i.click(); });
   if (!file) return;
   const html = await file.text();
+  const pj = /designkit-project/.test(html.slice(0, 400)) || /<!-- DESIGNKIT-PROJECT v1 -->/.test(html) ? parseProjectFile(html) : null;
+  if (pj) return importProjectFile(pj);
   if (!/<(html|body|div|script)/i.test(html)) return toast('That file doesn’t look like an HTML app', 3500);
   const guess = (html.match(/<title>([^<]*)/i) || [, ''])[1].trim() || file.name.replace(/\.(html?|txt)$/i, '');
   const device = await menu(`Import “${guess}” — screen size to run it at`, [{label: '📱 Phone (390 wide)', value: 'phone'}, {label: '📟 Tablet (820 wide)', value: 'tablet'}, {label: '🖥 Desktop / form (1200 wide)', value: 'desktop'}]);
@@ -2053,9 +2260,10 @@ async function importApp(project = null) {
   // screens
   const made = [];
   for (const [i, s] of scan.screens.entries()) {
-    const sc = {id: uid(), projectId: p.id, name: s.name + ' (imported)', device: device === p.device ? null : device, styleId: keepStyle ? style.id : null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true};
+    const sc = {id: uid(), projectId: p.id, name: s.name + ' (imported)', device: device === p.device ? null : device, styleId: keepStyle ? style.id : null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true, sourceTab: s.name + ' tab', status: 'draft'};
     await gPut('screens', sc); ST.screens.push(sc); made.push({sc, count: s.count});
   }
+  p.sourceVars = scan.vars || null; p.sourceTokens = {...t}; await storeShots(p, scan);
   p.importReport = importReport(scan, made.map(m => ({name: m.sc.name, count: allItems(m.sc.items).length, containers: allItems(m.sc.items).filter(x => x.type === 'box').length})));
   await gPut('projects', p);
   showImportReport(p);
@@ -2065,10 +2273,23 @@ async function rescan(p) {
   const prog = document.createElement('div'); prog.className = 'toast'; prog.style.bottom = '50%'; prog.textContent = 'Re-running the original…'; document.body.append(prog);
   let scan; try { scan = await runScan(p.sourceHtml, p.sourceDevice || p.device, t => prog.textContent = t); } catch (e) { prog.remove(); return toast(e.message, 4000); }
   prog.remove();
-  const t = effTokens(null, p);
+  const t = tokensFromScan(scan);
   const stamp = new Date().toLocaleDateString([], {month: 'short', day: 'numeric'});
+  const base = n => String(n || '').replace(/\s*\((imported|scan[^)]*)\)\s*$/i, '').trim().toLowerCase();
+  const existing = projScreens(p).filter(x => x.imported);
+  const how = existing.length ? await menu('Rescan — what about the current imported screens?', [
+    {label: '♻ Update them in place<div class="muted">Replaces their layout with the new capture. Keeps names, priority, status and build notes.</div>', value: 'replace'},
+    {label: '➕ Add a new set alongside<div class="muted">Keeps the old screens so you can compare, marked “(scan date)”.</div>', value: 'add'}]) : 'add';
+  if (!how) return;
   const made = [];
-  for (const [i, s] of scan.screens.entries()) { const sc = {id: uid(), projectId: p.id, name: `${s.name} (scan ${stamp})`, device: null, styleId: null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true}; await gPut('screens', sc); ST.screens.push(sc); made.push(sc); }
+  if (how === 'replace') {
+    for (const [i, s] of scan.screens.entries()) { let sc = existing.find(x => base(x.sourceTab) === base(s.name + ' tab').replace(/ tab$/, '') + ' tab' || base(x.name) === base(s.name) || base(x.sourceTab).replace(/ tab$/, '') === base(s.name));
+      if (sc) { sc.items = finishItems(s.items, t); sc.updated = Date.now(); sc.sourceTab = sc.sourceTab || s.name + ' tab'; sc.rescanned = Date.now(); }
+      else sc = {id: uid(), projectId: p.id, name: `${s.name} (imported)`, device: null, styleId: null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true, sourceTab: s.name + ' tab', status: 'draft'};
+      await gPut('screens', sc); if (!ST.screens.includes(sc)) ST.screens.push(sc); made.push(sc); }
+  } else
+  for (const [i, s] of scan.screens.entries()) { const sc = {id: uid(), projectId: p.id, name: `${s.name} (scan ${stamp})`, device: null, styleId: null, items: finishItems(s.items, t), order: Date.now() + i, created: Date.now(), updated: Date.now(), imported: true, sourceTab: s.name + ' tab'}; await gPut('screens', sc); ST.screens.push(sc); made.push(sc); }
+  p.sourceVars = scan.vars || null; p.sourceTokens = {...t}; await storeShots(p, scan);
   p.importReport = importReport(scan, made.map(sc => ({name: sc.name, count: allItems(sc.items).length, containers: allItems(sc.items).filter(x => x.type === 'box').length}))); await touchProject(p);
   showImportReport(p);
 }
@@ -2095,6 +2316,425 @@ function showImportReport(p) {
     $('#irOpen', el).onclick = () => { close(); go('#/p/' + p.id + '/screens'); };
     $('#irOrig', el).onclick = () => { close(); go('#/p/' + p.id + '/original'); };
   });
+}
+
+/* =========================================================
+   v0.9 — design directions, screen priority, Build pack, project files
+   ========================================================= */
+const DIR_ST = {chosen: ['Chosen', 'b-ok'], shortlist: ['Shortlist', 'b-warn'], exploring: ['Exploring', 'b-none'], parked: ['Parked', 'b-none']};
+const PRIO = {must: 'Must', should: 'Should', could: 'Could', later: 'Later'};
+const PRIO_RANK = {must: 0, should: 1, could: 2, later: 3};
+const SC_ST = {idea: 'Idea', draft: 'Draft', review: 'Review', ready: 'Ready'};
+const S_DIRSC = {};
+const stars = (n, attr = '') => `<span class="dstars" ${attr}>${[1, 2, 3, 4, 5].map(i => `<b data-star="${i}" class="${i <= (n || 0) ? 'on' : ''}">★</b>`).join('')}</span>`;
+const dirProject = (p, d) => ({...p, styleId: d.styleId, over: d.over || null});
+const dirTokens = (p, d) => effTokens(null, dirProject(p, d));
+function ensureDirs(p) {
+  if (!p.directions) p.directions = [];
+  if (!p.directions.length) p.directions.push({id: uid(), name: 'Current look', styleId: p.styleId, over: p.over ? {...p.over} : null, status: 'chosen', stars: 0, notes: '', created: Date.now()});
+  return p.directions;
+}
+function dirIsCurrent(p, d) { return d.styleId === p.styleId && JSON.stringify(d.over || {}) === JSON.stringify(p.over || {}); }
+function previewScreen(p) { const sc = projScreens(p); return sc.find(x => x.id === S_DIRSC[p.id]) || sc[0] || null; }
+function dirThumb(p, d, sc) {
+  if (!sc) return `<div class="muted" style="padding:20px;text-align:center">Add a screen to preview directions</div>`;
+  const pp = dirProject(p, d), s2 = {...sc, styleId: null};
+  return `<div class="th" data-w="${DEVICES[sc.device || p.device].w}">${screenFrame(s2, pp, false)}</div>`;
+}
+const scaleThumbs = (root = document) => root.querySelectorAll('.th').forEach(th => { const f = th.firstElementChild; if (!f) return; const k = th.clientWidth / +th.dataset.w; f.style.transform = `scale(${k})`; th.style.height = Math.round(f.offsetHeight * k) + 'px'; });
+
+function directionsBody(p) {
+  const dirs = ensureDirs(p), screens = projScreens(p), sc = previewScreen(p);
+  return `<div class="muted" style="margin:0 12px 8px">Each schema is a complete design system for this project: colors, type, shape, component styles and design language. Edit any of them, compare them on your real screens, rank them, then make one the project's look. The first is your top pick.</div>
+    <div class="row" style="margin:0 12px 8px;gap:8px"><button class="btn sm grow" id="dAdd">＋ New schema</button><button class="btn ghost sm grow" id="dCmp" ${dirs.length < 2 ? 'disabled' : ''}>⇆ Compare side by side</button></div>
+    ${screens.length > 1 ? `<div class="chips hscroll" id="dScr" style="padding:0 12px 8px">${screens.map(s => `<button class="chip ${sc && s.id === sc.id ? 'on' : ''}" data-s="${s.id}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <div class="dirs" id="dirs">${dirs.map((d, i) => { const t = dirTokens(p, d), cur = dirIsCurrent(p, d);
+      return `<div class="dcard ${cur ? 'cur' : ''}" data-d="${d.id}">
+        <div class="dprev">${dirThumb(p, d, sc)}</div>
+        <div class="dinfo">
+          <div class="row" style="gap:6px"><span class="drank">${i + 1}</span><b class="grow">${esc(d.name)}</b></div>
+          <div class="muted" style="font-size:13px">${esc(styleById(d.styleId).name)}${d.over ? ' · custom colors' : ''}</div>
+          <div><span class="badge ${DIR_ST[d.status || 'exploring'][1]}">${DIR_ST[d.status || 'exploring'][0]}</span>${cur ? ' <span class="badge b-ok">In use</span>' : ''}</div>
+          ${stars(d.stars, `data-rate="${d.id}"`)}
+          ${swatches(t)}
+          ${d.notes ? `<div class="dnote">${esc(d.notes)}</div>` : ''}
+          <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:auto">
+            <button class="icon-btn sm" data-act="up" ${i ? '' : 'disabled'}>↑</button><button class="icon-btn sm" data-act="down" ${i < dirs.length - 1 ? '' : 'disabled'}>↓</button>
+            <button class="btn ghost sm" data-act="edit" title="Name, status, notes">✎</button><button class="btn ghost sm" data-act="design">🎨 Edit design</button>${cur ? '' : `<button class="btn sm" data-act="use">Use</button>`}<button class="icon-btn sm" data-act="more">⋯</button>
+          </div>
+        </div></div>`; }).join('')}</div>`;
+}
+function wireDirections(p) {
+  scaleThumbs($('#dirs'));
+  const dirs = p.directions, save = async () => { await touchProject(p); const y = scrollY; await route(); scrollTo(0, y); };
+  $('#dScr') && ($('#dScr').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { S_DIRSC[p.id] = b.dataset.s; const y = scrollY; route().then(() => scrollTo(0, y)); } });
+  $('#dAdd').onclick = () => addDirection(p);
+  $('#dCmp').onclick = () => go('#/compare/' + p.id);
+  $('#dirs').onclick = async e => {
+    const card = e.target.closest('[data-d]'); if (!card) return; const i = dirs.findIndex(x => x.id === card.dataset.d), d = dirs[i];
+    const st = e.target.closest('[data-star]'); if (st) { d.stars = d.stars === +st.dataset.star ? 0 : +st.dataset.star; return save(); }
+    const a = e.target.closest('[data-act]')?.dataset.act;
+    if (a === 'up' && i > 0) { [dirs[i - 1], dirs[i]] = [dirs[i], dirs[i - 1]]; return save(); }
+    if (a === 'down' && i < dirs.length - 1) { [dirs[i + 1], dirs[i]] = [dirs[i], dirs[i + 1]]; return save(); }
+    if (a === 'edit') { if (await editDirection(p, d)) save(); return; }
+    if (a === 'use') return useDirection(p, d);
+    if (a === 'design') return editDirectionDesign(p, d);
+    if (a === 'more') return directionMenu(p, d, save);
+    if (e.target.closest('.dprev')) { const sc = previewScreen(p); if (sc) go('#/compare/' + p.id); }
+  };
+}
+async function useDirection(p, d) {
+  p.styleId = d.styleId; p.over = d.over ? {...d.over} : null; if (!p.over) delete p.over;
+  p.directions.forEach(x => { if (x.status === 'chosen' && x !== d) x.status = 'shortlist'; });
+  d.status = 'chosen'; const i = p.directions.indexOf(d); p.directions.splice(i, 1); p.directions.unshift(d);
+  await touchProject(p); toast(`${p.name} now uses “${d.name}”`); route();
+}
+async function addDirection(p) {
+  const v = await menu('New schema', [
+    {label: '🎨 Start from a style<div class="muted">Pick any style, then tweak its colors</div>', value: 'style'},
+    {label: '⧉ Copy of the current look<div class="muted">Same style and colors — change from there</div>', value: 'copy'},
+    {label: '🖌 Current style with new brand color<div class="muted">Quickest way to try color options</div>', value: 'color'}]);
+  if (!v) return;
+  const d = {id: uid(), name: '', styleId: p.styleId, over: p.over ? {...p.over} : null, status: 'exploring', stars: 0, notes: '', created: Date.now()};
+  if (v === 'style') { const sid = await pickStyle('Style to start the schema from', p.styleId); if (!sid) return; d.styleId = sid; d.over = null; d.name = styleById(sid).name; }
+  if (v === 'copy') d.name = 'Copy of current';
+  if (v === 'color') { const c = await menu('Brand color', BRAND_PRESETS.map(h => ({label: `<span style="display:inline-block;width:18px;height:18px;border-radius:5px;background:${h};vertical-align:-4px;margin-right:8px"></span>${h}`, value: h}))); if (!c) return; d.over = {...(d.over || {}), primary: c}; d.name = `${styleById(d.styleId).name} · ${c}`; }
+  ensureDirs(p).push(d); await touchProject(p);
+  if (await editDirection(p, d, true)) await touchProject(p);
+  route();
+}
+function editDirection(p, d, isNew) {
+  return new Promise(res => {
+    sheet(`<h4>${isNew ? 'New direction' : 'Edit direction'}</h4>
+      <div class="field"><label>Name</label><input id="dN" value="${esc(d.name)}" placeholder="e.g. Neon night, Calm daylight"></div>
+      <div class="field"><label>Status</label><div class="seg" id="dS" style="margin:0">${Object.entries(DIR_ST).map(([k, [l]]) => `<button data-v="${k}" class="${(d.status || 'exploring') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Rating</label>${stars(d.stars, 'id="dR" style="font-size:26px"')}</div>
+      <div class="field"><label>Why it works / what to change</label><textarea id="dT" rows="3" placeholder="Pros, cons, what you'd tweak">${esc(d.notes || '')}</textarea></div>
+      <div class="row" style="gap:8px"><button class="btn ghost grow" id="dSty">Style: ${esc(styleById(d.styleId).name)}</button><button class="btn ghost grow" id="dCol">🎨 Colors</button></div>
+      <button class="btn" id="dOk" style="width:100%;margin-top:10px">Save</button>`, (el, close, bg) => {
+      let ok = false, n = d.stars || 0, stt = d.status || 'exploring';
+      bg.addEventListener('closed', () => res(ok));
+      $('#dS', el).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; stt = b.dataset.v; el.querySelectorAll('#dS button').forEach(x => x.classList.toggle('on', x === b)); };
+      $('#dR', el).onclick = e => { const b = e.target.closest('[data-star]'); if (!b) return; n = n === +b.dataset.star ? 0 : +b.dataset.star; el.querySelectorAll('#dR b').forEach(x => x.classList.toggle('on', +x.dataset.star <= n)); };
+      $('#dSty', el).onclick = async () => { const sid = await pickStyle('Style for this direction', d.styleId); if (sid) { d.styleId = sid; $('#dSty', el).textContent = 'Style: ' + styleById(sid).name; } };
+      $('#dCol', el).onclick = () => { colorSheet(d, `${d.name || 'Direction'} colors`, styleById(d.styleId).tokens, () => {}); };
+      $('#dOk', el).onclick = () => { d.name = $('#dN', el).value.trim() || styleById(d.styleId).name; d.notes = $('#dT', el).value.trim(); d.stars = n;
+        if (stt === 'chosen' && d.status !== 'chosen') { ok = true; close(); return useDirection(p, d); }
+        d.status = stt; ok = true; close(); };
+    });
+  });
+}
+async function directionMenu(p, d, save) {
+  const v = await menu(d.name, [{label: '🎨 Edit this design system', value: 'design'}, {label: '⧉ Duplicate', value: 'dup'}, {label: '💾 Save as a reusable style', value: 'style'}, {label: '⇆ Compare', value: 'cmp'}, ...(p.directions.length > 1 ? [{label: '🗑 Remove direction', value: 'del', danger: true}] : [])]);
+  if (v === 'dup') { const c = {...JSON.parse(JSON.stringify(d)), id: uid(), name: d.name + ' (copy)', status: 'exploring', created: Date.now()}; p.directions.splice(p.directions.indexOf(d) + 1, 0, c); return save(); }
+  if (v === 'cmp') return go('#/compare/' + p.id);
+  if (v === 'design') return editDirectionDesign(p, d);
+  if (v === 'style') { const name = await promptBox('Name for the new style', d.name); if (!name) return; const s = {id: uid(), name, desc: `From ${p.name} direction “${d.name}”`, builtin: false, tokens: JSON.parse(JSON.stringify(dirTokens(p, d)))}; await gPut('styles', s); ST.styles.push(s); toast('Style saved to your library'); }
+  if (v === 'del') { if (dirIsCurrent(p, d) && d.status === 'chosen') return toast('That one is in use — choose another direction first', 3000); p.directions.splice(p.directions.indexOf(d), 1); return save(); }
+}
+/* side-by-side compare */
+const S_CMP = {};
+function viewCompare(pid) {
+  const p = ST.projects.find(x => x.id === pid); if (!p) return go('#/');
+  const dirs = ensureDirs(p), screens = projScreens(p), sc = previewScreen(p);
+  const sel = S_CMP[p.id] || (S_CMP[p.id] = new Set(dirs.filter(d => d.status === 'chosen' || d.status === 'shortlist').map(d => d.id).concat(dirs.slice(0, 2).map(d => d.id))));
+  const shown = dirs.filter(d => sel.has(d.id));
+  $('#home').innerHTML = `<div class="top"><div class="row"><button class="icon-btn" onclick="go('#/p/${p.id}/directions')">←</button><div class="grow"><div class="title">Compare directions</div><div class="muted">${esc(p.name)}${sc ? ' · ' + esc(sc.name) : ''}</div></div></div></div>
+    ${screens.length > 1 ? `<div class="chips hscroll" id="cScr" style="padding:10px 12px 4px">${screens.map(s => `<button class="chip ${sc && s.id === sc.id ? 'on' : ''}" data-s="${s.id}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    <div class="chips hscroll" id="cDirs" style="padding:6px 12px 8px">${dirs.map(d => `<button class="chip ${sel.has(d.id) ? 'on' : ''}" data-d="${d.id}">${sel.has(d.id) ? '✓ ' : ''}${esc(d.name)}</button>`).join('')}</div>
+    <div class="cmp hscroll" id="cmp">${shown.map(d => `<div class="ccol" data-d="${d.id}"><div class="row" style="gap:6px;margin-bottom:6px"><b class="grow" style="font-size:14px">${esc(d.name)}</b><span class="badge ${DIR_ST[d.status || 'exploring'][1]}" style="margin:0">${DIR_ST[d.status || 'exploring'][0]}</span></div>
+      ${dirThumb(p, d, sc)}<div class="row" style="margin-top:8px;gap:6px">${stars(d.stars)}<span class="grow"></span>${dirIsCurrent(p, d) ? '<span class="badge b-ok" style="margin:0">In use</span>' : `<button class="btn sm" data-use="1">Use</button>`}</div></div>`).join('') || '<div class="empty">Tick at least one direction above.</div>'}</div>
+    <div class="muted" style="margin:10px 12px 30px">Swipe sideways when more than two are shown. Tap stars to rate; the order on the Directions tab is your priority list.</div>`;
+  scaleThumbs($('#cmp'));
+  $('#cScr') && ($('#cScr').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { S_DIRSC[p.id] = b.dataset.s; route(); } });
+  $('#cDirs').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; sel.has(b.dataset.d) ? sel.delete(b.dataset.d) : sel.add(b.dataset.d); route(); };
+  $('#cmp').onclick = async e => { const col = e.target.closest('[data-d]'); if (!col) return; const d = dirs.find(x => x.id === col.dataset.d);
+    const st = e.target.closest('[data-star]'); if (st) { d.stars = d.stars === +st.dataset.star ? 0 : +st.dataset.star; await touchProject(p); const x = $('#cmp').scrollLeft; await route(); $('#cmp').scrollLeft = x; return; }
+    if (e.target.closest('[data-use]')) { await useDirection(p, d); go('#/compare/' + p.id); } };
+}
+/* screen priority & build notes */
+function screenBuildSheet(sc, p, after) {
+  return new Promise(res => {
+    sheet(`<h4>${esc(sc.name)} — priority & build notes</h4>
+      <div class="field"><label>Priority</label><div class="seg" id="bP" style="margin:0">${Object.entries(PRIO).map(([k, l]) => `<button data-v="${k}" class="${(sc.priority || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Status</label><div class="seg" id="bS" style="margin:0">${Object.entries(SC_ST).map(([k, l]) => `<button data-v="${k}" class="${(sc.status || 'draft') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="field"><label>Notes for the build — what it does, data it shows, what buttons do, rules</label><textarea id="bN" rows="6" placeholder="e.g. Standings come from the posted weeks. Tapping a team row expands its roster. Week chips switch the week; default is the latest posted week.">${esc(sc.notes || '')}</textarea></div>
+      ${p.sourceHtml ? `<div class="field"><label>Matches this part of the original app</label><input id="bM" value="${esc(sc.sourceTab || '')}" placeholder="e.g. Home tab, Team tab, new screen"></div>` : ''}
+      <button class="btn" id="bOk" style="width:100%">Save</button>`, (el, close, bg) => {
+      let pr = sc.priority || '', stt = sc.status || 'draft', ok = false; bg.addEventListener('closed', () => res(ok));
+      const segs = (id, set) => $(id, el).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; set(b.dataset.v); el.querySelectorAll(id + ' button').forEach(x => x.classList.toggle('on', x === b)); };
+      segs('#bP', v => pr = v); segs('#bS', v => stt = v);
+      $('#bOk', el).onclick = async () => { sc.priority = pr || null; sc.status = stt; sc.notes = $('#bN', el).value.trim(); if ($('#bM', el)) sc.sourceTab = $('#bM', el).value.trim();
+        sc.updated = Date.now(); await gPut('screens', sc); ok = true; close(); after && after(); };
+    });
+  });
+}
+const scBadges = sc => `${sc.priority ? `<span class="badge ${sc.priority === 'must' ? 'b-warn' : 'b-none'}">${PRIO[sc.priority]}</span> ` : ''}${sc.status && sc.status !== 'draft' ? `<span class="badge ${sc.status === 'ready' ? 'b-ok' : 'b-none'}">${SC_ST[sc.status]}</span>` : ''}`;
+const byPriority = list => [...list].sort((a, b) => (PRIO_RANK[a.priority] ?? 9) - (PRIO_RANK[b.priority] ?? 9) || (a.order ?? a.created) - (b.order ?? b.created));
+
+/* ---------- Build pack ---------- */
+const CS_LABEL = t => COMPONENT_STYLES.map(c => { const o = c.opts.find(x => x[0] === t[c.k]) || c.opts[0]; return `- ${c.n}: ${o[1]}`; });
+const lookName = k => (LOOKS.find(x => x[0] === (k || 'modern')) || [, 'Modern'])[1];
+function packScreens(p, scope) {
+  let list = byPriority(projScreens(p));
+  if (scope === 'ms') list = list.filter(s => s.priority === 'must' || s.priority === 'should');
+  if (scope === 'ready') list = list.filter(s => s.status === 'ready');
+  return list;
+}
+function projectData(p, screens, withSource = true) {
+  const sids = new Set([p.styleId, ...screens.map(s => s.styleId), ...(p.directions || []).map(d => d.styleId)].filter(Boolean));
+  const styles = ST.styles.filter(s => sids.has(s.id) && !s.builtin);
+  const proj = {...p}; delete proj.sourceHtml; delete proj.sourceShots;
+  return {kind: 'designkit-project', v: 1, app: APP_VERSION, exported: new Date().toISOString(), project: proj, styles, screens, sourceHtml: withSource ? p.sourceHtml || null : null};
+}
+function usedLooks(p, screens) {
+  const u = new Set();
+  const add = t => { u.add(t.look || 'modern'); Object.values(t.lookBy || {}).forEach(v => v && u.add(v)); };
+  add(effTokens(null, p)); screens.forEach(s => { add(effTokens(s, p)); allItems(s.items).forEach(it => it.ap?.look && u.add(it.ap.look)); });
+  return u;
+}
+const TOKEN_CSS = {bgColor: '--bg', surface: '--surface', surface2: '--surface2', border: '--border', text: '--text', muted: '--muted', primary: '--primary', onPrimary: '--onPrimary', secondary: '--secondary', success: '--success', warning: '--warning', danger: '--danger'};
+function varMap(p, t) {
+  const v = p.sourceVars; if (!v || !Object.keys(v).length) return [];
+  const rows = [], used = new Set(), src = p.sourceTokens || t;
+  for (const [k, css] of Object.entries(TOKEN_CSS)) {
+    const orig = Object.entries(v).filter(([, h]) => hexOK(h) && hexOK(src[k]) && cdist(h, src[k]) < 3).map(([n]) => n);
+    const near = !orig.length ? Object.entries(v).filter(([, h]) => hexOK(h) && hexOK(src[k])).sort((a, b) => cdist(a[1], src[k]) - cdist(b[1], src[k]))[0] : null;
+    orig.forEach(n => used.add(n));
+    rows.push(`| \`${css}\` | ${t[k]}${p.sourceTokens && hexOK(src[k]) && src[k].toLowerCase() !== String(t[k]).toLowerCase() ? ` (was ${src[k]})` : ''} | ${orig.length ? orig.map(n => '`' + n + '`').join(', ') : `no matching variable — add it as a new one${near && cdist(near[1], src[k]) < 40 ? ` (closest: \`${near[0]}\` ${near[1]}; leave it alone)` : ''}`} |`);
+  }
+  const left = Object.keys(v).filter(n => !used.has(n));
+  return ['', `**Mapping to the original app's variables** (read from ${p.sourceName || 'the source'}). Each row says which of the app's own variables played that role. Set those variables to the new value rather than renaming them:`, '',
+    '| Design token | New value | Original variable(s) |', '|---|---|---|', ...rows,
+    ...(left.length ? ['', `Original colour variables not matched to a token (keep them, or re-tint them to fit the palette): ${left.slice(0, 24).map(n => `\`${n}\` ${v[n]}`).join(', ')}${left.length > 24 ? ' …' : ''}`] : [])];
+}
+function buildPack(p, o) {
+  const screens = packScreens(p, o.scope), t = effTokens(null, p), st = styleById(p.styleId), dev = DEVICES[p.device];
+  const dirs = (p.directions || []).filter(d => !dirIsCurrent(p, d) && d.status !== 'parked');
+  const src = !!p.sourceHtml, out = [];
+  const L2 = (...a) => out.push(...a);
+  L2(`# Build pack: ${p.name}`, '', `> Made with DesignKit ${APP_VERSION} on ${new Date().toLocaleDateString()}. ${screens.length} screen(s). Give this whole file to Claude.`, '');
+  L2('## Instructions for Claude', '');
+  const theme = o.mode === 'theme';
+  if (theme) L2(`You are **changing only the theme** of an existing app${src ? `: **${p.sourceName}**${o.source ? ' (full source in Appendix C)' : ', which I\'ll attach alongside this pack'}` : ' that I\'ll attach'}. This is a style test, not a redesign.`,
+    '', '- Change only visual styling: colours, fonts, text sizes and weights, corner radius, borders, shadows, spacing values, and how components look (button shape and fill, inputs, cards, chips, tabs, lists, tables).',
+    '- Don\'t change markup structure, layout, element order, wording, or any behaviour, data, storage key or calculation.',
+    '- Work through CSS. First set the app\'s existing custom properties to the values in Part 2 (use the mapping table if there is one). Then adjust component rules where a component choice needs it, adding rules rather than restructuring HTML.',
+    '- If a component choice can\'t be done without changing markup, skip it and list it at the end.',
+    ...(o.images ? ['- The attached images show the target look on each screen. Match colours and component treatment from them, not their layout.'] : []),
+    '- Bump the app version and its service-worker cache name, if it has one.');
+  else if (src && o.mode !== 'new') L2(`You are **restyling an existing app**. ${o.source ? 'Its full source is in Appendix C of this file.' : `Its source is the file **${p.sourceName}**, which I'll attach alongside this pack.`}`,
+    '', '- Keep every behaviour, data structure, storage key, calculation and event handler exactly as it is. Only the presentation changes: markup, CSS, layout and component styling.',
+    '- Put the design tokens in Part 2 into the app\'s CSS custom properties. Where the app uses its own variable names, map them to these values instead of adding a parallel set.',
+    '- Each screen in Part 3 says which part of the original it replaces. The mockup shows sample data captured from the app\'s demo state. Keep wiring it to the real data the app already uses.',
+    '- If the mockup is missing something the original shows (dialogs, sheets, error states, extra rows), keep the original element and restyle it to match.',
+    '- Bump the app version and its service-worker cache name, if it has one.');
+  else L2(`Build this as a **${KINDS[p.kind] || 'web app'}** for ${dev.n.toLowerCase()} screens (${dev.w}×${dev.h}).${p.kind === 'pwa' || !p.kind ? ' Make it a single-file PWA (HTML, CSS and JS in one file) with a manifest and a service worker.' : ''}`,
+    '', '- Use the design tokens in Part 2 as CSS custom properties. Don\'t hard-code colours or sizes.',
+    '- Text and numbers in the mockups are placeholders unless the screen notes say otherwise. Model the real data behind them.');
+  if (!theme) L2('- Build in priority order: Must, then Should, then Could. Screens marked *Idea* show direction only.',
+    '- Each screen is listed top to bottom. Indented objects sit inside the container above them. "Appearance" notes are per-object overrides on top of the design system.',
+    '- Mockups don\'t show behaviour. Use the screen notes. Where something is unspecified, choose the simplest reasonable behaviour and list your assumptions at the end.');
+  if (o.notes) L2('', '**My notes:**', o.notes);
+  L2('', '## Part 1 — Project', '', `- **Name:** ${p.name}`, `- **Type:** ${KINDS[p.kind] || '—'}`, `- **Target screen:** ${dev.n} (${dev.w}×${dev.h})`);
+  if (p.desc) L2(`- **Vision:** ${p.desc}`);
+  if (src) L2(`- **Original app:** ${p.sourceName}${p.importedAt ? ` (imported ${new Date(p.importedAt).toLocaleDateString()})` : ''}`);
+  L2('', '| # | Screen | Priority | Status | Replaces | Objects |', '|---|---|---|---|---|---|',
+    ...screens.map((s, i) => `| ${i + 1} | ${s.name} | ${PRIO[s.priority] || '—'} | ${SC_ST[s.status || 'draft']} | ${s.sourceTab || (s.imported ? s.name.replace(/\s*\((imported|scan[^)]*)\)\s*$/i, '') + ' tab' : 'new')} | ${allItems(s.items).length} |`));
+  L2('', '## Part 2 — Design system', '', `**Chosen direction:** ${(p.directions || []).find(d => dirIsCurrent(p, d))?.name || st.name}. Style: ${st.name}${p.over ? `, with project colours: ${overDesc(p.over)}` : ''}.`);
+  const cur = (p.directions || []).find(d => dirIsCurrent(p, d)); if (cur?.notes) L2(`Why: ${cur.notes}`);
+  L2('', `**Design language:** ${lookName(t.look)}${Object.entries(t.lookBy || {}).filter(([, v]) => v).map(([c, v]) => `; ${CAT_NAMES[c]}: ${lookName(v)}`).join('')}. Page backdrop: ${(BACKDROPS.find(b => b[0] === (t.bg || 'solid')) || [, 'Solid'])[1]}.`,
+    `**Type:** body ${(FONTS[t.font] || {}).n || t.font} ${t.size}px, headings ${(FONTS[t.hfont] || {}).n || t.hfont} weight ${t.weight}, scale ×${t.scale}. **Shape:** radius ${t.radius}px, borders ${t.borderW}px, spacing unit ${t.space}px, density ×${t.density}, shadow level ${t.shadow}${+t.shadow === 4 ? ' (glow)' : ''}.`,
+    ...varMap(p, t),
+    '', '**Component choices:**', ...CS_LABEL(t), '', '**Tokens:**', '```css', cssVarsBlock(t), choicesBlock(t), '```');
+  if (dirs.length) L2('', '**Other directions considered** (for context only; don\'t build these):', ...dirs.map(d => `- ${d.name} (${DIR_ST[d.status || 'exploring'][0].toLowerCase()}${d.stars ? `, ${d.stars}★` : ''}): ${styleById(d.styleId).name}${d.over ? `, ${overDesc(d.over)}` : ''}${d.notes ? ` — ${d.notes}` : ''}`));
+  if (o.images || o.orig) L2('', '**Attached images:**', ...(o.images ? screens.map((s, i) => `- \`${mockName(p, s, i)}\` — the redesigned ${s.name} screen (mockup)`) : []),
+    ...(o.orig ? (p.sourceShots || []).map(sh => `- \`${origName(p, sh)}\` — the original app's ${sh.name} screen, as it looks today`) : []),
+    'Mockup images use placeholder data and system fonts; the object lists are the exact spec.');
+  if (theme) { L2('', '## Part 3 — Screens (visual reference only)', '', 'Keep every screen\'s existing layout. These are the screens the theme must look right on:', ...screens.map((s, i) => `- ${s.name}${s.sourceTab ? ` (${s.sourceTab})` : ''}${o.images ? ` — see \`${mockName(p, s, i)}\`` : ''}`)); }
+  else L2('', '## Part 3 — Screens');
+  if (!theme) screens.forEach((s, i) => {
+    const sd = DEVICES[s.device || p.device];
+    L2('', `### ${i + 1}. ${s.name}`, `*${PRIO[s.priority] || 'No priority'} · ${SC_ST[s.status || 'draft']} · ${sd.n} ${sd.w}×${sd.h}${s.sourceTab ? ` · replaces: ${s.sourceTab}` : ''}${s.styleId && s.styleId !== p.styleId ? ` · uses style ${styleById(s.styleId).name}` : ''}*`);
+    if (s.over && overDesc(s.over)) L2(`Screen colours: ${overDesc(s.over)}`);
+    if (o.images) L2(`Image: \`${mockName(p, s, i)}\``);
+    if (s.notes) L2('', '**Notes:** ' + s.notes);
+    L2('', '```text', ...describeTree(s.items), '```');
+  });
+  if (o.css) { const used = usedLooks(p, screens), lc = LOOK_CSS.split('\n').filter(l => { const m = [...l.matchAll(/data-(?:page)?look=(\w+)/g)].map(x => x[1]); return !m.length || m.some(x => used.has(x)); }).join('\n');
+    L2('', '## Appendix A — Reference CSS', '', `This is the CSS the mockups render with. It shows the exact look of every component in this design system, including only the design language(s) in use: ${[...used].map(lookName).join(', ')}. Class names are DesignKit\'s, so rename them freely; match the visual result, not the selectors.`, '```css', PV_CSS.trim(), lc, '```'); }
+  if (o.html && !theme) { L2('', '## Appendix B — Reference HTML per screen', '', 'The rendered markup for each mockup screen. It only works with the Appendix A CSS and `<body class="pv" …data attributes>`.');
+    L2('```html', `<body class="pv" ${pvData(t)}>`, '```');
+    screens.forEach((s, i) => L2('', `**${i + 1}. ${s.name}**`, '```html', `<div class="pv-screen">`, ...s.items.map(it => itemHTML(it, false, effTokens(s, p))), '</div>', '```')); }
+  if (o.source && src) L2('', `## Appendix C — Original app source (${p.sourceName})`, '', '````html', p.sourceHtml, '````');
+  if (o.data) L2('', '## Appendix D — DesignKit data', '', 'Claude: ignore this section. It lets DesignKit re-open the project (Home → Import → this file).', '<!-- DESIGNKIT-PROJECT v1 -->', '```json', JSON.stringify(projectData(p, packScreens(p, 'all'), false)), '```');
+  return out.join('\n');
+}
+const kb = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+async function shareText(text, name, mime = 'text/markdown') {
+  const file = new File([text], name, {type: mime});
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: name}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  download(new Blob([text], {type: mime}), name); return true;
+}
+function buildPackSheet(p) {
+  const all = projScreens(p), n = k => packScreens(p, k).length;
+  const o = Object.assign({scope: 'all', css: true, html: false, source: false, data: true, images: true, orig: !!(p.sourceShots || []).length, mode: p.sourceHtml ? 'restyle' : 'new', notes: p.buildNotes || ''}, p.packOpts || {});
+  if (!p.sourceHtml && o.mode === 'restyle') o.mode = 'new';
+  const dupN = dupInfo(p).dups.length;
+  if (!packScreens(p, o.scope).length) o.scope = 'all';
+  sheet(`<h4>🚀 Build pack for Claude</h4>
+    <div class="muted" style="margin-bottom:10px">One file with everything Claude needs to turn ${esc(p.name)} into code: your instructions, the design system, and every screen in priority order.</div>
+    <div class="field"><label>Screens</label><div class="seg" id="kS" style="margin:0">
+      <button data-v="all">All (${all.length})</button><button data-v="ms">Must + Should (${n('ms')})</button><button data-v="ready">Ready (${n('ready')})</button></div></div>
+    ${dupN ? `<div class="banner" style="margin:0 0 10px">⚠ ${dupN} tab(s) have two imported screens. Keep one set from the Screens tab first, or Claude gets conflicting versions.</div>` : ''}
+    <div class="field"><label>Goal</label><div class="seg" id="kM" style="margin:0">${p.sourceHtml ? '<button data-v="restyle">Restyle (look + layout)</button>' : ''}<button data-v="theme">Theme only</button><button data-v="new">Fresh build</button></div>
+      <div class="muted" id="kMhelp" style="font-size:13px;margin-top:6px"></div></div>
+    <div class="field"><label>Include</label>
+      <label class="kopt"><input type="checkbox" data-k="css"> Reference CSS for every component <span class="muted">(~${kb(PV_CSS.length + LOOK_CSS.length)})</span></label>
+      <label class="kopt"><input type="checkbox" data-k="images"> Screen images — a PNG of each mockup, shared with the file</label>
+      ${(p.sourceShots || []).length ? `<label class="kopt"><input type="checkbox" data-k="orig"> Screenshots of the original app (${p.sourceShots.length})</label>` : ''}
+      <label class="kopt"><input type="checkbox" data-k="html"> Reference HTML for each screen <span class="muted">(rarely needed)</span></label>
+      ${p.sourceHtml ? `<label class="kopt"><input type="checkbox" data-k="source"> Original app source <span class="muted">(${kb(p.sourceHtml.length)}; or attach ${esc(p.sourceName)} separately)</span></label>` : ''}
+      <label class="kopt"><input type="checkbox" data-k="data"> DesignKit data, so this file can re-open the project on another device</label></div>
+    <div class="field"><label>Notes for Claude (saved with the project)</label><textarea id="kN" rows="3" placeholder="e.g. Keep the existing IndexedDB schema. Target iPhone first. Don't change scoring logic.">${esc(o.notes)}</textarea></div>
+    <div class="muted" id="kSize" style="margin:-2px 0 10px"></div>
+    <div class="row" style="gap:8px"><button class="btn grow" id="kShare">⬆ Share / save file</button><button class="btn ghost grow" id="kCopy">⧉ Copy text</button></div>
+    <button class="btn ghost" id="kPrev" style="width:100%;margin-top:8px">👁 Preview</button>`, (el, close) => {
+    const segSet = (id, key) => { const box = $(id, el); if (!box) return; const paint = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === o[key])); paint(); box.onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o[key] = b.dataset.v; paint(); upd(); } }; };
+    el.querySelectorAll('[data-k]').forEach(c => { c.checked = !!o[c.dataset.k]; c.onchange = () => { o[c.dataset.k] = c.checked; upd(); }; });
+    const make = () => { o.notes = $('#kN', el).value.trim(); p.buildNotes = o.notes; p.packOpts = {...o, notes: undefined}; touchProject(p); return buildPack(p, o); };
+    const HELP = {restyle: 'Claude may change markup and layout to match your screens, keeping all logic.', theme: 'Colours, type and component styling only. Layout and markup stay as they are. Best for testing a style.', new: 'Build the app from these screens.'};
+    const upd = () => { $('#kMhelp', el).textContent = HELP[o.mode] || ''; const txt = make(), cnt = packScreens(p, o.scope).length; $('#kSize', el).textContent = cnt ? `${cnt} screen(s) · ${kb(txt.length)}${txt.length > 400000 ? ' — large; consider leaving out the source and attaching it separately' : ''}` : 'No screens match — set priorities/status from a screen’s ⋯ menu.'; };
+    segSet('#kS', 'scope'); segSet('#kM', 'mode'); $('#kN', el).oninput = () => clearTimeout(el._t) || (el._t = setTimeout(upd, 400)); upd();
+    const fname = () => `${p.name.replace(/[^\w-]+/g, '_')}-build-pack.md`;
+    const none = () => { if (packScreens(p, o.scope).length) return false; toast('No screens match that choice — pick “All” or set priorities/status first', 3500); return true; };
+    $('#kShare', el).onclick = async () => { if (none()) return;
+      const btn = $('#kShare', el); btn.disabled = true; const lbl = btn.textContent;
+      try {
+        const files = [new File([make()], fname(), {type: 'text/markdown'})], scr = packScreens(p, o.scope); let fail = 0;
+        if (o.images) for (const [i, sc] of scr.entries()) { btn.textContent = `Drawing ${i + 1}/${scr.length}…`; try { files.push(new File([await mockupPNG(sc, p)], mockName(p, sc, i), {type: 'image/png'})); } catch (e) { fail++; } }
+        if (o.orig) for (const sh of p.sourceShots || []) files.push(new File([await dataURLToBlob(sh.png)], origName(p, sh), {type: 'image/png'}));
+        btn.textContent = lbl; btn.disabled = false;
+        if (fail) toast(`${fail} screen image(s) couldn't be drawn on this device — sending the rest`, 3500);
+        if (await shareFiles(files, fname())) toast(files.length > 1 ? `Build pack + ${files.length - 1} image(s) ready — attach them all in Claude` : 'Build pack ready — attach it in Claude', 3500);
+      } catch (e) { btn.textContent = lbl; btn.disabled = false; toast('Could not share: ' + e.message, 4000); } };
+    $('#kCopy', el).onclick = async () => { if (none()) return; await navigator.clipboard.writeText(make()); toast(o.images || o.orig ? 'Text copied. Images only come with Share / save.' : 'Copied — paste into Claude', 3000); };
+    $('#kPrev', el).onclick = () => { const txt = make(); close(); sheet(`<h4>Build pack preview</h4><pre class="kpre">${esc(txt.length > 60000 ? txt.slice(0, 60000) + '\n\n… (' + kb(txt.length - 60000) + ' more)' : txt)}</pre><button class="btn" style="width:100%" id="kBack">Back</button>`, (e2, c2) => { $('#kBack', e2).onclick = () => { c2(); buildPackSheet(p); }; }); };
+  });
+}
+/* ---------- project file (move between devices / back up) ---------- */
+async function saveProjectFile(p) {
+  const data = projectData(p, projScreens(p));
+  await shareText(JSON.stringify(data), `${p.name.replace(/[^\w-]+/g, '_')}.designkit.json`, 'application/json');
+}
+function parseProjectFile(text) {
+  let j = null;
+  const m = text.match(/<!-- DESIGNKIT-PROJECT v1 -->\s*```json\s*([\s\S]*?)\s*```/);
+  try { j = JSON.parse(m ? m[1] : text); } catch (e) { return null; }
+  if (!(j && j.kind === 'designkit-project' && j.project && Array.isArray(j.screens))) return null;
+  if (!j.sourceHtml) { const c = text.match(/## Appendix C — Original app source[^\n]*\n\n````html\n([\s\S]*?)\n````/); if (c) j.sourceHtml = c[1]; }
+  return j;
+}
+async function importProjectFile(j) {
+  const ids = new Map(), map = id => id && (ids.get(id) || id);
+  for (const s of j.styles || []) {
+    const ex = ST.styles.find(x => x.id === s.id);
+    if (ex && JSON.stringify(ex.tokens) === JSON.stringify(s.tokens)) continue;
+    const n = {...s, id: ex ? uid() : s.id, name: ex ? s.name + ' (imported)' : s.name, builtin: false}; ids.set(s.id, n.id); await gPut('styles', n); ST.styles.push(n);
+  }
+  let p = {...j.project}; const exists = ST.projects.find(x => x.id === p.id);
+  if (exists) { const ch = await menu(`“${exists.name}” is already here`, [{label: '♻ Replace it with the file’s version', value: 'rep', danger: true}, {label: '➕ Keep both (import as a copy)', value: 'copy'}]); if (!ch) return;
+    if (ch === 'rep') { for (const s of projScreens(exists)) await gDel('screens', s.id); ST.screens = ST.screens.filter(s => s.projectId !== exists.id); ST.projects = ST.projects.filter(x => x !== exists); }
+    else { p.id = uid(); p.name += ' (copy)'; } }
+  p.styleId = map(p.styleId); (p.directions || []).forEach(d => d.styleId = map(d.styleId));
+  if (j.sourceHtml) p.sourceHtml = j.sourceHtml; p.updated = Date.now();
+  await gPut('projects', p); ST.projects.push(p);
+  for (const s of j.screens) { const n = {...s, id: exists && p.id !== exists.id ? uid() : s.id, projectId: p.id, styleId: map(s.styleId)}; await gPut('screens', n); ST.screens.push(n); }
+  toast(`Opened “${p.name}” · ${j.screens.length} screen(s)`); go('#/p/' + p.id + '/screens');
+}
+
+
+/* ---------- v0.10: images (mockups + original), duplicates, schemas ---------- */
+const slug = x => String(x || '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'screen';
+function svgToPng(svg, w, h, scale = 2) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => setTimeout(() => { try {
+      const k = Math.min(scale, Math.sqrt(16e6 / (w * h)) || scale), c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      const x = c.getContext('2d'); x.scale(k, k); x.drawImage(img, 0, 0, w, h);
+      c.toBlob(b => b ? res(b) : rej(new Error('Image could not be created')), 'image/png');
+    } catch (e) { rej(e); } }, 80);
+    img.onerror = () => rej(new Error('This browser could not draw the screen'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+const dataURLToBlob = async u => (await fetch(u)).blob();
+async function mockupPNG(sc, p, scale = 2) {
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-30000px;top:0;pointer-events:none';
+  host.innerHTML = screenFrame(sc, p, false); document.body.appendChild(host);
+  const fr = host.firstElementChild; fr.style.position = 'relative'; fr.style.boxShadow = 'none'; fr.style.borderRadius = '0';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const w = fr.offsetWidth, h = Math.min(Math.max(fr.offsetHeight, 100), 6000);
+  const xml = new XMLSerializer().serializeToString(fr); host.remove();
+  const css = ($('#pvcss')?.textContent || '').replace(/\]\]>/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;overflow:hidden"><style><![CDATA[${css}
+.pv-frame{position:relative;overflow:hidden;left:0;top:0}]]></style>${xml}</div></foreignObject></svg>`;
+  return svgToPng(svg, w, h, scale);
+}
+async function storeShots(p, scan) {
+  const out = [];
+  for (const sc of scan.screens || []) {
+    if (!sc.shot) continue;
+    try { const b = await svgToPng(sc.shot.svg, sc.shot.w, sc.shot.h, 1.5); out.push({name: sc.name, png: await blobToDataURL(b), w: sc.shot.w, h: sc.shot.h}); } catch (e) { console.warn('shot', e); }
+  }
+  p.sourceShots = out;
+}
+const mockName = (p, s, i) => `${slug(p.name)}-${String(i + 1).padStart(2, '0')}-${slug(s.name)}.png`;
+const origName = (p, sh) => `${slug(p.name)}-original-${slug(sh.name)}.png`;
+async function shareFiles(files, title) {
+  if (navigator.canShare?.({files})) { try { await navigator.share({files, title}); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
+  for (const f of files) { download(f, f.name); await new Promise(r => setTimeout(r, 350)); }
+  return true;
+}
+/* duplicate imported screens (several screens replacing the same tab) */
+const tabKey = sc => String(sc.sourceTab || sc.name || '').replace(/\s*\((imported|scan[^)]*)\)\s*$/i, '').replace(/ tab$/i, '').trim().toLowerCase();
+const setOf = sc => (String(sc.name).match(/\(([^)]*)\)\s*$/) || [, 'other'])[1];
+function dupInfo(p) {
+  const g = new Map(); projScreens(p).filter(x => x.imported).forEach(sc => { const k = tabKey(sc); g.set(k, [...(g.get(k) || []), sc]); });
+  const dups = [...g.entries()].filter(([, v]) => v.length > 1);
+  const sets = [...new Set(dups.flatMap(([, v]) => v.map(setOf)))];
+  return {dups, sets};
+}
+function dupBanner(p) {
+  const {dups, sets} = dupInfo(p); if (!dups.length) return '';
+  return `<div class="banner" style="margin:0 12px 10px"><b>${dups.length} tab${dups.length > 1 ? 's have' : ' has'} more than one imported screen</b> (${dups.map(([, v]) => esc(v[0].name.replace(/\s*\([^)]*\)\s*$/, ''))).join(', ')}). A Build pack would give Claude two versions of each. Keep one set:
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${sets.map(k => `<button class="btn sm" data-keep="${esc(k)}">Keep “${esc(k)}”</button>`).join('')}</div></div>`;
+}
+async function keepSet(p, keep) {
+  const {dups} = dupInfo(p); const del = [];
+  dups.forEach(([, v]) => { if (!v.some(x => setOf(x) === keep)) return; v.filter(x => setOf(x) !== keep).forEach(x => del.push(x)); });
+  const ok = await menu(`Delete ${del.length} duplicate screen(s)?`, [{label: `🗑 Delete ${del.map(x => esc(x.name)).join(', ')}`, value: 'y', danger: true}]);
+  if (ok !== 'y') return;
+  for (const x of del) await gDel('screens', x.id);
+  ST.screens = ST.screens.filter(x => !del.includes(x));
+  const kept = projScreens(p).filter(x => setOf(x) === keep);
+  for (const x of kept) { x.name = x.name.replace(/\s*\([^)]*\)\s*$/, ''); await gPut('screens', x); }
+  await touchProject(p); toast(`Kept “${keep}” — ${del.length} duplicate(s) removed`); route();
+}
+/* design schemas: each direction can own a fully editable design system */
+async function editDirectionDesign(p, d) {
+  const s0 = styleById(d.styleId);
+  const shared = s0.builtin || s0.projectId !== p.id || (p.directions || []).some(x => x !== d && x.styleId === d.styleId) || (d.over && Object.keys(d.over).length);
+  if (shared) {
+    const wasCur = dirIsCurrent(p, d);
+    const ns = {id: uid(), name: `${p.name} · ${d.name}`, desc: `Design schema “${d.name}” for ${p.name}`, builtin: false, projectId: p.id, tokens: normTokens(JSON.parse(JSON.stringify(dirTokens(p, d))))};
+    await gPut('styles', ns); ST.styles.push(ns);
+    d.styleId = ns.id; d.over = null;
+    if (wasCur) { p.styleId = ns.id; delete p.over; }
+    await touchProject(p); toast('Made an editable copy for this schema');
+  }
+  go('#/style/' + d.styleId + '/foundations');
 }
 
 /* item tree helpers (containers can hold objects) */
@@ -2276,10 +2916,11 @@ async function screenMenu() {
   const {sc, p} = SE;
   const v = await menu(sc.name, [
     {label: '📱 Device: ' + DEVICES[sc.device || p.device].n, value: 'device'},
-    {label: '📋 Copy for Claude (object list + tokens)', value: 'handoff'},
+    {label: '🏷 Priority & build notes', value: 'prio'}, {label: '📋 Copy for Claude (object list + tokens)', value: 'handoff'},
     {label: '⧉ Copy HTML', value: 'copyhtml'}, {label: '⬇ Download HTML file', value: 'dl'},
     {label: '⧉ Duplicate screen', value: 'dup'}, {label: '🗑 Delete screen', value: 'del', danger: true}]);
   if (v === 'device') { const d = await menu('Device', [{label: `↩ Project default (${DEVICES[p.device].n})`, value: '__proj'}, ...Object.entries(DEVICES).map(([k, x]) => ({label: `${x.n} · ${x.w}×${x.h}`, value: k}))]); if (d) { sc.device = d === '__proj' ? null : d; saveScreen(); renderStage(); viewScreen(sc.id); } }
+  if (v === 'prio') return screenBuildSheet(sc, p);
   if (v === 'handoff') { await navigator.clipboard.writeText(screenHandoff(sc, p)); toast('Copied — paste it into Claude'); }
   if (v === 'copyhtml') { await navigator.clipboard.writeText(screenExportHTML(sc, p)); toast('HTML copied'); }
   if (v === 'dl') download(new Blob([screenExportHTML(sc, p)], {type: 'text/html'}), `${p.name}-${sc.name}`.replace(/[^\w-]+/g, '_') + '.html');
